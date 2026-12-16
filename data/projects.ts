@@ -44,6 +44,32 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    id: "hillclimb",
+    slug: "self-improving-support-agent",
+    title: "A Support Agent That Tunes Itself",
+    category: "ai/ml",
+    date: "2026-12",
+    year: 2026,
+    priority: 0,
+    description: {
+      en: "Most AI agents are improved by someone reading bad answers and editing the prompt by hand. I wanted to see how far an agent gets when that loop runs on its own. The agent answers customer questions for a fictional coffee subscription shop, Kroeskop Koffie. A grader scores every answer against a reference answer, and a coach reads the failures and rewrites the agent's instructions. An edit is only kept if the score goes up on 50 training questions without dropping on 10 questions the coach never sees, so the agent cannot simply memorise the test. Real run: the starting instructions scored 40 of 50 and 7 of 10 on the unseen questions. After one coach rewrite it scored 50 of 50 and 10 of 10, with no new model and no human edits. Running the same instructions again gave 47 of 50, and the replay shows that too, because one lucky run is not a result. The knowledge base held only facts; five shop habits, like offering a pause before a cancellation, lived only in the reference answers. Finding habits nobody wrote down is the coach's real job.",
+      nl: "De meeste AI-agents worden beter doordat iemand foute antwoorden leest en de prompt met de hand aanpast. Ik wilde zien hoe ver een agent komt als die lus vanzelf draait. De agent beantwoordt klantvragen voor een verzonnen koffie-abonnementswinkel, Kroeskop Koffie. Een beoordelaar scoort elk antwoord tegen een referentieantwoord, en een coach leest de fouten en herschrijft de instructies van de agent. Een wijziging blijft alleen staan als de score omhoog gaat op 50 trainingsvragen zonder te dalen op 10 vragen die de coach nooit ziet, zodat de agent de test niet kan uit het hoofd leren. Echte run: de startinstructies scoorden 40 van 50 en 7 van 10 op de onbekende vragen. Na één herschrijving door de coach scoorde hij 50 van 50 en 10 van 10, zonder nieuw model en zonder menselijke aanpassingen. Dezelfde instructies opnieuw draaien gaf 47 van 50, en de replay laat dat ook zien, want één gelukkige run is geen resultaat. De kennisbank bevatte alleen feiten; vijf gewoontes van de winkel, zoals een pauze aanbieden voor een opzegging, stonden alleen in de referentieantwoorden. Gewoontes vinden die niemand opschreef is het echte werk van de coach.",
+    },
+    technologies: ["AI Agents", "Evals", "LLM-as-judge", "Node.js", "TypeScript"],
+    siteUrl: "/sims/hillclimb.html",
+    image: "/images/ai_agents.png",
+    cover: {
+      tone: "paper",
+      icon: "Robot",
+      stat: {
+        value: "40 → 50",
+        label: { en: "answers right out of 50, no human edits", nl: "goede antwoorden van 50, zonder menselijke aanpassingen" },
+      },
+      flow: ["Agent", "Grader", "Coach"],
+    },
+    featured: false,
+  },
   // --- AI/ML Projects ---
   {
     id: "ai-slouch",
