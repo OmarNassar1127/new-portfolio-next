@@ -137,7 +137,7 @@ export default function MedicalTechnicalFileBuilderScene({ project, className }:
         front={
           <div style={{ position: 'absolute', inset: 6, borderRadius: 3, background: '#0d0d0c', padding: '5px 7px', fontFamily: 'ui-monospace,monospace', color: '#f2f2ee' }}>
             <div style={{ fontSize: 7, letterSpacing: '.12em', opacity: 0.6 }}>REQUIREMENTS</div>
-            <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2 }}>5x faster</div>
+            <div style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.2 }}>checking</div>
             <div style={{ height: 3, background: '#2a2a27', borderRadius: 2, marginTop: 3 }}>
               <div ref={bar} style={{ height: 3, width: '0%', borderRadius: 2, background: P.signal }} />
             </div>

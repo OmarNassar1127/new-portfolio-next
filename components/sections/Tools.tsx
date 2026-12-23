@@ -30,7 +30,7 @@ export default function Tools() {
 
         <ul className="mt-10 grid gap-4 md:mt-20 md:grid-cols-2 lg:grid-cols-6">
           {(all ? toolPackages : toolPackages.slice(0, 2)).map((pkg, i) => (
-            <Reveal as="li" key={pkg.name} delay={(i % 3) * 0.06} className={cn('flex', CELLS[i])}>
+            <Reveal as="li" key={pkg.name} delay={(i % 3) * 0.06} className={cn('flex min-w-0', CELLS[i])}>
               <PackageCard pkg={pkg} large={i < 2} />
             </Reveal>
           ))}
@@ -61,7 +61,7 @@ function PackageCard({ pkg, large }: { pkg: ToolPackage; large: boolean }) {
   return (
     <article
       className={cn(
-        'flex w-full flex-col rounded-2xl border bg-surface p-6 sm:p-8',
+        'flex w-full min-w-0 flex-col rounded-2xl border bg-surface p-6 sm:p-8',
         live ? 'border-hairline' : 'border-dashed border-hairline-strong bg-transparent',
       )}
     >

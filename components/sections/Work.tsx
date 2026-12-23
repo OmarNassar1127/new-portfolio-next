@@ -18,7 +18,7 @@ const featured = projects
 export default function Work() {
   const { t } = useLanguage();
   const stackRef = useRef<HTMLOListElement>(null);
-  const isDesktop = useMediaQuery('(min-width: 768px)');
+  const isDesktop = useMediaQuery('(min-width: 768px) and (min-height: 600px)');
   const reduce = usePrefersReducedMotion();
   const stacked = isDesktop && !reduce;
 
@@ -82,12 +82,12 @@ function WorkCard({
     // slides over it. The bottom margin is dwell time: each card sits fully
     // visible for a beat before it gets covered.
     <li
-      className="md:sticky md:mb-[32dvh] md:last:mb-0"
+      className="md:mb-5 md:last:mb-0 md:[@media(min-height:600px)]:sticky md:[@media(min-height:600px)]:not-last:mb-[32dvh]"
       style={{ zIndex: index + 1, top: `calc(11dvh + ${index * 1.25}rem)` }}
     >
       <motion.article
         style={stacked ? { scale } : undefined}
-        className="group relative flex w-full origin-top flex-col overflow-hidden rounded-2xl border border-hairline bg-surface has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-signal md:grid md:h-[min(74dvh,680px)] md:grid-cols-12"
+        className="group relative flex w-full origin-top flex-col overflow-hidden rounded-2xl border border-hairline bg-surface has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-signal md:grid md:min-h-[min(74dvh,680px)] md:grid-cols-12"
       >
         <div className="flex flex-col p-5 sm:p-8 md:col-span-5 md:p-10 lg:p-12">
           <p className="flex items-center gap-4 font-mono text-xs text-mute">
@@ -110,7 +110,7 @@ function WorkCard({
             {showcase.metrics.map((metric) => (
               <div key={metric.value} className="flex flex-col-reverse justify-end gap-1.5 only:col-span-3 md:gap-2 md:only:col-span-1">
                 <dt className="text-[0.8125rem] leading-snug text-mute md:text-sm">{t(metric.label.en, metric.label.nl)}</dt>
-                <dd className="type-metric whitespace-nowrap text-[clamp(1.625rem,3.4vw,3.25rem)] text-ink">{metric.value}</dd>
+                <dd className="type-metric whitespace-nowrap text-[clamp(1.625rem,3.1vw,3.25rem)] text-ink">{metric.value}</dd>
               </div>
             ))}
           </dl>
@@ -127,7 +127,7 @@ function WorkCard({
 
         <WorkVisual
           project={project}
-          className="order-first aspect-[16/10] md:order-none md:col-span-7 md:aspect-auto md:h-full"
+          className="order-first aspect-[16/10] md:order-none md:col-span-7 md:aspect-auto"
         />
 
         {stacked && (
