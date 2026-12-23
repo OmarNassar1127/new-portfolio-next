@@ -32,14 +32,14 @@ export interface ExperienceEntry {
 export const experienceData: ExperienceEntry[] = [
   {
     id: 1,
-    year: "2017-2019",
+    year: "2017-2020",
     period: {
-      en: "2017-2019",
-      nl: "2017-2019",
+      en: "2017-2020",
+      nl: "2017-2020",
     },
     title: {
-      en: "Software Developer",
-      nl: "Software Developer",
+      en: "Software Developer, Associate Degree",
+      nl: "Software Developer, Associate Degree",
     },
     subtitle: "Frontend & Backend Development",
     company: {
@@ -59,10 +59,10 @@ export const experienceData: ExperienceEntry[] = [
   },
   {
     id: 2,
-    year: "2019-2021",
+    year: "2020-2021",
     period: {
-      en: "2019-2021",
-      nl: "2019-2021",
+      en: "2020-2021",
+      nl: "2020-2021",
     },
     title: {
       en: "Frontend Developer",
@@ -85,33 +85,6 @@ export const experienceData: ExperienceEntry[] = [
     current: false,
   },
   {
-    id: 3,
-    year: "2021",
-    period: {
-      en: "2021",
-      nl: "2021",
-    },
-    title: {
-      en: "Self-Development Year",
-      nl: "Zelfontwikkelingsjaar",
-    },
-    subtitle: "Blockchain & Cryptography",
-    company: {
-      en: "Independent Study",
-      nl: "Zelfstandige Studie",
-    },
-    icon: "ri-lightbulb-flash-fill",
-    iconType: "remix",
-    companyUrl: null,
-    color: "from-purple-500 to-purple-600",
-    technologies: ["Blockchain", "Smart Contracts", "Cryptography", "Web3"],
-    description: {
-      en: "Went deep on blockchain and cryptography, gaining extensive knowledge about various blockchain types, consensus mechanisms, and the limitless possibilities of smart contracts for automating complex tasks.",
-      nl: "Dook diep in blockchain en cryptografie, uitgebreide kennis opgedaan over verschillende blockchain-types, consensus mechanismen en de grenzeloze mogelijkheden van smart contracts voor het automatiseren van complexe taken.",
-    },
-    current: false,
-  },
-  {
     id: 4,
     year: "2021-2023",
     period: {
@@ -122,7 +95,7 @@ export const experienceData: ExperienceEntry[] = [
       en: "Product Manager",
       nl: "Product Manager",
     },
-    subtitle: "Entrepreneurship & Teaching",
+    subtitle: "Product & Team Lead",
     company: {
       en: "Bitsliced",
       nl: "Bitsliced",
@@ -131,10 +104,10 @@ export const experienceData: ExperienceEntry[] = [
     iconType: "remix",
     companyUrl: null,
     color: "from-orange-500 to-orange-600",
-    technologies: ["NFT", "Product Strategy", "Team Leadership", "Teaching"],
+    technologies: ["Product Strategy", "Roadmap", "Hiring", "Team Leadership"],
     description: {
-      en: "Started teaching career sharing knowledge with aspiring learners. Co-founded Bitsliced, an NFT marketplace leveraging blockchain for real-world asset digitization. Assembled and managed a team of four professionals while overseeing project development and quality assurance.",
-      nl: "Begon onderwijscarrière door kennis te delen met aspirant-leerlingen. Mede-oprichter van Bitsliced, een NFT-marktplaats die blockchain gebruikt voor digitalisering van echte assets. Team van vier professionals samengesteld en geleid terwijl projectontwikkeling en kwaliteitsborging werd overzien.",
+      en: "Product manager for a platform for fractional ownership of real-world assets. Hired the developers, shipped the MVP in one month, owned the roadmap and priorities, and kept shareholders clear on scope and delivery.",
+      nl: "Product manager van een platform voor gedeeld eigendom van echte bezittingen. De developers aangenomen, de MVP in één maand opgeleverd, verantwoordelijk voor roadmap en prioriteiten, en de aandeelhouders duidelijk gehouden over scope en oplevering.",
     },
     current: false,
   },
@@ -182,8 +155,8 @@ export const experienceData: ExperienceEntry[] = [
       nl: "2023-Nu",
     },
     title: {
-      en: "AI Engineer & Co-Founder",
-      nl: "AI Engineer & Co-Founder",
+      en: "AI Engineer & Founder",
+      nl: "AI Engineer & Founder",
     },
     subtitle: "Production AI Systems",
     company: {
@@ -205,8 +178,8 @@ export const experienceData: ExperienceEntry[] = [
       "Azure",
     ],
     description: {
-      en: "Co-founded AI agency delivering production-grade solutions for enterprises. Built Microsoft ecosystem integrations with Teams, SharePoint, and Outlook automation. Developed multi-agent workflows orchestrating complex business processes, enterprise RAG platforms achieving 95% accuracy on domain-specific queries, and medical compliance platforms reducing 3-month certification processes to 1 week. Shipped custom LLM integrations, intelligent document processing pipelines, and AI-powered analytics dashboards.",
-      nl: "AI-bureau mede-opgericht dat productie-klare oplossingen levert voor enterprises. Microsoft ecosystem integraties gebouwd met Teams, SharePoint en Outlook automatisering. Multi-agent workflows ontwikkeld die complexe bedrijfsprocessen orkestreren, enterprise RAG-platformen met 95% accuracy op domein-specifieke queries, en medische compliance platformen die 3-maanden certificeringsprocessen terugbrengen naar 1 week. Custom LLM-integraties, intelligente documentverwerkingspipelines en AI-aangedreven analytics dashboards opgeleverd.",
+      en: "Founded an AI agency delivering production-grade solutions for enterprises. Built Microsoft ecosystem integrations with Teams, SharePoint, and Outlook automation. Developed multi-agent workflows orchestrating complex business processes, enterprise RAG platforms achieving 95% accuracy on domain-specific queries, and medical compliance platforms reducing 3-month certification processes to 1 week. Shipped custom LLM integrations, intelligent document processing pipelines, and AI-powered analytics dashboards.",
+      nl: "AI-bureau opgericht dat productie-klare oplossingen levert voor enterprises. Microsoft ecosystem integraties gebouwd met Teams, SharePoint en Outlook automatisering. Multi-agent workflows ontwikkeld die complexe bedrijfsprocessen orkestreren, enterprise RAG-platformen met 95% accuracy op domein-specifieke queries, en medische compliance platformen die 3-maanden certificeringsprocessen terugbrengen naar 1 week. Custom LLM-integraties, intelligente documentverwerkingspipelines en AI-aangedreven analytics dashboards opgeleverd.",
     },
     current: true,
   },

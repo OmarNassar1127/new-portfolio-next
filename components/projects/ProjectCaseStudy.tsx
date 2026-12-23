@@ -117,7 +117,7 @@ export default function ProjectCaseStudy({ project, prevProject, nextProject }: 
 
         <section aria-labelledby="case-cta" className="mt-24 rounded-2xl border border-hairline bg-surface px-6 py-14 sm:px-10 md:mt-32 md:py-20">
           <h2 id="case-cta" className="max-w-[18ch] type-display text-[clamp(2.25rem,5vw,4rem)]">
-            {t('Need something like this built?', 'Iets vergelijkbaars nodig?')}
+            {t('Want to know how it was built?', 'Benieuwd hoe het gebouwd is?')}
           </h2>
           <MagneticLink href={`mailto:${personal.email}`} size="lg" className="mt-10">
             <EnvelopeSimple weight="bold" aria-hidden="true" className="size-5" />

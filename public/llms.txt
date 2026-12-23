@@ -8,7 +8,7 @@ Omar Nassar is an AI Agent Engineer and Full Stack Developer with 7+ years of ex
 
 Omar's agents handle customer conversations on WhatsApp, qualify sales leads, manage appointment scheduling, process invoices, detect fraud, transcribe meetings, generate reports, and orchestrate multi-step workflows — all without human intervention.
 
-Key metrics: EUR 50K monthly business impact, 30+ AI agent systems built, 200+ automations deployed, 80,000+ users served by a single multi-agent platform.
+Key metrics: 50+ systems shipped, 200+ automations deployed, 80,000+ users served by a single multi-agent platform.
 
 Omar is the founder of Virelio, an Amsterdam-based AI agency that builds custom AI agent teams for businesses — delivering working agents in 2 weeks.
 
@@ -19,7 +19,8 @@ Omar is the founder of Virelio, an Amsterdam-based AI agency that builds custom 
 - [GitHub](https://github.com/OmarNassar1127): Open source projects and AI agent code
 - [LinkedIn](https://www.linkedin.com/in/omar-nassar-ai/): Professional profile
 - [Slouch](https://slouch.pro): AI Posture Coach — client-side AI agent
-- Contact: omarnassar1127@gmail.com
+- [CV](https://omardev.xyz/cv/Omar-Nassar-CV.pdf): PDF
+- Contact: omarnassar1127@gmail.com. Looking for a permanent role in the Netherlands
 
 ## Project Pages
 
@@ -35,7 +36,7 @@ Omar is the founder of Virelio, an Amsterdam-based AI agency that builds custom 
 - [Invoice Fraud Prevention](https://omardev.xyz/projects/invoice-fraud-prevention-platform): AI risk scoring reducing defaults by 73%
 - [House Scraper Platform](https://omardev.xyz/projects/house-scraper-platform): Real-estate aggregation for Dutch housing market
 - [LinkedIn AI Outreach](https://omardev.xyz/projects/linkedin-ai-outreach): Autonomous lead generation and networking bot
-- [All Projects](https://omardev.xyz/projects): View all 27 projects
+- [All Projects](https://omardev.xyz/projects): View all projects
 
 ## AI Agent Expertise
 
@@ -123,5 +124,6 @@ Website: https://virelio.nl | https://virelio.nl
 - Oracle: OCI Generative AI Professional (Nov 2024)
 
 ## Languages
-- English (professional)
-- Dutch (professional)
+- Dutch (native)
+- Spanish (native)
+- English (fluent)

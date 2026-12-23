@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
-import { ArrowDown } from '@phosphor-icons/react';
+import { ArrowDown, DownloadSimple } from '@phosphor-icons/react';
 import { personal } from '@/data/personal';
 import { useLanguage } from '@/hooks/useLanguage';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
@@ -61,7 +61,7 @@ export default function Hero() {
             <span className="absolute inset-0 animate-ping rounded-full bg-signal opacity-60" />
             <span className="relative size-2 rounded-full bg-signal" />
           </span>
-          {t('Open to new roles', 'Open voor nieuwe rollen')}
+          {t('Open to a permanent role in the Netherlands', 'Open voor een vaste baan in Nederland')}
         </p>
 
         {/* No entrance animation: this sentence is the LCP element, so it paints immediately. */}
@@ -80,11 +80,19 @@ export default function Hero() {
           <span className="text-ink">{t('I build AI that ships, not demos.', 'Ik bouw AI die levert, geen demo’s.')}</span>
         </p>
 
-        <div className="hero-fade mt-9 flex flex-wrap gap-3" style={{ animationDelay: '0.5s' }}>
+        <p className="hero-fade mt-4 text-base text-body" style={{ animationDelay: '0.45s' }}>
+          {t('Speaks Dutch, Spanish and English.', 'Spreekt Nederlands, Spaans en Engels.')}
+        </p>
+
+        <div className="hero-fade mt-8 flex flex-wrap gap-3" style={{ animationDelay: '0.5s' }}>
           <MagneticLink href="#portfolio" variant="primary">
             {t('See the work', 'Bekijk het werk')}
             <ArrowDown weight="bold" aria-hidden="true" className="size-4" />
           </MagneticLink>
+          <a href={personal.cv} download className={buttonStyles('secondary')}>
+            {t('Download CV', 'Download cv')}
+            <DownloadSimple weight="bold" aria-hidden="true" className="size-4" />
+          </a>
           <a href={`mailto:${personal.email}`} className={buttonStyles('secondary')}>
             {t('Email me', 'Mail me')}
           </a>

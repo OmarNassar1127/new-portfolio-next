@@ -21,8 +21,8 @@ export default function Tools() {
         <Heading className="type-display text-[clamp(2.75rem,7vw,6rem)]">{t('Tools, in the wild.', 'Tools, in het wild.')}</Heading>
         <Reveal as="p" delay={0.1} className="mt-5 max-w-[54ch] text-lg leading-relaxed text-body md:text-xl">
           {t(
-            'Five packages, over 5,000 installs. Some came out of work, two came out of trying to find somewhere to live in the Netherlands.',
-            'Vijf packages, ruim 5.000 installs. Sommige komen voort uit werk, twee uit het zoeken naar een woning in Nederland.',
+            'Four packages on npm with over 5,000 installs, and a fifth in the making. Some came out of work, two came out of trying to find somewhere to live in the Netherlands.',
+            'Vier packages op npm met ruim 5.000 installs, en een vijfde in de maak. Sommige komen voort uit werk, twee uit het zoeken naar een woning in Nederland.',
           )}
         </Reveal>
 

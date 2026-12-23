@@ -68,9 +68,6 @@ export const metadata: Metadata = {
     "AI agent engineer",
     "AI systems builder",
     "AI systems engineer",
-    "AI consultant",
-    "AI consultant Amsterdam",
-    "AI freelancer Amsterdam",
     "AI workshops Amsterdam",
     "AI lessons Netherlands",
     "AI webinars",
@@ -82,7 +79,6 @@ export const metadata: Metadata = {
     "full-stack engineer Amsterdam",
     "full-stack developer Netherlands",
     "senior full-stack developer",
-    "freelance full-stack developer Amsterdam",
     "backend engineer Amsterdam",
     "backend developer Amsterdam",
     "frontend developer Amsterdam",
@@ -145,7 +141,6 @@ export const metadata: Metadata = {
     "Virelio",
     "Virelio AI agency",
     "Vloto AI engineer",
-    "Bitsliced founder",
 
     // Stack
     "React",
@@ -178,7 +173,6 @@ export const metadata: Metadata = {
     "AI integration Laravel",
     "AI integration Node.js",
     "automation Amsterdam",
-    "freelance developer Amsterdam",
   ],
   authors: [{ name: "Omar Nassar" }],
   creator: "Omar Nassar",

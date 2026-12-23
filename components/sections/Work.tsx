@@ -32,7 +32,7 @@ export default function Work() {
             {t('Selected work', 'Geselecteerd werk')}
           </Heading>
           <Reveal as="p" delay={0.1} className="mt-5 max-w-[44ch] text-lg text-body md:text-xl">
-            {t('Four systems in production, and what they delivered.', 'Vier systemen in productie, en wat ze opleverden.')}
+            {t('What I built, and what it delivered.', 'Wat ik bouwde, en wat het opleverde.')}
           </Reveal>
         </header>
 

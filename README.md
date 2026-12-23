@@ -34,3 +34,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## CV and share image
+
+- `public/cv/Omar-Nassar-CV.pdf` is the public CV, linked from the hero and the contact section (`personal.cv`). It is the current cvflow CV (`~/.claude/skills/cv`) without the phone number. Replace this file when the CV changes.
+- `scripts/generate-og.mjs` renders `scripts/generate-og.html` to `public/og-image.png`. Run it after a build.
+- The home page cards come from `FEATURED_SLUGS` at the end of `data/projects.ts`; a card also needs a `showcase`.

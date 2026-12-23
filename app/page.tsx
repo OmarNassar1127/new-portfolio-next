@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Hero from '@/components/sections/Hero';
 import Capabilities from '@/components/sections/Capabilities';
 import Work from '@/components/sections/Work';
@@ -8,6 +9,8 @@ import Stack from '@/components/sections/Stack';
 import Credentials from '@/components/sections/Credentials';
 import Tools from '@/components/sections/Tools';
 import Contact from '@/components/sections/Contact';
+
+export const metadata: Metadata = { alternates: { canonical: 'https://omardev.xyz/' } };
 
 export default function HomePage() {
   return (

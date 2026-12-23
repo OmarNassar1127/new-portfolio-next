@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowUpRight, EnvelopeSimple } from '@phosphor-icons/react';
+import { ArrowUpRight, DownloadSimple, EnvelopeSimple } from '@phosphor-icons/react';
 import { personal } from '@/data/personal';
 import { useLanguage } from '@/hooks/useLanguage';
 import { CopyButton } from '@/components/ui/CopyButton';
@@ -25,8 +25,8 @@ export default function Contact() {
         <div className="mt-10 grid gap-10 md:mt-14 lg:grid-cols-12">
           <Reveal as="p" className="max-w-[34ch] text-[clamp(1.25rem,2vw,1.75rem)] font-medium leading-snug tracking-[-0.02em] text-body lg:col-span-6">
             {t(
-              'AI engineering, full-stack work, or a quick consult. Email is the fastest way through.',
-              'AI engineering, full-stack werk, of even sparren. E-mail is de snelste weg.',
+              'Looking for a permanent role in AI or full-stack engineering. Email is the fastest way through.',
+              'Op zoek naar een vaste baan in AI of full-stack engineering. E-mail is de snelste weg.',
             )}
           </Reveal>
 
@@ -40,6 +40,10 @@ export default function Contact() {
               <CopyButton value={personal.email} label={t('Copy email address', 'Kopieer e-mailadres')} />
             </div>
             <div className="flex gap-6 text-sm">
+              <a href={personal.cv} download className={textLink}>
+                {t('CV (PDF)', 'CV (pdf)')}
+                <DownloadSimple weight="bold" aria-hidden="true" className="size-3.5" />
+              </a>
               <a href={personal.linkedin} target="_blank" rel="noopener noreferrer" className={textLink}>
                 LinkedIn
                 <ArrowUpRight weight="bold" aria-hidden="true" className="size-3.5" />

@@ -18,6 +18,8 @@ export interface Personal {
   title: BilingualString;
   tagline: BilingualString;
   email: string;
+  /** The public CV: no phone number in it. */
+  cv: string;
   location: string;
   github: string;
   linkedin: string;
@@ -44,6 +46,7 @@ export const personal: Personal = {
     nl: "Ik bouw AI die levert.",
   },
   email: "omarnassar1127@gmail.com",
+  cv: "/cv/Omar-Nassar-CV.pdf",
   location: "Amsterdam, Netherlands",
   github: "https://github.com/OmarNassar1127",
   linkedin: "https://www.linkedin.com/in/omar-nassar-ai/",
@@ -57,10 +60,10 @@ export const personal: Personal = {
   googleVerification: "vUsv3yVLQhObsRneuyy_X5bxPT9KXehRU3tHnKt_tYc",
   stats: [
     {
-      value: "€50K",
+      value: "5,000+",
       label: {
-        en: "Monthly Impact",
-        nl: "Maandelijkse Impact",
+        en: "Open-source installs",
+        nl: "Open-source installs",
       },
     },
     {

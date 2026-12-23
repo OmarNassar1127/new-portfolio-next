@@ -35,13 +35,7 @@ const SCENES: Record<string, ComponentType<SceneProps>> = {
   'image-segmentation-model': dynamic(() => import('./image-segmentation-model'), { ssr: false }),
   'medical-technical-file-builder': dynamic(() => import('./medical-technical-file-builder'), { ssr: false }),
   'ai-customer-support': dynamic(() => import('./ai-customer-support'), { ssr: false }),
-  'sliced-marketplace': dynamic(() => import('./sliced-marketplace'), { ssr: false }),
-  'yamba': dynamic(() => import('./yamba'), { ssr: false }),
-  'tic-tac-toe': dynamic(() => import('./tic-tac-toe'), { ssr: false }),
-  'snake-3d': dynamic(() => import('./snake-3d'), { ssr: false }),
-  'restaurant-management-system': dynamic(() => import('./restaurant-management-system'), { ssr: false }),
   'myaddbooker': dynamic(() => import('./myaddbooker'), { ssr: false }),
-  'blog-website': dynamic(() => import('./blog-website'), { ssr: false }),
 };
 
 export function ProjectScene({ project, className }: SceneProps) {
