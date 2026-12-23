@@ -15,7 +15,7 @@ export const toolPackages: ToolPackage[] = [
     status: 'live',
     name: 'skillsync-team',
     version: 'v3.1.3',
-    downloads: '2k+',
+    downloads: '3.5k+',
     tagline: {
       en: 'Git-native skill sharing for AI coding agents.',
       nl: 'Git-native skill-uitwisseling voor AI coding agents.',
@@ -32,7 +32,7 @@ export const toolPackages: ToolPackage[] = [
     status: 'live',
     name: 'claude-pin',
     version: 'v0.7.7',
-    downloads: '2k+',
+    downloads: '2.9k+',
     tagline: {
       en: 'Bookmarks for the sessions worth keeping.',
       nl: 'Bookmarks voor de sessies die je wilt bewaren.',
@@ -49,7 +49,7 @@ export const toolPackages: ToolPackage[] = [
     status: 'live',
     name: 'huurradar',
     version: 'v1.0.4',
-    downloads: '1k+',
+    downloads: '1.5k+',
     tagline: {
       en: 'The Dutch rental market, minus the refreshing.',
       nl: 'De Nederlandse huurmarkt, zonder het eindeloze refreshen.',
@@ -66,7 +66,7 @@ export const toolPackages: ToolPackage[] = [
     status: 'live',
     name: 'huischeck',
     version: 'v1.0.3',
-    downloads: '500+',
+    downloads: '900+',
     tagline: {
       en: 'Paste a listing. Get the verdict the ad won’t give you.',
       nl: 'Plak een advertentie. Krijg het oordeel dat de makelaar niet geeft.',

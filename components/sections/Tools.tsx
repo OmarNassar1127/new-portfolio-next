@@ -72,7 +72,7 @@ function PackageCard({ pkg, large }: { pkg: ToolPackage; large: boolean }) {
         </span>
         {live ? (
           <span className="text-body">
-            {pkg.downloads} {t('installs', 'installs')}
+            {pkg.downloads} {t('downloads', 'downloads')}
           </span>
         ) : (
           <span className="font-medium text-signal-ink">{t('In development', 'In ontwikkeling')}</span>

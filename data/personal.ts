@@ -60,10 +60,10 @@ export const personal: Personal = {
   googleVerification: "vUsv3yVLQhObsRneuyy_X5bxPT9KXehRU3tHnKt_tYc",
   stats: [
     {
-      value: "5,000+",
+      value: "9,000+",
       label: {
-        en: "Open-source installs",
-        nl: "Open-source installs",
+        en: "Open-source downloads",
+        nl: "Open-source downloads",
       },
     },
     {
