@@ -15,7 +15,7 @@ export default function Contact() {
   const { t } = useLanguage();
 
   return (
-    <section id="contact" className="px-4 pb-24 pt-28 sm:px-6 md:pb-32 md:pt-40 lg:px-10">
+    <section id="contact" className="px-4 pb-20 pt-20 sm:px-6 md:pb-32 md:pt-40 lg:px-10">
       <div className="mx-auto max-w-[1400px]">
         <Heading className="type-hero text-[clamp(4.5rem,17vw,15rem)] leading-[0.9]">
           {t('Let’s ', 'Laten we ')}

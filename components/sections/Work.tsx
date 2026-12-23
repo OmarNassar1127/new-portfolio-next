@@ -7,7 +7,7 @@ import { ArrowUpRight } from '@phosphor-icons/react';
 import { projects, type Project } from '@/data/projects';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useMediaQuery, usePrefersReducedMotion } from '@/hooks/useMediaQuery';
-import { ProjectCover } from '@/components/ui/ProjectCover';
+import { WorkVisual } from '@/components/ui/WorkVisual';
 import { Heading, Reveal } from '@/components/ui/Reveal';
 import WorkIndex from '@/components/sections/WorkIndex';
 
@@ -25,7 +25,7 @@ export default function Work() {
   const { scrollYProgress } = useScroll({ target: stackRef, offset: ['start start', 'end end'] });
 
   return (
-    <section id="portfolio" className="px-4 pt-28 sm:px-6 md:pt-40 lg:px-10">
+    <section id="portfolio" className="px-4 pt-20 sm:px-6 md:pt-40 lg:px-10">
       <div className="mx-auto max-w-[1400px]">
         <header className="max-w-4xl">
           <Heading className="type-display text-[clamp(2.75rem,7.5vw,6.5rem)]">
@@ -36,7 +36,7 @@ export default function Work() {
           </Reveal>
         </header>
 
-        <ol ref={stackRef} className="mt-14 flex flex-col gap-5 md:mt-20 md:gap-0">
+        <ol ref={stackRef} className="mt-10 flex flex-col gap-4 md:mt-20 md:gap-0">
           {featured.map((project, i) => (
             <WorkCard
               key={project.slug}
@@ -89,13 +89,13 @@ function WorkCard({
         style={stacked ? { scale } : undefined}
         className="group relative flex w-full origin-top flex-col overflow-hidden rounded-2xl border border-hairline bg-surface has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-signal md:grid md:h-[min(74dvh,680px)] md:grid-cols-12"
       >
-        <div className="flex flex-col p-6 sm:p-8 md:col-span-5 md:p-10 lg:p-12">
+        <div className="flex flex-col p-5 sm:p-8 md:col-span-5 md:p-10 lg:p-12">
           <p className="flex items-center gap-4 font-mono text-xs text-mute">
             <span>{project.year}</span>
             <span>{showcase.client}</span>
           </p>
 
-          <h3 className="mt-5 type-title text-[clamp(1.75rem,2.9vw,2.75rem)]">
+          <h3 className="mt-3 type-title md:mt-5 text-[clamp(1.75rem,2.9vw,2.75rem)]">
             <Link
               href={`/projects/${project.slug}/`}
               className="outline-none after:absolute after:inset-0 after:z-[2] after:content-['']"
@@ -104,18 +104,18 @@ function WorkCard({
             </Link>
           </h3>
 
-          <p className="mt-4 max-w-[40ch] text-body">{t(showcase.summary.en, showcase.summary.nl)}</p>
+          <p className="mt-3 max-w-[40ch] md:mt-4 text-body">{t(showcase.summary.en, showcase.summary.nl)}</p>
 
-          <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 md:mt-auto md:pt-8 lg:grid-cols-3">
+          <dl className="mt-5 grid grid-cols-3 gap-x-4 gap-y-6 md:mt-auto md:grid-cols-2 md:gap-x-6 md:pt-8 lg:grid-cols-3">
             {showcase.metrics.map((metric) => (
-              <div key={metric.value} className="flex flex-col-reverse justify-end gap-2">
-                <dt className="text-sm leading-snug text-mute">{t(metric.label.en, metric.label.nl)}</dt>
-                <dd className="type-metric text-[clamp(2rem,3.4vw,3.25rem)] text-ink">{metric.value}</dd>
+              <div key={metric.value} className="flex flex-col-reverse justify-end gap-1.5 only:col-span-3 md:gap-2 md:only:col-span-1">
+                <dt className="text-[0.8125rem] leading-snug text-mute md:text-sm">{t(metric.label.en, metric.label.nl)}</dt>
+                <dd className="type-metric whitespace-nowrap text-[clamp(1.625rem,3.4vw,3.25rem)] text-ink">{metric.value}</dd>
               </div>
             ))}
           </dl>
 
-          <span className="mt-8 inline-flex items-center gap-1.5 text-sm font-semibold text-ink">
+          <span className="mt-5 inline-flex md:mt-8 items-center gap-1.5 text-sm font-semibold text-ink">
             {t('Read the case study', 'Lees de case study')}
             <ArrowUpRight
               weight="bold"
@@ -125,9 +125,9 @@ function WorkCard({
           </span>
         </div>
 
-        <ProjectCover
+        <WorkVisual
           project={project}
-          className="order-first aspect-[4/3] md:order-none md:col-span-7 md:aspect-auto md:h-full"
+          className="order-first aspect-[16/10] md:order-none md:col-span-7 md:aspect-auto md:h-full"
         />
 
         {stacked && (

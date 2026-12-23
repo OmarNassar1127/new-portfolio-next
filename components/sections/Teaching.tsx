@@ -35,8 +35,8 @@ export default function Teaching() {
   const { t } = useLanguage();
 
   return (
-    <section id="teaching" className="px-4 py-28 sm:px-6 md:py-40 lg:px-10">
-      <div className="mx-auto grid max-w-[1400px] gap-14 lg:grid-cols-12 lg:gap-8">
+    <section id="teaching" className="px-4 py-20 sm:px-6 md:py-40 lg:px-10">
+      <div className="mx-auto grid max-w-[1400px] gap-10 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
             <Heading className="type-display text-[clamp(2.75rem,6.5vw,5.5rem)]">
@@ -58,7 +58,7 @@ export default function Teaching() {
               as="li"
               key={title.en}
               delay={i * 0.08}
-              className="flex gap-6 border-t border-hairline py-10 first:border-t-0 first:pt-0 md:gap-8 md:py-14"
+              className="flex gap-5 border-t border-hairline py-6 first:border-t-0 first:pt-0 md:gap-8 md:py-14"
             >
               <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink">
                 <Icon weight="bold" aria-hidden="true" className="size-5" />

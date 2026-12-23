@@ -11,18 +11,18 @@ export default function Journey() {
   const entries = [...experienceData].reverse();
 
   return (
-    <section id="journey" className="px-4 py-28 sm:px-6 md:py-40 lg:px-10">
+    <section id="journey" className="px-4 py-20 sm:px-6 md:py-40 lg:px-10">
       <div className="mx-auto max-w-[1400px]">
         <Heading className="max-w-[20ch] type-display text-[clamp(2.5rem,6vw,5rem)]">
           {t('From student to engineer at Vloto and founder of Virelio.', 'Van student tot engineer bij Vloto en oprichter van Virelio.')}
         </Heading>
 
-        <div className="mt-14 divide-y divide-hairline border-y border-hairline md:mt-20">
+        <div className="mt-10 divide-y divide-hairline border-y border-hairline md:mt-20">
           {entries.map((entry, i) => {
             const company = t(entry.company.en, entry.company.nl);
             return (
               <details key={entry.id} name="journey" open={i === 0} className="group">
-                <summary className="grid cursor-pointer list-none grid-cols-12 items-baseline gap-x-4 gap-y-2 py-7 transition-colors md:py-9 [&:hover_.row-title]:text-signal-ink">
+                <summary className="grid cursor-pointer list-none grid-cols-12 items-baseline gap-x-4 gap-y-2 py-5 transition-colors md:py-9 [&:hover_.row-title]:text-signal-ink">
                   <span className="col-span-10 font-mono text-xs text-mute md:col-span-2 md:text-sm">
                     {t(entry.period.en, entry.period.nl)}
                   </span>

@@ -52,7 +52,7 @@ export default function Credentials() {
       : issuers[0];
 
   return (
-    <section id="certifications" className="py-28 md:py-40">
+    <section id="certifications" className="py-20 md:py-40">
       <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
         <Heading className="type-display text-[clamp(2.75rem,7vw,6rem)]">{t('Credentials, on file.', 'Credentials, op dossier.')}</Heading>
         <Reveal as="p" delay={0.1} className="mt-5 max-w-[52ch] text-lg leading-relaxed text-body md:text-xl">

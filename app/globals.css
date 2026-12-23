@@ -268,3 +268,10 @@ details[open] > .detail-body {
     animation: none;
   }
 }
+
+/* Selected work: a case-study scene inside a card. Its labels are too small to read there and
+   repeat the card's numbers, and the card has its own caption, so both are hidden. */
+.work-visual > [role='img'] > div:first-child { scale: var(--scene-zoom, 1); }
+.work-visual .scene-chip,
+.work-visual > [role='img'] ~ div,
+.work-visual > [role='img'] > div:last-child:not(:first-child) { display: none; }

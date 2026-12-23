@@ -16,9 +16,9 @@ import { cn } from '@/lib/utils';
 const more = projects
   .filter((p) => !p.featured)
   .sort((a, b) => a.priority - b.priority)
-  .slice(0, 6);
+  .slice(0, 4);
 
-/** Next six projects as an index. On fine pointers a preview follows the cursor. */
+/** Next four projects as an index. On fine pointers a preview follows the cursor. */
 export default function WorkIndex() {
   const { t } = useLanguage();
   const reduce = usePrefersReducedMotion();
@@ -50,7 +50,7 @@ export default function WorkIndex() {
   };
 
   return (
-    <div className="pb-28 pt-24 md:pb-40 md:pt-32">
+    <div className="pb-20 pt-16 md:pb-40 md:pt-32">
       <Reveal as="header" className="flex flex-wrap items-end justify-between gap-6">
         <h3 className="type-title text-[clamp(1.75rem,3vw,2.75rem)]">{t('More projects', 'Meer projecten')}</h3>
         <Link href="/projects/" className={buttonStyles('secondary')}>
@@ -60,7 +60,7 @@ export default function WorkIndex() {
       </Reveal>
 
       <ul
-        className="mt-10 divide-y divide-hairline"
+        className="mt-6 divide-y divide-hairline"
         onPointerMove={(event) => {
           x.set(event.clientX);
           y.set(event.clientY);
@@ -74,7 +74,7 @@ export default function WorkIndex() {
               onPointerEnter={(event) => show(event, i)}
               onPointerMove={(event) => hovered !== i && show(event, i)}
               onFocus={() => setHovered(null)}
-              className="group grid grid-cols-12 items-center gap-x-4 gap-y-1 py-6 md:py-8"
+              className="group grid grid-cols-12 items-center gap-x-4 gap-y-1 py-4 md:py-8"
             >
               <span className="col-span-10 type-title text-[clamp(1.375rem,2.4vw,2.25rem)] transition-transform duration-500 ease-out-expo group-hover:translate-x-2 md:col-span-7">
                 {project.title}
