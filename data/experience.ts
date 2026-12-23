@@ -113,10 +113,10 @@ export const experienceData: ExperienceEntry[] = [
   },
   {
     id: 6,
-    year: "2023-Present",
+    year: "2024-Present",
     period: {
-      en: "2023-Present",
-      nl: "2023-Nu",
+      en: "2024-Present",
+      nl: "2024-Nu",
     },
     title: {
       en: "AI Engineer & Founder",
