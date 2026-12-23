@@ -40,3 +40,10 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 - `public/cv/Omar-Nassar-CV.pdf` is the public CV, linked from the hero and the contact section (`personal.cv`). It is the current cvflow CV (`~/.claude/skills/cv`) without the phone number. Replace this file when the CV changes.
 - `scripts/generate-og.mjs` renders `scripts/generate-og.html` to `public/og-image.png`. Run it after a build.
 - The home page cards come from `FEATURED_SLUGS` at the end of `data/projects.ts`; a card also needs a `showcase`.
+
+## Hero sculpture
+
+- `components/three/Sculpture.tsx` is the hero visual: captions, project links and controls. three.js loads on demand.
+- `lib/sculpture-forms.ts` holds the six forms and their order (`ORDER`, most important first). `FORMS` in the component must use the same order.
+- `lib/sculpture.ts` is the renderer: one instanced draw call for all balls. The loop stops offscreen. Reduced motion shows a still form.
+- Playwright WebKit and headless Chrome are slow here. Judge the motion in a real browser.

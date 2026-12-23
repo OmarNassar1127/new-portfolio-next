@@ -8,11 +8,15 @@ import { personal } from '@/data/personal';
 import { useLanguage } from '@/hooks/useLanguage';
 import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { MagneticLink, buttonStyles } from '@/components/ui/Button';
+import { cn } from '@/lib/utils';
 import { startHealingName } from '@/lib/healing-name';
-import OmarLab from '@/components/three/OmarLab';
+import Sculpture from '@/components/three/Sculpture';
 
 const inlineLink =
   'underline decoration-hairline-strong decoration-[0.07em] underline-offset-[0.16em] transition-[text-decoration-color] duration-200 hover:decoration-signal';
+
+/** Phones: three buttons on one line, so the sculpture and the name fit the first screen. */
+const compact = 'max-sm:h-11 max-sm:px-4 max-sm:text-sm';
 
 export default function Hero() {
   const { t } = useLanguage();
@@ -54,7 +58,7 @@ export default function Hero() {
     >
       <motion.div
         style={reduce ? undefined : { opacity: copyOpacity, y: copyY }}
-        className="mx-auto w-full max-w-[1400px] pt-8 sm:pt-12 lg:pt-16"
+        className="mx-auto w-full max-w-[1400px] pt-2 sm:pt-12 lg:pt-16"
       >
         <p className="hero-fade inline-flex items-center gap-2.5 font-mono text-xs text-body" style={{ animationDelay: '0.35s' }}>
           <span ref={dotRef} className="relative flex size-2" aria-hidden="true">
@@ -66,7 +70,7 @@ export default function Hero() {
 
         {/* No entrance animation: this sentence is the LCP element, so it paints immediately. */}
         <p
-          className="mt-6 max-w-[29ch] text-[clamp(1.375rem,2.25vw,2rem)] font-medium leading-[1.2] tracking-[-0.022em] text-body"
+          className="mt-4 max-w-[29ch] sm:mt-6 text-[clamp(1.375rem,2.25vw,2rem)] font-medium leading-[1.2] tracking-[-0.022em] text-body"
         >
           {t('AI engineer and full-stack developer at ', 'AI engineer en full-stack developer bij ')}
           <a href="https://vloto.nl" target="_blank" rel="noopener noreferrer" className={`text-ink ${inlineLink}`}>
@@ -80,20 +84,20 @@ export default function Hero() {
           <span className="text-ink">{t('I build AI that ships, not demos.', 'Ik bouw AI die levert, geen demo’s.')}</span>
         </p>
 
-        <p className="hero-fade mt-4 text-base text-body" style={{ animationDelay: '0.45s' }}>
+        <p className="hero-fade mt-3 text-base sm:mt-4 text-body" style={{ animationDelay: '0.45s' }}>
           {t('Speaks Dutch, Spanish and English.', 'Spreekt Nederlands, Spaans en Engels.')}
         </p>
 
-        <div className="hero-fade mt-8 flex flex-wrap gap-3" style={{ animationDelay: '0.5s' }}>
-          <MagneticLink href="#portfolio" variant="primary">
+        <div className="hero-fade mt-5 flex flex-wrap gap-2 sm:mt-8 sm:gap-3" style={{ animationDelay: '0.5s' }}>
+          <MagneticLink href="#portfolio" variant="primary" className={compact}>
             {t('See the work', 'Bekijk het werk')}
-            <ArrowDown weight="bold" aria-hidden="true" className="size-4" />
+            <ArrowDown weight="bold" aria-hidden="true" className="size-4 max-sm:hidden" />
           </MagneticLink>
-          <a href={personal.cv} download className={buttonStyles('secondary')}>
+          <a href={personal.cv} download className={cn(buttonStyles('secondary'), compact)}>
             {t('Download CV', 'Download cv')}
-            <DownloadSimple weight="bold" aria-hidden="true" className="size-4" />
+            <DownloadSimple weight="bold" aria-hidden="true" className="size-4 max-sm:hidden" />
           </a>
-          <a href={`mailto:${personal.email}`} className={buttonStyles('secondary')}>
+          <a href={`mailto:${personal.email}`} className={cn(buttonStyles('secondary'), compact)}>
             {t('Email me', 'Mail me')}
           </a>
         </div>
@@ -101,15 +105,15 @@ export default function Hero() {
 
       <motion.div
         style={reduce ? undefined : { opacity: copyOpacity }}
-        className="relative mx-auto mt-6 h-[min(82vw,360px)] w-full max-w-[560px] lg:absolute lg:right-[max(1.5rem,calc((100vw-1400px)/2))] lg:top-20 lg:mt-0 lg:h-[min(44vw,620px)] lg:w-[min(44vw,620px)] lg:max-w-none"
+        className="relative mx-auto mt-4 h-[min(86vw,440px)] sm:mt-8 w-full max-w-[560px] lg:absolute lg:bottom-[calc(min((100vw-5rem)/8,11.4rem)*0.86+3.25rem)] lg:right-[max(2.5rem,calc((100vw-1400px)/2))] lg:top-24 lg:mt-0 lg:h-auto lg:w-[min(50vw,740px)] lg:max-w-none"
       >
-        <OmarLab className="size-full" />
+        <Sculpture className="size-full" />
       </motion.div>
 
       <motion.h1
         ref={nameRef}
         style={reduce ? undefined : { y: nameY }}
-        className="relative mx-auto mt-16 w-full touch-pan-y max-w-[1400px] type-hero text-[20.5vw] text-ink sm:text-[17vw] lg:text-[min(calc((100vw-5rem)/8),11.4rem)]"
+        className="relative mx-auto mt-5 w-full touch-pan-y sm:mt-10 lg:mt-16 max-w-[1400px] type-hero text-[20.5vw] text-ink sm:text-[17vw] lg:text-[min(calc((100vw-5rem)/8),11.4rem)]"
       >
         <span className="sr-only">Omar Nassar</span>
         <span aria-hidden="true" className="flex flex-wrap items-center gap-x-[0.1em]">
