@@ -130,8 +130,8 @@ export const projects: Project[] = [
     year: 2026,
     priority: 2,
     description: {
-      en: "At Vloto, our customer support line was getting flooded with repetitive phone calls. The same questions about pricing, car availability, and booking details over and over. I built an AI agent on the WhatsApp Business API that gives customers a faster channel to get answers, in both Dutch and English, matching Vloto's tone. Beyond answering FAQs from a trained knowledge base, the agent uses tool calling to perform actual actions on bookings (extending rentals, checking availability, updating details), all with backend validation layers to ensure security and data integrity. The result: phone calls dropped significantly, and the agent now autonomously resolves 55% of all WhatsApp conversations without any human involvement. The solving rate keeps climbing as the knowledge base and available tools grow.",
-      nl: "Bij Vloto stroomde onze klantenservicelijn vol met dezelfde telefoontjes: steeds weer dezelfde vragen over prijzen, beschikbaarheid en boekingsdetails. Ik bouwde een AI-agent op de WhatsApp Business API die klanten een sneller kanaal geeft voor antwoorden, in zowel Nederlands als Engels, in de toon van Vloto. Naast het beantwoorden van veelgestelde vragen via een getrainde kennisbank, gebruikt de agent tool calling om daadwerkelijk acties uit te voeren op boekingen (verlengingen regelen, beschikbaarheid checken, details bijwerken), allemaal met backend-validatie voor veiligheid en data-integriteit. Het resultaat: het aantal telefoontjes daalde aanzienlijk, en de agent lost nu 55% van alle WhatsApp-gesprekken autonoom op zonder menselijke tussenkomst. Het oplossingspercentage blijft stijgen naarmate de kennisbank en beschikbare tools groeien.",
+      en: "At Vloto, our customer support line was getting flooded with repetitive phone calls. The same questions about pricing, car availability, and booking details over and over. I built an AI agent on the WhatsApp Business API that gives customers a faster channel to get answers, in both Dutch and English, matching Vloto's tone. Beyond answering FAQs from a trained knowledge base, the agent uses tool calling to perform actual actions on bookings (extending rentals, checking availability, updating details), all with backend validation layers to ensure security and data integrity. The result: phone calls dropped significantly, and the agent resolved 55% of all WhatsApp conversations without any human involvement. It also proved the idea: the in-app agent I built after it resolves over 70%.",
+      nl: "Bij Vloto stroomde onze klantenservicelijn vol met dezelfde telefoontjes: steeds weer dezelfde vragen over prijzen, beschikbaarheid en boekingsdetails. Ik bouwde een AI-agent op de WhatsApp Business API die klanten een sneller kanaal geeft voor antwoorden, in zowel Nederlands als Engels, in de toon van Vloto. Naast het beantwoorden van veelgestelde vragen via een getrainde kennisbank, gebruikt de agent tool calling om daadwerkelijk acties uit te voeren op boekingen (verlengingen regelen, beschikbaarheid checken, details bijwerken), allemaal met backend-validatie voor veiligheid en data-integriteit. Het resultaat: het aantal telefoontjes daalde aanzienlijk, en de agent loste 55% van alle WhatsApp-gesprekken op zonder menselijke tussenkomst. Het bewees ook het idee: de in-app agent die ik daarna bouwde lost ruim 70% op.",
     },
     technologies: [
       "WhatsApp Business API",
@@ -160,7 +160,8 @@ export const projects: Project[] = [
       },
       metrics: [
         { value: "55%", label: { en: "Conversations resolved without a human", nl: "Gesprekken opgelost zonder mens" } },
-        { value: "80K+", label: { en: "Customers on the channel", nl: "Klanten op het kanaal" } },
+        { value: "70%+", label: { en: "By the in-app agent that followed", nl: "Door de in-app agent die daarna kwam" } },
+        { value: "10K+", label: { en: "Active customers", nl: "Actieve klanten" } },
       ],
     },
   },

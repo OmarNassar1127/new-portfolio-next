@@ -8,7 +8,7 @@ Omar Nassar is an AI Agent Engineer and Full Stack Developer with 7+ years of ex
 
 Omar's agents handle customer conversations on WhatsApp, qualify sales leads, manage appointment scheduling, process invoices, detect fraud, transcribe meetings, generate reports, and orchestrate multi-step workflows — all without human intervention.
 
-Key metrics: 50+ systems shipped, 200+ automations deployed, 80,000+ users served by a single multi-agent platform.
+Key metrics: 50+ systems shipped, 200+ automations deployed, 10,000+ active users on the platform he works on.
 
 Omar is the founder of Virelio, an Amsterdam-based AI agency that builds custom AI agent teams for businesses — delivering working agents in 2 weeks.
 
@@ -24,7 +24,7 @@ Omar is the founder of Virelio, an Amsterdam-based AI agency that builds custom 
 
 ## Project Pages
 
-- [Enterprise AI Platform](https://omardev.xyz/projects/enterprise-ai-platform): On-premise multi-agent LLM platform serving 80,000+ employees
+- [Enterprise AI Platform](https://omardev.xyz/projects/enterprise-ai-platform): On-premise multi-agent LLM platform
 - [WhatsApp AI Business Agent](https://omardev.xyz/projects/whatsapp-ai-business-agent): Autonomous WhatsApp agent for customer support and booking
 - [Slouch - AI Posture Coach](https://omardev.xyz/projects/slouch-ai-posture-coach): Client-side AI posture detection using MediaPipe
 - [Enterprise RAG Platform](https://omardev.xyz/projects/enterprise-rag-platform): Document retrieval with 95% accuracy across 10+ data sources
@@ -67,7 +67,7 @@ Omar is the founder of Virelio, an Amsterdam-based AI agency that builds custom 
 ## Featured AI Agent Projects
 
 ### Enterprise Multi-Agent AI Platform
-First fully private, on-premise AI platform serving 80,000+ employees. Multi-agent LLM architecture with specialized autonomous agents running local 70B Llama models via Ollama and Qdrant for vector storage. Achieves <2s inference on standard hardware. Zero data leaves the premises. Proves enterprise-scale AI agents can maintain maximum security without sacrificing capability.
+Fully private, on-premise AI platform. Multi-agent LLM architecture with specialized autonomous agents running local 70B Llama models via Ollama and Qdrant for vector storage. Achieves <2s inference on standard hardware. Zero data leaves the premises. Proves enterprise-scale AI agents can maintain maximum security without sacrificing capability.
 
 ### WhatsApp AI Business Agent
 Autonomous WhatsApp agent handling customer inquiries, appointment booking, and lead capture 24/7 via WhatsApp Business API. Processes natural language in Dutch and English with persistent conversation context across sessions. Built for service businesses: barbershops, restaurants, healthcare practices. Features automated appointment scheduling with calendar integration, smart FAQ handling, no-show reduction through automated reminders, and seamless handoff to human agents.

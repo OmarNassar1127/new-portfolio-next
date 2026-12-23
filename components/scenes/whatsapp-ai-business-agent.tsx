@@ -179,7 +179,7 @@ export default function WhatsappAgentScene({ project, className }: { project: Pr
       <Bill x={590} y={226} z={90}><Chip tone="signal">human handoff</Chip></Bill>
       <Bill x={FORK + 22} y={34} z={42}><Chip tone="light"><span style={{ color: P.green }}>55%</span> resolved, no human</Chip></Bill>
       <Bill x={290} y={62} z={50}><Chip tone="dark">validated tool call</Chip></Bill>
-      <Bill x={150} y={296} z={10}><Chip tone="dark"><span style={{ color: P.signal }}>80K+</span> customers</Chip></Bill>
+      <Bill x={150} y={296} z={10}><Chip tone="dark"><span style={{ color: P.signal }}>10K+</span> active customers</Chip></Bill>
     </Stage>
   );
 }

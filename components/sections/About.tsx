@@ -8,11 +8,11 @@ import { ScrubText } from '@/components/ui/ScrubText';
 const paragraphs = {
   en: [
     "I started as a frontend developer in 2017 and moved into backend a few years later. The stack runs wide: React, Next.js, Laravel, Node, Python, plus the infrastructure to actually run it in production. The AI work came after that. Multi-agent systems, RAG platforms, on-premise LLMs. It's the latest chapter, built on top of the foundation, not stacked next to it.",
-    'At Vloto B.V., I build the AI systems and the backend they run on. The customer-facing WhatsApp agent resolves over 55% of conversations autonomously. There is voice AI for inbound calls, fraud-prevention models, on-premise LLM workflows running inside the company, plus the booking algorithms, internal dashboards and APIs underneath. With Virelio, I bring the same full-stack-to-AI approach to other companies.',
+    'At Vloto B.V., I build the AI systems and the backend they run on. The support agent in the app resolves over 70% of conversations on its own; the WhatsApp agent before it reached 55%. There is voice AI for inbound calls, fraud-prevention models, on-premise LLM workflows running inside the company, plus the booking algorithms, internal dashboards and APIs underneath. With Virelio, I bring the same full-stack-to-AI approach to other companies.',
   ],
   nl: [
     "Ik ben in 2017 begonnen als frontend developer en ging een paar jaar later over op backend. De stack is breed: React, Next.js, Laravel, Node, Python, plus de infrastructuur om het ook echt in productie te draaien. Het AI-werk kwam daarna. Multi-agent systemen, RAG-platformen, on-premise LLM's. Het is het nieuwste hoofdstuk, gebouwd op het fundament, niet ernaast geplakt.",
-    "Bij Vloto B.V. bouw ik de AI-systemen en de backend waarop ze draaien. De klantgerichte WhatsApp-agent lost meer dan 55% van de gesprekken autonoom op. Er is voice AI voor inkomende telefoontjes, fraudepreventie-modellen, on-premise LLM-workflows die intern hun werk doen, plus de boekingsalgoritmes, interne dashboards en API's eronder. Met Virelio breng ik diezelfde full-stack-tot-AI aanpak naar andere bedrijven.",
+    "Bij Vloto B.V. bouw ik de AI-systemen en de backend waarop ze draaien. De supportagent in de app lost meer dan 70% van de gesprekken zelfstandig op; de WhatsApp-agent daarvoor kwam tot 55%. Er is voice AI voor inkomende telefoontjes, fraudepreventie-modellen, on-premise LLM-workflows die intern hun werk doen, plus de boekingsalgoritmes, interne dashboards en API's eronder. Met Virelio breng ik diezelfde full-stack-tot-AI aanpak naar andere bedrijven.",
   ],
 };
 
