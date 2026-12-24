@@ -42,6 +42,7 @@ export function createGuest({list}, story, narrow) {
       }
       else if (g.yaw !== undefined) to = [g.x, g.y - (g.what === 'invoice' ? 0.24 : 0), g.z, g.yaw * 0.72, 0.14, ...(narrow ? [1.2, 1.55] : [2.1, 1.0])];
       else if (g.what === 'to') to = [g.x - 0.16, 0.32, g.z - 0.1, -0.05, 0.42, ...(narrow ? [1.45, 1.85] : [2.4, 1.15])]; // both cars
+      else if (g.what === 'post') to = [g.x, 0.5, g.z, -0.1, 0.26, ...(narrow ? [1.2, 1.5] : [2.1, 1.12])];
       else if (g.stem) to = [g.x + (g.dx ?? 0) * 0.5, 0.36, g.z + (g.dz ?? 0) * 0.5, g.what === 'door' ? 0.35 : -0.1, 0.36, ...(narrow ? [1.25, 1.6] : [2.2, 1.05])];
       else to = [g.x - 0.06, 0.24, g.z - 0.02, -0.3, 0.52, ...(narrow ? [1.1, 1.4] : [1.9, 0.92])];
       const from = [x, y - 0.07, z, a, 0.09, ...up];
@@ -81,9 +82,9 @@ export function createGuest({list}, story, narrow) {
       return hit;
     },
     /** The message that belongs to the car under a line of sight, or null. */
-    carAt({origin, direction}) {
+    carAt({origin, direction}, slack) {
       let hit = null, best = 1e9;
-      for (const c of CARS) { const [x, z] = place(c.x, c.z); o.set(x - origin.x, PLATE.h + 0.1 - origin.y, z - origin.z); const k = o.dot(direction); if (k > 0 && k < best && o.addScaledVector(direction, -k).length() < 0.2) { best = k; hit = c; } }
+      for (const c of CARS) { const [x, z] = place(c.x, c.z); o.set(x - origin.x, PLATE.h + 0.1 - origin.y, z - origin.z); const k = o.dot(direction); if (k > 0 && k < best && o.addScaledVector(direction, -k).length() < 0.2 + slack * k) { best = k; hit = c; } }
       return hit && list.find((m) => m.goal.car === hit.i);
     },
     turn: TURN,

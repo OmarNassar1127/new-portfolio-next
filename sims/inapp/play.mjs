@@ -1,5 +1,5 @@
 // Does what a visitor does, in Safari's engine, and checks it: send, follow, tap a message, tap a car, drag, scroll,
-// leave, come back, no motion, sandboxed iframe.  node sims/whatsapp/play.mjs <mockup.html> [folder for pictures]
+// leave, come back, no motion, sandboxed iframe.  node sims/inapp/play.mjs <mockup.html> [folder for pictures]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -18,19 +18,19 @@ for (const kind of ['laptop', 'phone']) {
   const box = await p.locator('.picture').boundingBox(), tap = (x, y) => (phone ? p.touchscreen.tap(x, y) : p.mouse.click(x, y)), at = (t) => p.evaluate((t) => CARDS[0].show.at(t), t), shot = (n) => p.screenshot({path: `${S}${kind}-${n}.png`});
   console.log('--', kind);
   let s = await st();
-  ok('starts with the totals', s.n.join() === '55%,45%', s.n.join());
+  ok('starts with the totals', s.n.join() === '73%,27%', s.n.join());
   // the button: four times, each time another message
   const said = [];
   for (let i = 0; i < 4; i++) {
     await p.locator('.press').click(); await p.waitForTimeout(160); s = await st();
     if (!i) ok('send: at once in the rain', s.t > SEND && s.t < SEND + 0.6, s.t.toFixed(2));
-    await p.waitForTimeout(700); s = await st(); ok('says that it goes', s.caption === 'There goes your message.', s.caption);
+    await p.waitForTimeout(700); s = await st(); ok('says that it goes', s.caption === 'There goes your question.', s.caption);
     await p.waitForFunction((t) => CARDS[0].show.time > t, T.flipped + 0.3, {timeout: 9000}); await p.waitForTimeout(500); s = await st(); said.push(s.caption);
     if (i < 2) await shot(`send-${i}`);
   }
   ok('answers differ', new Set(said).size > 2, said.join(' | '));
   await p.waitForFunction((t) => CARDS[0].show.time > t, T.done + 0.6, {timeout: 20000}); await p.waitForTimeout(700); s = await st();
-  ok('the end: 55 and 45', s.n.join() === '55%,45%', s.n.join()); ok('the last block is the visitor\'s', s.caption === 'The last block is your message.', s.caption); await shot('end');
+  ok('the end: 73 and 27', s.n.join() === '73%,27%', s.n.join()); ok('the last block is the visitor\'s', s.caption === 'The last block is your question.', s.caption); await shot('end');
   // tap a message that hangs, and a car
   await at(T.dots - 0.5); await p.waitForTimeout(120);
   let hit = null;
@@ -56,9 +56,9 @@ for (const kind of ['laptop', 'phone']) {
   await p.evaluate(() => document.querySelector('.theme').click()); await p.waitForTimeout(400); await shot('dark'); ok('switch to dark while it runs', await p.evaluate(() => CARDS[0].running));
   await browser.close();
 }
-{ const {browser, page: p} = await open(html, {quiet: true}); await p.waitForTimeout(300); const a = await p.evaluate(() => [CARDS[0].running, CARDS[0].show.time, document.querySelector('[data-count=solved]').textContent]); ok('no motion wanted: one still, true totals', !a[0] && a[2] === '55%', String(a)); await p.click('.press'); await p.waitForTimeout(500); ok('and it moves when asked', await p.evaluate(() => CARDS[0].running)); await browser.close(); }
+{ const {browser, page: p} = await open(html, {quiet: true}); await p.waitForTimeout(300); const a = await p.evaluate(() => [CARDS[0].running, CARDS[0].show.time, document.querySelector('[data-count=solved]').textContent]); ok('no motion wanted: one still, true totals', !a[0] && a[2] === '73%', String(a)); await p.click('.press'); await p.waitForTimeout(500); ok('and it moves when asked', await p.evaluate(() => CARDS[0].running)); await browser.close(); }
 { // the way Mission Control shows it: a sandboxed iframe without same-origin
-  const f = path.join(os.tmpdir(), 'whatsapp-frame.html'); fs.writeFileSync(f, `<body style="margin:0"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh" srcdoc="${fs.readFileSync(html, 'utf8').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></iframe>`);
+  const f = path.join(os.tmpdir(), 'inapp-frame.html'); fs.writeFileSync(f, `<body style="margin:0"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh" srcdoc="${fs.readFileSync(html, 'utf8').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></iframe>`);
   const {webkit} = createRequire(path.join(os.homedir(), '.claude/skills/shot/shot.mjs'))('playwright');
   const b = await webkit.launch(), q = await b.newPage({viewport: {width: 1440, height: 900}}); q.on('pageerror', (e) => ok('iframe error', false, e.message)); await q.goto('file://' + f); await q.waitForTimeout(800); const fr = q.frames()[1]; await fr.evaluate(() => scrollTo(0, 230)); await q.waitForTimeout(3000); ok('runs in a sandboxed iframe', await fr.evaluate(() => CARDS[0].running)); await b.close(); fs.rmSync(f); }
 console.log(bad ? `${bad} BAD` : 'all ok');

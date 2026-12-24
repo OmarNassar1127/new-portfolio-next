@@ -2,6 +2,11 @@
 // the agent does: it checks, then extends a booking or changes the car, finds a free one, opens the invoice, tells why a
 // trip can't end. The rest goes to a person, with the email written already. The split of 73 and 27 is the measured one.
 // Each: [question, answer]. `/` is a new line, `>` a button.
+/** On the Dutch page the first question, the app and the invoice are Dutch too. */
+export const FIRST = {
+  en: {q: 'Can I keep the car/one more day?', a: 'Friday is free./It is yours.', typed: 'Can I keep the car one more day?', days: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], app: {name: 'Help', state: 'Answers right away', hello: 'Hi Noor, what can I do?', ask: 'Ask anything'}, bill: {name: 'Invoice', trip: 'Trip', km: 'Kilometres', plan: 'Plan', total: 'Total', paid: 'Paid', month: 'May'}},
+  nl: {q: 'Mag ik de auto een/dag langer houden?', a: 'Vrijdag is vrij./Hij is van jou.', typed: 'Mag ik de auto een dag langer houden?', days: ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'], app: {name: 'Hulp', state: 'Antwoord meteen', hello: 'Hoi Noor, wat kan ik doen?', ask: 'Stel je vraag'}, bill: {name: 'Factuur', trip: 'Rit', km: 'Kilometers', plan: 'Abonnement', total: 'Totaal', paid: 'Betaald', month: 'mei'}},
+};
 export const EXTEND = [
   ['Can I keep the car/one more day?', 'Friday is free./It is yours.'],
   ['Mag ik de auto een/dag langer houden?', 'Ja, verlengd./>Toon boeking'],

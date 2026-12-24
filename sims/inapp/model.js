@@ -1,7 +1,7 @@
 // The truth behind the picture: one hundred questions, 73 solved, 27 for a person. The same list moves the messages and
 // gives the numbers under the picture, so the two can never disagree. When each thing happens is staged.
 import {clamp, mix, rng} from '../shared-cards/util.js';
-import {EMAIL, EXTEND, FREE, INVOICE, PERSON, READ, REASON, SPOT, SWAP} from './texts.js';
+import {EMAIL, EXTEND, FIRST, FREE, INVOICE, PERSON, READ, REASON, SPOT, SWAP} from './texts.js';
 import {BACK, BAYS, CARS, DAY, HERO, HOUSES, PLATE, POST, POSTS, SWAPS, dayAt, facade, place, turnOf, windowsOf} from './town.js';
 
 export const TOTAL = {all: 100, solved: 73, person: 27};
@@ -79,9 +79,12 @@ function targets() {
 }
 
 /** The hundred questions; number 0 is the one of the opening. narrow: a phone held upright sees less at the sides. */
-export function createMessages(narrow) {
+export function createMessages(narrow, lang = 'en') {
   const what = targets(), list = [], add = (texts, goals) => texts.forEach(([q, a], i) => list.push({q, a, solved: true, goal: goals[i]}));
-  add(EXTEND, what.extend); add(SWAP, what.to); add(FREE, what.free); add(REASON.door, what.door); add(REASON.zone, what.zone); add(SPOT.post, what.post); add(SPOT.bay, what.bay); add(INVOICE, what.invoice); add(READ, what.read);
+  const twin = EXTEND.findIndex(([q]) => q === FIRST.nl.q), extend = EXTEND.map((e) => [...e]);
+  if (lang === 'nl') [extend[0], extend[twin]] = [extend[twin], extend[0]]; // the Dutch twin of the first question goes first
+  extend[0] = [FIRST[lang].q, FIRST[lang].a]; if (lang === 'nl') extend[twin][1] = 'Yes, one day more./>Show booking';
+  add(extend, what.extend); add(SWAP, what.to); add(FREE, what.free); add(REASON.door, what.door); add(REASON.zone, what.zone); add(SPOT.post, what.post); add(SPOT.bay, what.bay); add(INVOICE, what.invoice); add(READ, what.read);
   PERSON.forEach((q, i) => list.push({q, a: EMAIL[i % 2 ? 'nl' : 'en'][Math.floor(i / 2) % 3], solved: false, goal: {what: 'person'}}));
   const r = rng(7), reach = narrow ? 2.1 : 3.5;
   list.forEach((m, i) => Object.assign(m, {i, r: r(), r2: r(), r3: r(), r4: r(), tone: r() * 2 - 1}));

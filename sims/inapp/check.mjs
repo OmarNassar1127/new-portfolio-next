@@ -1,19 +1,22 @@
-// Counts what the film moves and compares it with the facts in data/projects.ts, and looks for things that jump from one
-// frame to the next.  node sims/whatsapp/check.mjs   Exit code 1 if one is off.
+// Counts what the film moves and compares it with the facts, and looks for things that jump from one frame to the next.
+//   node sims/inapp/check.mjs   Exit code 1 if one is off.
 import fs from 'node:fs';
-import {T, TOTAL, cells55, countsAt, createMessages} from './model.js';
+import {T, TOTAL, cells73, countsAt, createMessages} from './model.js';
 import {DROPS, FIELDS, createStory} from './story.js';
+import {CARS, SWAPS} from './town.js';
 import {film} from './film.js';
 
-const data = fs.readFileSync(new URL('../../data/projects.ts', import.meta.url), 'utf8'), own = data.slice(data.indexOf('id: "ai-whatsapp-agent"'), data.indexOf('id: "ai-whatsapp-agent"') + 5000), card = JSON.parse(fs.readFileSync(new URL('./card.json', import.meta.url)));
+const here = (f) => new URL(f, import.meta.url), data = fs.readFileSync(here('../../data/projects.ts'), 'utf8'), own = data.slice(data.indexOf('id: "in-app-agent"')).split('\n  },\n')[0], text = fs.readFileSync(here('./card.json'), 'utf8'), card = JSON.parse(text);
 let bad = 0;
 const is = (what, got, want) => { const ok = got === want; if (!ok) bad++; console.log(ok ? 'ok ' : 'OFF', what, got, ok ? '' : `(should be ${want})`); };
-const fact = own.match(/value: "(\d+)%"/)[1], next = own.match(/value: "(\d+%\+)"/)[1];
-is('solved, as in data/projects.ts', TOTAL.solved, +fact);
-is('on the card: solved', `${card.numbers[0].value}${card.numbers[0].after}`, `${fact}%`);
-is('on the card: person', card.numbers[1].value, 100 - fact);
-is('on the card: the in-app agent', card.numbers[2].value, next);
-is('places in the number 55%', cells55().length, TOTAL.solved);
+is('solved, as in data/projects.ts', TOTAL.solved, +own.match(/value: "(\d+)%"/)[1]);
+is('on the card: solved', card.numbers[0].value, TOTAL.solved);
+is('on the card: person', card.numbers[1].value, TOTAL.all - TOTAL.solved);
+is('on the card: users, as in data/projects.ts', card.numbers[2].value, data.match(/value: "(10K\+)", label: { en: "Active customers"/)[1]);
+is('places in the number 73%', cells73().length, TOTAL.solved);
+is('no two blocks in one place', new Set(cells73().map((c) => `${c.x.toFixed(2)},${c.y.toFixed(2)}`)).size, TOTAL.solved);
+is('no other app, no client in the words', /whats\s?app|vloto/i.test(text + fs.readFileSync(here('./texts.js'), 'utf8') + fs.readFileSync(here('./app.js'), 'utf8')), false);
+is('every booking that moves has a car to go to', SWAPS.every(([a, b]) => CARS[a].job === 'from' && CARS[b].job === 'to') && SWAPS.length, 3);
 for (const narrow of [false, true]) {
   const model = createMessages(narrow), {list, solved, others} = model, size = narrow ? 'narrow:' : 'wide:';
   is(`${size} messages`, list.length, TOTAL.all);
@@ -21,11 +24,12 @@ for (const narrow of [false, true]) {
   is(`${size} solved`, solved.length, TOTAL.solved);
   is(`${size} for a person`, others.length, TOTAL.person);
   is(`${size} each solved one has its own place in the number`, new Set(solved.map((m) => `${m.cell.x},${m.cell.y}`)).size, TOTAL.solved);
+  is(`${size} an answer for each`, list.every((m) => m.a && m.goal), true);
   is(`${size} each solved one does its own thing`, new Set(solved.map((m) => `${m.goal.x.toFixed(3)},${m.goal.y.toFixed(3)},${m.goal.z.toFixed(3)}`)).size, TOTAL.solved);
   const end = countsAt(list, T.done);
   is(`${size} counter at the end`, `${end.solved} ${end.person}`, `${film.totals.solved} ${film.totals.person}`);
   // nothing jumps: the biggest step of any message in one sixtieth of a second, and where
-  const story = createStory(model, list.map(() => [0.4, 0.3]), 1, narrow), a = new Float32Array(100 * FIELDS), b = new Float32Array(100 * FIELDS), D = new Float32Array(6), da = new Float32Array(DROPS * 6), db = new Float32Array(DROPS * 6);
+  const story = createStory(model, list.map(() => [0.4, 0.42]), narrow ? 1.04 : 0.9, narrow), a = new Float32Array(100 * FIELDS), b = new Float32Array(100 * FIELDS), D = new Float32Array(6), da = new Float32Array(DROPS * 6), db = new Float32Array(DROPS * 6);
   const fill = (t, out, drops) => { list.forEach((m, i) => story.message(m, t, 0, 0.2, null, out, i * FIELDS)); for (let k = 0; k < DROPS; k++) { story.drop(k, t, 0, 0.2, out, D); drops.set(D, k * 6); } };
   let step = [0], turn = [1], grow = [0], dstep = [0];
   fill(0, a, da);

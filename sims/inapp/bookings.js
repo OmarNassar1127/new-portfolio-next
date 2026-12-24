@@ -9,14 +9,14 @@ import {T} from './model.js';
 import {CARS, DAY, HERO, PLATE, SWAPS, TURN, dayAt, place} from './town.js';
 
 export const HOP = {wait: 0.2, step: 0.09, fly: 0.5}; // the tiles of a booking that changes car
-export function createBookings(studio) {
+export function createBookings(studio, names) {
   const strips = CARS.filter((c) => c.job !== 'zone'), other = new Map(SWAPS.map(([a, b]) => [a, b])), came = new Map(SWAPS.map(([a, b]) => [b, a]));
   const tiles = strips.flatMap((c) => Array.from({length: c.days + (c.job === 'extend' ? 1 : 0)}, (_, n) => ({c, n, fresh: n === c.days, to: other.has(c.i) ? CARS[other.get(c.i)] : null}))), mat = studio.misty(new THREE.MeshPhysicalMaterial({roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.3}));
   const tile = studio.many(new RoundedBoxGeometry(DAY.size, DAY.high, DAY.size, 2, 0.009), mat, tiles.length);
   const bar = (w, d, x, z) => { const g = new THREE.BoxGeometry(w, 0.012, d); g.translate(x, 0, z); return g; }, a = DAY.size / 2 + 0.012, b = 0.009, looks = strips.filter((c) => c.job === 'extend' || c.job === 'free' || c.job === 'to'), frame = studio.many(mergeGeometries([bar(2 * a + b, b, 0, a), bar(2 * a + b, b, 0, -a), bar(b, 2 * a + b, a, 0), bar(b, 2 * a + b, -a, 0)]), studio.mats.hot, looks.length);
 
   // two letters per day, drawn once
-  const sheet = document.createElement('canvas'), x = sheet.getContext('2d'), names = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  const sheet = document.createElement('canvas'), x = sheet.getContext('2d');
   sheet.width = 128 * 7; sheet.height = 128; x.fillStyle = '#fff'; x.font = '680 62px "Mona Sans", sans-serif'; x.textAlign = 'center'; names.forEach((s, i) => x.fillText(s, i * 128 + 64, 86));
   const geo = new THREE.InstancedBufferGeometry(), plane = new THREE.PlaneGeometry(DAY.size, DAY.size), n = strips.length * 7, at = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4), day = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
   plane.rotateX(-Math.PI / 2); geo.index = plane.index; geo.setAttribute('position', plane.attributes.position); geo.setAttribute('uv', plane.attributes.uv); geo.setAttribute('iP', at); geo.setAttribute('iD', day); geo.instanceCount = n;

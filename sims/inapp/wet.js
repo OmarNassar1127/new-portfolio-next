@@ -9,14 +9,14 @@ export function createWet(studio, plate, app, coarse) {
   const target = new THREE.WebGLRenderTarget(2, 2, {type: THREE.HalfFloatType}), eye = new THREE.PerspectiveCamera(), matrix = new THREE.Matrix4(), mat = plate.material, first = mat.onBeforeCompile;
   target.texture.generateMipmaps = true;
   target.texture.minFilter = THREE.LinearMipmapLinearFilter;
-  const u = {mirror: {value: target.texture}, mirrorAt: {value: matrix}, rain: {value: 0}, clock: {value: 0}, wet: {value: 1}, sheetMap: {value: app.sheet}, fieldMap: {value: app.typed}, frame: {value: new THREE.Color()}, glow: {value: 0}};
-  studio.onLook((look) => { u.frame.value.set(look.dark ? '#4a4945' : '#8f8e88'); u.glow.value = look.dark ? 0.5 : 0.12; });
+  const u = {mirror: {value: target.texture}, mirrorAt: {value: matrix}, rain: {value: 0}, clock: {value: 0}, wet: {value: 1}, sheetMap: {value: app.sheet}, fieldMap: {value: app.typed}, frame: {value: new THREE.Color()}, glow: {value: 0}, tone: {value: 1}};
+  studio.onLook((look) => { u.frame.value.set(look.dark ? '#4a4945' : '#8f8e88'); u.glow.value = look.dark ? 0.5 : 0; u.tone.value = look.dark ? 1 : 0.6; });
   mat.onBeforeCompile = (s) => {
     first(s);
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 mirrorAt; varying vec4 vMirror; varying vec3 vPlace;').replace('#include <project_vertex>', '#include <project_vertex>\nvPlace = transformed; vMirror = mirrorAt * vec4(transformed, 1.);');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D mirror, sheetMap, fieldMap; uniform float rain, clock, wet, glow; uniform vec3 frame; float onSheet, onRim, onTop;
+      uniform sampler2D mirror, sheetMap, fieldMap; uniform float rain, clock, wet, glow, tone; uniform vec3 frame; float onSheet, onRim, onTop;
       float rbox(vec2 p, vec2 h, float r){ vec2 q = abs(p) - h + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
       varying vec4 vMirror; varying vec3 vPlace;
       float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -34,7 +34,7 @@ export function createWet(studio, plate, app, coarse) {
         diffuseColor.rgb *= 1. - .55 * onTop * smoothstep(.22, 0., sd); // its shade on the map
         vec2 su = vec2(plan.x / ${(PLATE.x * 2).toFixed(4)} + .5, 1. - (plan.y - ${PLATE.sheet}) / ${(PLATE.z1 - PLATE.sheet).toFixed(4)}), fu = vec2((plan.x - ${FIELD.x.toFixed(3)}) / ${FIELD.w} + .5, .5 - (plan.y - ${FIELD.z.toFixed(4)}) / ${FIELD.h});
         vec3 screen = texture2D(sheetMap, su).rgb, words = texture2D(fieldMap, fu).rgb; vec2 inF = step(abs(fu - .5), vec2(.5));
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(screen, words, inF.x * inF.y), onSheet);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(screen, words, inF.x * inF.y) * tone, onSheet);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.006), onTop * onRim);
         diffuseColor.rgb = mix(frame, diffuseColor.rgb, onTop);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(.3, mix(roughness, .32, max(onSheet, onRim)), onTop);')

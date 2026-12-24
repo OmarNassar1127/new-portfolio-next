@@ -26,7 +26,7 @@ export const pile = (k) => { const p = k % 3, [x, z] = place(DESK.x + [-0.27, 0.
 
 /** Order out of the rain: when the messages turn to you they also glide into rows, so that every one can be read. */
 function rows(list, widths, big, narrow) {
-  const wide = (m) => 2 * Math.max(...widths[m.i]) * big + 0.075 * big, pitch = 0.425 * big, all = list.filter((m) => m.i), n = narrow ? 19 : 9, share = all.reduce((a, m) => a + wide(m), 0) / n, r = rng(12);
+  const wide = (m) => 2 * Math.max(...widths[m.i]) * big + 0.075 * big, pitch = 0.425 * big, all = list.filter((m) => m.i), n = narrow ? 20 : 10, share = all.reduce((a, m) => a + wide(m), 0) / n, r = rng(12);
   const up = [...all].sort((a, b) => a.hang[1] - b.hang[1]), out = [];
   for (let j = 0; up.length; j++) {
     const line = [];
@@ -54,11 +54,11 @@ export function createStory(model, widths, big, narrow = false) {
   const H = [0, 0, 0];
 
   // the opening: out of the field of the chat, big like the app itself, a moment to read it, and off to the car
-  const BIG = 3.9 / big, [ax, az0] = place(FIELD.x - 0.4, FIELD.z), [bx0, bz0] = place(0.05, 6.1), O = {x: 0, y: 0, z: 0, size: 1, lie: 0};
+  const BIG = 3.9 / big, [ax, az0] = place(FIELD.x - 0.4, FIELD.z), [bx0, bz0] = place(0.05, 6.35), O = {x: 0, y: 0, z: 0, size: 1, lie: 0};
   function opening(t) {
     const [hx, hy, hz] = last.hang, e = easeOut((t + 0.6) / 0.75), g = easeInOut((t - T.fly) / 1.1);
-    O.x = mix(mix(ax, bx0, e), hx, g); O.z = mix(mix(az0, bz0, e), hz, g); O.y = mix(mix(P + 0.04, P + 1.02, e), hy, g) + 0.3 * Math.sin(Math.PI * g);
-    O.size = t < -0.6 ? 0 : mix(mix(0.5, BIG, e), 1, g); O.lie = 1.2 * (1 - e);
+    O.x = mix(mix(ax, bx0, e), hx, g); O.z = mix(mix(az0, bz0, e), hz, g); O.y = mix(mix(P + 0.04, P + 0.92, e), hy, g) + 0.3 * Math.sin(Math.PI * g);
+    O.size = t < -0.6 ? 0 : mix(mix(0.1, BIG, smooth(-0.6, 0.15, t)), 1, g); O.lie = 1.2 * (1 - e);
     return O;
   }
 
@@ -134,10 +134,10 @@ export function createStory(model, widths, big, narrow = false) {
       if (fold > 0.45) { sign = -1; letters = smooth(0.5, 1, fold); }
       x = mix(x, u.x, go); y = mix(y, u.y, go) + 0.25 * Math.sin(Math.PI * go) * (m.r2 - 0.3); z = mix(z, u.z, go);
       // cards in a line: half turned to the way they go, half to whoever looks
-      let along = Math.atan2(w.x, w.z) + Math.PI; const d = Math.atan2(Math.sin(along - az - Math.PI), Math.cos(along - az - Math.PI)); along = az + Math.PI + clamp(d, -0.95, 0.95);
+      let along = Math.atan2(w.x, w.z) + Math.PI; const d = Math.atan2(Math.sin(along - az - Math.PI), Math.cos(along - az - Math.PI)); along = az + Math.PI + 0.95 * Math.sin(d);
       yaw(qc, along).multiply(qd.setFromAxisAngle(X, tip * 0.6)); qa.slerp(qc, go);
       const c = smooth(1.2, 0.3, left), f2 = clamp(1 - left / 0.3);
-      if (c > 0) { x = mix(x, px, f2 ** 0.8); z = mix(z, pz, f2 ** 0.8); y = mix(y, py, f2 ** 1.4); yaw(qc, TURN + pt).multiply(qd.setFromAxisAngle(X, Math.PI / 2)); qa.slerp(qc, easeInOut(f2)); size = mix(1, 0.31 / big, c); bz = mix(bz, 0.024 * big, c); if (left === 0) { x = px; y = py; z = pz; } }
+      if (c > 0) { x = mix(x, px, f2 ** 0.8); z = mix(z, pz, f2 ** 0.8); y = mix(y, py, f2 ** 1.4); yaw(qc, TURN + pt + Math.PI).multiply(qd.setFromAxisAngle(X, Math.PI / 2)); qa.slerp(qc, easeInOut(f2)); size = mix(1, 0.31 / big, c); bz = mix(bz, 0.024 * big, c); if (left === 0) { x = px; y = py; z = pz; } }
       const gone = smooth(T.open, T.open + 0.9, t); if (gone > 0) size *= 1 - gone;
     }
     out[o] = x; out[o + 1] = y; out[o + 2] = z; out[o + 3] = qa.x; out[o + 4] = qa.y; out[o + 5] = qa.z; out[o + 6] = qa.w;
@@ -179,5 +179,5 @@ export function createStory(model, widths, big, narrow = false) {
     }
     out[0] = x; out[1] = y; out[2] = z; out[3] = size; out[4] = stretch; out[5] = hot;
   }
-  return {message, drop, drops, hangs, wall};
+  return {message, drop, drops, hangs, wall, opening};
 }

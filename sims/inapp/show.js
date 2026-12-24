@@ -16,6 +16,7 @@ import {createDesk} from './desk.js';
 import {T, TOTAL, countsAt, createMessages} from './model.js';
 import {createSigns} from './signs.js';
 import {DROPS, FIELDS, FLIGHT, NUMBER_Z, RISE, SEND, createStory, drive} from './story.js';
+import {FIRST} from './texts.js';
 import {BACK, CARS, DESK, FLOOR, TURN, place} from './town.js';
 import {createWet} from './wet.js';
 
@@ -31,12 +32,13 @@ const CAPTIONS = [
 ];
 const SEEK = 0.7; // seconds things take to get somewhere else after a jump in time
 
-export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
-  const studio = createStudio(canvas, {dark, coarse}), city = buildCity(studio, coarse), cars = createCars(studio, coarse), desk = createDesk(studio), app = createApp(studio, coarse), bookings = createBookings(studio);
-  const model = createMessages(narrow), {list} = model, N = list.length, big = narrow ? 1.04 : 0.9, bubbles = createBubbles(studio, list, {coarse, big}), story = createStory(model, bubbles.widths, big, narrow);
-  const floor = studio.scene.children.filter((o) => o.isMesh && !o.isInstancedMesh && o.geometry.type === 'PlaneGeometry'), signs = createSigns(studio, list, coarse), wet = createWet(studio, city.plate, app, coarse), hidden = [city.plate, city.knobs, desk.group, ...floor];
+export function createShow({canvas, dark = false, coarse = false, narrow = false, lang = 'en'}) {
+  const words = FIRST[lang] ?? FIRST.en;
+  const studio = createStudio(canvas, {dark, coarse}), city = buildCity(studio, coarse), cars = createCars(studio, coarse), desk = createDesk(studio), app = createApp(studio, coarse, words), bookings = createBookings(studio, words.days);
+  const model = createMessages(narrow, lang), {list} = model, N = list.length, big = narrow ? 1.04 : 0.9, bubbles = createBubbles(studio, list, {coarse, big}), story = createStory(model, bubbles.widths, big, narrow);
+  const floor = studio.scene.children.filter((o) => o.isMesh && !o.isInstancedMesh && o.geometry.type === 'PlaneGeometry'), signs = createSigns(studio, list, coarse, words.bill), wet = createWet(studio, city.plate, app, coarse), hidden = [city.plate, city.knobs, desk.group, ...floor];
   floor.forEach((o) => { o.position.y = FLOOR; }); // the paper lies under the phone
-  const width = 18.2 * CELL, home = place(DESK.x, DESK.z), view = createView(studio, {keys: cameraKeys(list[0].hang, home, width, narrow, story.wall), loop: T.loop});
+  const width = 18.2 * CELL, home = place(DESK.x, DESK.z), view = createView(studio, {keys: cameraKeys(list[0].hang, home, width, narrow, story), loop: T.loop});
   const at = new Float32Array(N * FIELDS), old = new Float32Array(N * FIELDS), rain = new Float32Array(DROPS * 6), oldRain = new Float32Array(DROPS * 6), D = new Float32Array(6);
   const guest = createGuest(model, story, narrow), ofCar = CARS.map((c) => list.find((m) => m.goal.car === c.i)), number = place(0, NUMBER_Z), land = [], leave = [], lift = new Float32Array(N), mouse = {x: 0, y: 0, on: false, k: 0};
   /** When the piece of a message goes to the number. */
@@ -147,7 +149,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
   function under(px, py) {
     const ray = view.ray(px, py), hanging = t > T.rain + 0.8 && t < T.go - 0.1, m = hanging ? guest.messageAt(ray, at, coarse ? 0.07 : 0.02) : null;
     if (m) return [m, false];
-    const c = guest.carAt(ray);
+    const c = guest.carAt(ray, coarse ? 0.022 : 0.004);
     return c && [c, true];
   }
 
@@ -180,10 +182,11 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     /** For looking around while building: any camera, any moment. */
     look(k) { along = false; const keep = view.place; view.place = (a, b, j) => keep(a, k ?? b, j); view.settle(); draw(); view.place = keep; },
     /** For tests: the visitor's message at a moment. */
-    ride(n, time) { for (let i = 0; i < n; i++) guest.send(); times(); along = true; step = 1; t = time; sought = SEEK; view.settle(); draw(); draw(); },
+    ride(n, time) { if (typeof n === 'string') guest.pick(list.find((m) => m.q === n), true); else for (let i = 0; i < n; i++) guest.send(); times(); along = true; step = 1; t = time; sought = SEEK; view.settle(); draw(); draw(); },
     grab: view.grab, drag: view.drag, release: view.release,
     setDark: studio.setDark, warm: studio.warm,
     size(w, h, ratio) { studio.size(w, h, ratio, narrow ? 0.055 : 0); wet.size(w, h, ratio); },
+    wall: story.wall,
     stats: () => ({'draw calls': studio.renderer.info.render.calls, triangles: studio.renderer.info.render.triangles}),
     dispose() { bubbles.dispose(); bookings.dispose(); signs.dispose(); app.dispose(); wet.dispose(); studio.dispose(); },
   };
