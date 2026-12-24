@@ -56,7 +56,7 @@ export const FINDINGS = (() => {
   for (const f of out) {
     f.real = real.has(f.i);
     f.reach = f.at + (f.i < 4 ? 1.0 : 0.85);
-    f.verdict = f.reach + (f.i < 4 ? 0.75 : 0.45 + 0.35 * f.r);
+    f.verdict = f.reach + (f.i < 4 ? 0.75 : 0.3 + 0.2 * f.r); // short, or the ring round the checker gets too full to read
   }
   for (const f of [...out].sort((a, b) => a.verdict - b.verdict)) if (f.real) {
     f.slot = slot++;

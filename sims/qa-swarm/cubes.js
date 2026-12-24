@@ -65,7 +65,7 @@ export function createCubes(narrow) {
     built /= 5 * TOTAL.real;
     const up = spring(t - T.wave - 1.05, 5, 9), out = clamp((t - T.gather + 0.3) / 0.7) ** 2;
     head.up = up * (1 - out);
-    head.y = mix(-0.8, Math.max(1.45, 0.76 + 8 * CELL * Math.min(1, built * 1.04)), up) - out * 4.5 + 0.03 * Math.sin(t * 2.5);
+    head.y = mix(-0.8, Math.max(1.5, 1.2 + 8 * CELL * Math.min(1, built * 1.04)), up) - out * 4.5 + 0.03 * Math.sin(t * 2.5);
     head.x = home.x;
     head.z = home.z;
     let kx = 0, ky = 0;
@@ -80,7 +80,7 @@ export function createCubes(narrow) {
     head.y += clamp(ky, -0.06, 0.06) + 0.3 * Math.sin(Math.PI * clamp((t - T.done - 0.06) / 0.5)) + 0.16 * Math.sin(Math.PI * clamp((t - T.done - 0.6) / 0.4));
     // at the end it steps behind the number and looks over it
     const hide = smooth(T.done - 1.25, T.done - 0.75, t) * (1 - out);
-    head.y -= 0.36 * hide;
+    head.y -= 0.8 * hide;
     head.z -= 0.8 * hide;
     const i = clamp(t, 0, T.loop) / STEP, a = Math.floor(i), k = i - a;
     head.yaw = mix(gaze[a * 2], gaze[a * 2 + 2], k);
@@ -154,7 +154,7 @@ export function createCubes(narrow) {
         const x = clamp(u / (f.end - f.verdict)), w = 1 - (1 - x) ** 2.4; // away from the lens at once
         slotAt(f, B);
         out[0] = mix(A[0], B[0], w);
-        out[2] = mix(A[2], B[2], w) + 0.75 * Math.sin(Math.PI * x) * (SLOTS[f.slot].z > 0 ? 1 : 0.8);
+        out[2] = mix(A[2], B[2], w) + 0.25 * Math.sin(Math.PI * x);
         out[1] = x < 1 ? mix(A[1], B[1], x ** 2.4) + 0.55 * Math.sin(Math.PI * x) : B[1];
         if (f.last && x < 1) { // it rises over its place, hangs there, and drops
           const up = easeInOut(x / 0.5), top = B[1] + 0.95;
