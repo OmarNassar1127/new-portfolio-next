@@ -23,7 +23,7 @@ export function createPlace(canvas, P, {dark = false, coarse = false} = {}) {
   scene.background = C('#fff');
   scene.fog = new THREE.Fog('#fff', 9, 26);
   scene.environment = photoStudio(renderer);
-  const lamps = createLamps(scene, coarse), taps = coarse ? 12 : 18, {sun, sky} = lamps;
+  const lamps = createLamps(scene, coarse), taps = coarse ? 12 : 15, {sun, sky} = lamps;
   sun.shadow.radius = 0.1;
 
   /** What every shader of this film may ask: the light of the moment. */
@@ -50,9 +50,9 @@ export function createPlace(canvas, P, {dark = false, coarse = false} = {}) {
   shade.receiveShadow = true;
   shade.material.defines = {SHADOW_TAPS: taps};
 
-  /** Lets a material take part in the soft light and in the ending. extra: {vertex, body, color, glow}: pieces of shader. */
+  /** Lets a material take part in the soft light and in the ending. extra: {vertex, body, fragment, color, glow}: pieces of shader; taps: looks at the shade, for things so small that nobody sees the difference. */
   const misty = (mat, extra = {}, uniforms = {}) => {
-    mat.defines = {...mat.defines, SHADOW_TAPS: taps};
+    mat.defines = {...mat.defines, SHADOW_TAPS: extra.taps ?? taps};
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, {clearAir: clear}, uniforms);
       s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec2 vFloor; ${extra.vertex ?? ''}`)
@@ -63,6 +63,7 @@ export function createPlace(canvas, P, {dark = false, coarse = false} = {}) {
           onFloor = instanceMatrix * onFloor;
         #endif
         vFloor = (modelMatrix * onFloor).xz;`);
+      if (extra.taps) s.fragmentShader = s.fragmentShader.replace('#include <shadowmap_pars_fragment>', THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll('i < 12', `i < ${extra.taps}`).replaceAll('disk( i, 12,', `disk( i, ${extra.taps},`));
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vFloor; uniform vec4 clearAir; ${extra.fragment ?? ''}`)
         .replace('#include <color_fragment>', `#include <color_fragment>\n${extra.color ?? ''}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${extra.glow ?? ''}`)

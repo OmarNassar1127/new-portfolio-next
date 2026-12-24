@@ -30,8 +30,8 @@ export const SEA = `
 
 export function createSea(place, P) {
   const {scene, coarse} = place, at = [], row = P.gap * 0.866, n = Math.ceil(P.sea / row);
-  for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const x = (i + (j & 1) * 0.5) * P.gap, z = j * row, r = Math.hypot(x, z); if (r < P.sea - 0.03) at.push([x, z]); }
-  const size = P.gap * 0.455;
+  for (let j = n; j >= -n; j--) for (let i = -n; i <= n; i++) { const x = (i + (j & 1) * 0.5) * P.gap, z = j * row, r = Math.hypot(x, z); if (r < P.sea - 0.03) at.push([x, z]); }
+  const size = P.gap * 0.455; // the list runs from the front to the back, so what is hidden costs nothing
 
   const data = new Float32Array(SAMPLES * ROWS);
   rows.forEach((r, i) => data.set(r, i * SAMPLES));
@@ -86,8 +86,8 @@ export function createSea(place, P) {
   };
   const vertex = `attribute float lift; varying vec3 vSea; varying float vTop; ${SEA}`;
   const body = `vec2 seaP = instanceMatrix[3].xz; vSea = seaAt(seaP); vTop = position.y / ${(2 * size).toFixed(4)} * lift; transformed.y += vSea.x * lift;`;
-  const mat = place.misty(new THREE.MeshPhysicalMaterial({roughness: 0.3, metalness: 0.6, clearcoat: 0.6, clearcoatRoughness: 0.18, envMapIntensity: 1.25}), {
-    key: 'sea', vertex, body,
+  const mat = place.misty(new THREE.MeshStandardMaterial({roughness: 0.24, metalness: 0.6, envMapIntensity: 1.5}), {
+    key: 'sea', vertex, body, taps: 6, // beads are too small to show the grain of a rough shade
     fragment: 'varying vec3 vSea; varying float vTop; uniform float glow; uniform vec3 lamp, lampColor;',
     color: `float dark = mix(.22, 1., smoothstep(-.05, .75, vTop)); // between the beads it is dark
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.89, .083, .006), clamp(vSea.y, 0., 1.)) * dark;

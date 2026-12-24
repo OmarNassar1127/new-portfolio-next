@@ -1,5 +1,6 @@
 // The camera of this film: what must fit in the picture at which moment. How it moves is in shared-cards/view.js.
 import {ending} from '../shared-cards/number.js';
+import {ACROSS} from './hours.js';
 import {ASKS, T} from './model.js';
 
 /** Where the camera stands to read what is written in the beads: [x, y, z looked at, round, up, width, height]. */
@@ -7,7 +8,7 @@ export const reading = (P) => (P.narrow ? [0, 0.2, 0.1, 0.06, 0.62, 3.5, 3.6] : 
 
 /** [t, x, y, z of what we look at, angle round, angle up, width, height] */
 export function cameraKeys(P, width) {
-  const n = P.narrow, read = reading(P), end = ending(n, width), high = (8 * width) / 23;
+  const n = P.narrow, read = reading(P), end = ending(n, width), high = (8 * width) / ACROSS;
   const [a, b, c] = ASKS.map((q) => q.hit), wide = n ? [0, 0.35, 0.05, 0.5, 6.1, 6.6] : [0, 0.45, -0.1, 0.36, 9.9, 4.7];
   const far = (t, turn, up = 0, k = 1) => [t, wide[0], wide[1], wide[2], turn, wide[3] + up, wide[4] * k, wide[5] * k];
   const close = n ? [1.75, 2.0] : [3.9, 2.12];

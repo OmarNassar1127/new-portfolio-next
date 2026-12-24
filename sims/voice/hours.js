@@ -5,9 +5,15 @@ import {jump, landed, lastFall, numberCells, pieceShape, tint} from '../shared-c
 import {DAY, FIRST, T, WEEK, clamp, easeInOut, hourAt, hourPlace, mix, rng, smooth, two} from './model.js';
 
 const DEPTH = 3;
+export const ACROSS = 21.3; // the width of the number in cells
 /** The places of the 168 blocks in the number, bottom row first; the last one is at the top right in front. */
 export function cells() {
   const flat = numberCells('24/7', {deep: 1, seed: 12}), out = [];
+  // the slash and the leg of the 7 lean block by block instead of in steps, so they read as one stroke. x is still in cells
+  for (const c of flat) {
+    if (c.x > 0.5 && c.x < 5.5) c.x = 0.98 + c.y * 0.32; else if (c.x > 5.5) c.x = c.y === 7 ? c.x - 1.7 : 6.78 + c.y * 0.36;
+    c.x += 0.85;
+  }
   for (const c of flat) for (let z = 0; z < DEPTH; z++) out.push({...c, z: z - 1, tone: ((c.tone * 7.3 + z * 0.61 + 9) % 2) - 1});
   out.sort((a, b) => a.y - b.y || a.k - b.k || a.z - b.z);
   const last = out.reduce((b, c, i) => (c.y === 7 && c.z === 1 && (b < 0 || c.x > out[b].x) ? i : b), -1);
@@ -16,8 +22,8 @@ export function cells() {
 }
 
 export function createHours(place, P) {
-  const spots = cells(), R = rng(21), n = WEEK, cell = P.sea * (P.narrow ? 0.0868 : 0.0828), size = cell * 0.957, grow = size / P.cube;
-  const width = 23 * cell, floor = 0.05 + size / 2;
+  const spots = cells(), R = rng(21), n = WEEK, cell = P.sea * (P.narrow ? 0.0937 : 0.0895), size = cell * 0.957, grow = size / P.cube;
+  const width = ACROSS * cell, floor = 0.05 + size / 2;
   // when each hour has passed: the clock read backwards
   const pass = new Float32Array(n);
   for (let k = 0, t = 0; k < n; k++) { while (hourAt(t) < FIRST + k + 0.999 && t < T.week) t += 1 / 240; pass[k] = t; }

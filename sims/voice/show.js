@@ -5,12 +5,12 @@ import * as THREE from 'three';
 import {clearRadius, curtain, thud} from '../shared-cards/number.js';
 import {createView} from '../shared-cards/view.js';
 import {createBell} from './bell.js';
-import {createBubbles, flight} from './bubbles.js';
+import {createBubbles} from './bubbles.js';
 import {cameraKeys, reading} from './camera.js';
 import {createDesk, wordAt} from './desk.js';
 import {createHeavens} from './heavens.js';
 import {createHours} from './hours.js';
-import {ASKS, REPLY, RUSH, T, TALK, VISITS, WEEK, clamp, countsAt, easeInOut, hourAt, hourPlace, mix, place as placeOf, smooth, two} from './model.js';
+import {ASKS, REPLY, T, TALK, VISITS, WEEK, clamp, countsAt, easeInOut, hourAt, hourPlace, mix, place as placeOf, smooth, two} from './model.js';
 import {createPlace} from './place.js';
 import {RIPPLE, SHOUT, createSea, voices} from './sea.js';
 import {createSound} from './sound.js';
@@ -29,13 +29,12 @@ const CAPTIONS = [
 ];
 const SWEEP = 0.95; // seconds the light and the blocks take to get somewhere else
 const CALM = [[ASKS[1].hit - 0.8, ASKS[1].hit - 0.82], [T.three, T.three], [99, T.lapse - 0.1]]; // before this moment of the film: wait at that one
-const RUSHERS = [3, 4, 5, 7, 0, 4, 3, 7, 5];
 
 export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
   const P = placeOf(narrow), place = createPlace(canvas, P, {dark, coarse}), sea = createSea(place, P), bell = createBell(place, sea, P);
   const bubbles = createBubbles(place, sea, voices), hours = createHours(place, P), heavens = createHeavens(place, P), sound = createSound();
   const scale = narrow ? 0.7 : 1, desk = createDesk({P, sea, bell, bubbles, scale}), view = createView(place, {keys: cameraKeys(P, hours.width), loop: T.loop});
-  const F = [0, 0, 0, 0, 0, 0], k2 = P.sea / 2.4, spotX = narrow ? 1.3 : 1.42, spots = [[-spotX * k2, -0.9 * k2], [spotX * k2, -0.85 * k2]];
+  const k2 = P.sea / 2.4, spotX = narrow ? 1.3 : 1.42, spots = [[-spotX * k2, -0.9 * k2], [spotX * k2, -0.85 * k2]];
   const film = ASKS.map((q, i) => ({...q, spot: spots[i ? 1 : 0], loud: i === 2 ? 0.46 : 0.34, high: i ? 3.2 : 0.42}));
   const mouse = {x: 0, y: 0, on: false, k: 0}, hit = new THREE.Vector3(), caster = new THREE.Raycaster();
   let t = 0, skip = -1, clock = 0, turn = 0; // skip: rings of the film before this moment are over; clock: runs always; turn: the next visit
@@ -48,12 +47,13 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
 
   function ring(talk, hour, week = -1) {
     const at = clock + (guest ? 0.85 : 1.05), i = turn % 2;
+    for (const r of list) { r.wipe = Math.min(r.wipe, at); r.gone = Math.min(r.gone, at + 0.1); }
     if (!guest) { // the film steps back: what it was doing ends with this ring
       const old = film.filter((r) => r.hit >= skip && t > r.hit - 0.2 && t < r.gone + 1);
       list.push(...old.map((r) => ({...r, hit: clock - (t - r.hit), gone: Math.min(at + 0.1, clock + r.gone - t), wipe: Math.min(at, clock + r.wipe - t)})));
       sweep();
       t = skip = CALM.find(([before]) => t < before)[1];
-    } else { sweep(); guest.wipe = at; guest.gone = at + 0.1; }
+    } else sweep();
     view.cut();
     guest = {talk, hour, week, hit: at, gone: 1e9, wipe: 1e9, slot: 2 + i, spot: spots[i], loud: 0.42, high: 3.2};
     list.push(guest);
@@ -61,7 +61,8 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
   }
   function leave() {
     if (!guest) return;
-    guest.gone = clock; guest.wipe = clock;
+    guest.gone = clock;
+    guest.wipe = clock + (t > T.three + 0.1 ? T.call - t : 0); // before the week runs: the word stays for all of it
     sweep(); view.cut();
     guest = null;
   }
@@ -97,12 +98,8 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
       if (t > T.three && t < ASKS[2].hit + 1.8) out.words.push([0, t - T.three, t - ASKS[2].hit, desk.tall * 0.9, -1]);
       sea.write(0, t < T.dark - 1 || t > T.open ? TALK[0].word : '03:00');
       sea.write(1, t < T.three ? TALK[1].word : TALK[2].word);
-      RUSH.forEach((at, i) => {
-        const s = t - at, a = i * 2.4 + 0.6;
-        if (s > -0.6 && s < 1.6) { flight(s, bell.top + 0.035, [1.6 * k2 * Math.sin(a), 1.25 * k2 * Math.cos(a)], 0.75, F, 2.4, P.desk); bubbles.show(RUSHERS[i], F[0], F[1], F[2], 0.15 * Math.sin(a), F[3], scale * 0.86, F[4]); }
-        if (s > 0) { out.ring = Math.min(out.ring, s); out.waves.push([s, SHOUT, 0.3, 1]); }
-      });
-      if (t > T.land) out.waves.push([t - T.land, RIPPLE, 0.1, 0]);
+      if (t > T.call) { out.ring = Math.min(out.ring, t - T.call); out.waves.push([t - T.call, SHOUT, 0.44, 1]); }
+      if (t > T.land) out.waves.push([t - T.land, RIPPLE, 0.1, 0], [t - T.land - 0.25, SHOUT, 0.15, 1]); // the number lands, and the sea answers once more
     } else sea.write(guest.slot, TALK[guest.talk].word);
 
     // the light of the moment; after a jump it runs there, always forward through the day
@@ -134,8 +131,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
   // what makes a sound, on the clock of the film
   const cues = [
     ...film.flatMap((r) => [[r.hit, () => sound.bell()], [r.hit + REPLY, () => sound.answer(r.talk)], [r.hit + wordAt(r.talk), sound.word]]),
-    ...RUSH.map((at, i) => [at, () => sound.bell(0.45 + 0.05 * i)]),
-    ...hours.list.filter((h) => h.k % 2 === 0).map((h) => [h.end, () => sound.tick(h.c.y / 7)]), [T.land, sound.thud],
+    ...hours.list.filter((h) => h.k % 2 === 0).map((h) => [h.end, () => sound.tick(h.c.y / 7)]), [T.call, () => sound.bell()], [T.land, sound.thud],
   ].sort((a, b) => a[0] - b[0]);
   const hear = (from, to) => { if (sound.on) for (const [at, play] of cues) if (at > from && at <= to && at >= skip) play(); };
 

@@ -22,7 +22,7 @@ export const TALK = [
 export const ASKS = [
   {talk: 0, hit: 0.95, gone: 5.0, wipe: 5.15, slot: 0},
   {talk: 1, hit: 5.15, gone: 17.6, wipe: 9.2, slot: 1}, // stays on its hour until that hour comes
-  {talk: 2, hit: 12.35, gone: 16.6, wipe: 16.7, slot: 1},
+  {talk: 2, hit: 12.35, gone: 16.5, wipe: 19.75, slot: 1}, // its answer, ALWAYS, stands while the whole week runs past
 ];
 /** What the button rings, one after the other: each at another hour of the day. */
 export const VISITS = [{talk: 4, hour: 23.3}, {talk: 3, hour: 8.4}, {talk: 6, hour: 13}, {talk: 7, hour: 18.7}, {talk: 5, hour: 4}, {talk: 0, hour: 16.5}, {talk: 2, hour: 1}, {talk: 1, hour: 10}];
@@ -30,10 +30,9 @@ export const REPLY = 0.62; // seconds between the bell and the first word of the
 export const T = {
   dark: 10.2, three: 10.9, // the moon is up; the beads show the time
   lapse: 16.2, week: 20.4, // the rest of the week in one go
+  call: 19.75, // the last ring; its wave runs out to the hours, and they take off
   build: 20.3, last: 23.2, land: 24.1, open: 26.7, home: 28.4, loop: 28.4,
 };
-/** Rings during the time-lapse: a visitor every few hours, at any hour. */
-export const RUSH = Array.from({length: 9}, (_, i) => T.lapse + 0.45 + i * 0.4);
 
 // ── the clock ─────────────────────────────────────────────────────────────────────────────────────────────────────
 const CLOCK = [[0, 9], [4.6, 11], [8.3, 16.6], [9.7, 19.6], [T.three, 27], [T.lapse - 0.4, 27.1], [T.week, FIRST + WEEK], [T.loop + 1, FIRST + WEEK]];
