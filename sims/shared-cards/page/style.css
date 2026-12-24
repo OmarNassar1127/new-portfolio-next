@@ -5,7 +5,7 @@ html { -webkit-text-size-adjust: 100%; }
 body { background: var(--canvas); color: var(--ink); font-family: "Mona Sans", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased; transition: background-color .4s; }
 button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
-main { max-width: 1400px; margin: 0 auto; padding: 40px 16px 40svh; }
+main { max-width: 1400px; margin: 0 auto; padding: 40px 16px 40px; }
 .section { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
 h2 { font-weight: 700; font-size: clamp(2.5rem, 7vw, 6rem); letter-spacing: -.04em; line-height: .95; }
 .section p { margin-top: 14px; font-size: 1.125rem; color: var(--body); }
@@ -42,7 +42,7 @@ dt { font-size: .875rem; line-height: 1.35; color: var(--mute); }
 .note { font-size: .8125rem; line-height: 1.5; color: var(--mute); text-wrap: pretty; }
 
 @media (min-width: 900px) {
-  main { padding: 64px 40px 50svh; }
+  main { padding: 64px 40px 80px; }
   .card { --high: clamp(420px, calc(92svh - 190px), 760px); margin-top: 48px; }
   .hint { position: absolute; z-index: 1; pointer-events: none; right: 250px; top: calc(var(--high) - 70px); padding: 12px 18px; border: 1px solid var(--hairline); border-radius: 14px; font-size: .9375rem; }
   .hint.gone { opacity: 0; translate: 0 6px; }
