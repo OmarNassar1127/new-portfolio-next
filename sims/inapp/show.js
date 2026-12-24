@@ -138,6 +138,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
   }
 
   function depart(m, sent) {
+    if (m === list[0]) { view.cut(); guest.back(); times(); along = false; seek(0); return; } // the car of the opening: its story once more
     if (m) guest.pick(m, sent); else guest.send();
     view.cut();
     times();

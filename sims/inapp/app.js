@@ -42,7 +42,7 @@ export function createApp(studio, coarse, words) {
     c.fillStyle = q.soft; c.beginPath(); c.roundRect(0.04 * k, 0.06 * k, w - 0.08 * k, h - 0.12 * k, 0.33 * k); c.fill();
     const s = h - 0.26 * k, cx = w - 0.13 * k - s / 2; c.fillStyle = '#f2541a'; c.beginPath(); c.arc(cx, h / 2, s / 2, 0, 7); c.fill();
     c.strokeStyle = '#140a05'; c.lineWidth = 0.045 * k; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(cx, h / 2 + s * 0.2); c.lineTo(cx, h / 2 - s * 0.2); c.moveTo(cx - s * 0.16, h / 2 - s * 0.05); c.lineTo(cx, h / 2 - s * 0.21); c.lineTo(cx + s * 0.16, h / 2 - s * 0.05); c.stroke();
-    c.textAlign = 'left'; c.fillStyle = text ? q.ink : q.mute; type(c, 0.235 * k, text ? 600 : 520); c.fillText(text || words.app.ask, 0.32 * k, h / 2);
+    c.textAlign = 'left'; c.fillStyle = text ? q.ink : q.mute; type(c, 0.235 * k, 600); const room = w - s - 0.72 * k, small = Math.min(1, room / c.measureText(words.typed).width); type(c, 0.235 * k * small, text ? 600 : 520); c.fillText(text || words.app.ask, 0.32 * k, h / 2);
     if (text) { c.fillStyle = '#f2541a'; c.fillRect(0.35 * k + c.measureText(text).width, h * 0.28, 0.03 * k, h * 0.44); }
     typed.needsUpdate = true;
   }

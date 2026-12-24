@@ -16,7 +16,7 @@ export function cameraKeys(hero, desk, width, narrow, {wall, opening}) {
   // from the chat to the car: the picture goes along with the question, so that nobody loses it and it can always be read
   const from = [cx, n ? 0.95 : 1.05, cz, TURN + 0.2, 0.36, n ? 4.6 : 8.2, n ? 6.0 : 5.5], to = [x + (n ? 0.05 : 0.16), n ? 0.62 : 0.53, z + 0.1, 0.34, 0.23, n ? 1.16 : 2.05, n ? 1.58 : 1.06], fly = [];
   const at = (t) => { const o = opening(t); return [o.x, o.y, o.z]; }, p0 = at(T.fly), p1 = at(T.fly + 1.2);
-  for (let i = 0; i <= 6; i++) { const t = T.fly + i * 0.2, g = easeInOut((t - T.fly) / 1.1), p = at(t); fly.push([t, ...from.map((v, j) => (j < 3 ? p[j] + mix(v - p0[j], to[j] - p1[j], g) : mix(v, to[j], g) * (j > 4 ? 1 + 0.16 * Math.sin(Math.PI * g) : 1)))]); }
+  for (let i = 0; i <= 6; i++) { const t = T.fly + i * 0.2, g = easeInOut((t - T.fly) / 1.1), p = at(t); fly.push([t, ...from.map((v, j) => (j < 3 ? p[j] + mix(v - p0[j], to[j] - p1[j], g) : mix(v, to[j], g) * (j > 4 ? 1 + (n ? 0.27 : 0.16) * Math.sin(Math.PI * g) : 1)))]); }
   return [
     // the still of the phone size is cut out of the middle of the wide one, so the question stays in the middle and small enough
     [0.25, cx - (n ? 0 : 0.12), n ? 0.95 : 1.12, cz, TURN + 0.2, 0.36, n ? 4.6 : 8.5, n ? 6.0 : 6.3],
