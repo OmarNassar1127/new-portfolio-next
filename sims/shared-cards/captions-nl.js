@@ -65,7 +65,7 @@ const SAY = {
   'Tap the file to open it.': 'Tik op het dossier om het te openen.',
   'Tap a page to turn it.': 'Tik op een pagina om te bladeren.',
   // voice
-  'A visitor asks. The desk answers.': 'Een bezoeker vraagt iets. De receptie antwoordt.',
+  'A visitor asks. The desk answers.': 'Bezoekers vragen, de receptie antwoordt.',
   'The meeting books itself.': 'De afspraak plant zichzelf in.',
   'Three at night. Omar is asleep.': 'Drie uur ’s nachts. Omar slaapt.',
   'Day after day, hour after hour.': 'Dag na dag, uur na uur.',
