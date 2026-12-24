@@ -53,7 +53,7 @@ export default function Credentials() {
 
   return (
     <section id="certifications" className="py-20 md:py-40">
-      <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto max-w-[1480px] px-4 sm:px-6 lg:px-10">
         <Heading className="type-display text-[clamp(2.75rem,7vw,6rem)]">{t('Credentials, on file.', 'Credentials, op dossier.')}</Heading>
         <Reveal as="p" delay={0.1} className="mt-5 max-w-[52ch] text-lg leading-relaxed text-body md:text-xl">
           {t(`Verified through ${verifiedBy}. Always learning what ships.`, `Geverifieerd via ${verifiedBy}. Altijd lerend wat in productie staat.`)}
@@ -64,7 +64,7 @@ export default function Credentials() {
         ref={rail}
         tabIndex={0}
         aria-label={t('Certifications', 'Certificeringen')}
-        className="rail mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 sm:scroll-px-6 sm:px-6 md:mt-16 lg:scroll-px-[max(2.5rem,calc((100vw-1400px)/2+2.5rem))] lg:px-[max(2.5rem,calc((100vw-1400px)/2+2.5rem))]"
+        className="rail mt-12 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-4 px-4 pb-2 sm:scroll-px-6 sm:px-6 md:mt-16 lg:scroll-px-[max(2.5rem,calc((100vw-1400px)/2))] lg:px-[max(2.5rem,calc((100vw-1400px)/2))]"
       >
         {certificationsData.map((cert) => (
           <li key={cert.id} className="w-[min(80vw,340px)] shrink-0 snap-start">
@@ -73,7 +73,7 @@ export default function Credentials() {
         ))}
       </ul>
 
-      <div className="mx-auto mt-8 flex max-w-[1400px] gap-2 px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto mt-8 flex max-w-[1480px] gap-2 px-4 sm:px-6 lg:px-10">
         <button
           type="button"
           onClick={() => step(-1)}
