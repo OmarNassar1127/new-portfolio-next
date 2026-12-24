@@ -85,10 +85,10 @@ function Card({ card }: { card: WorkCard }) {
 
         <Link
           href={`/projects/${card.slug}/`}
+          aria-label={`${t('Read the case study', 'Lees de case study')}: ${words.title}`}
           className="group -my-2 inline-flex h-11 w-fit items-center gap-1.5 text-sm font-semibold text-ink underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-signal min-[900px]:-my-3 min-[900px]:self-end min-[900px]:text-base"
         >
           {t('Read the case study', 'Lees de case study')}
-          <span className="sr-only">: {words.title}</span>
           <ArrowUpRight
             weight="bold"
             aria-hidden="true"
