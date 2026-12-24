@@ -1,0 +1,14 @@
+{
+  "title": "AI that turns a storm of paper into one medical file",
+  "text": "A maker of medical devices must hand in a thick file before a product may be sold. This system finds the right pages and drafts that file. People check it and sign.",
+  "numbers": [
+    {"value": "1 week", "label": "for one file", "hot": true},
+    {"value": "3 months", "label": "before"},
+    {"value": "0", "label": "pages leave the building"}
+  ],
+  "note": "Both times are the client's own estimate. It runs on the client's own computers. The scanner and the text on the pages are made up.",
+  "button": "Stop the storm",
+  "back": "Close the file",
+  "hint": "Drag through the paper.",
+  "alt": "An animation."
+}
