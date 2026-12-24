@@ -17,13 +17,13 @@ export function createRoom(studio, room) {
   add(mergeGeometries(parts), mats.metal);
 
   // the reading frame: a flat steel ring just inside the glass, with a thin line of light on its inner side
-  const f = 0.075, ix = X - 0.055, iz = Z - 0.055, frame = new THREE.Group();
-  const steel = new THREE.Mesh(mergeGeometries([-1, 1].flatMap((s) => [bar(ix * 2, 0.05, f, 0, 0, s * (iz - f / 2), 0.01), bar(f, 0.05, iz * 2, s * (ix - f / 2), 0, 0, 0.01)])), mats.metal);
+  const f = 0.045, ix = X - 0.055, iz = Z - 0.055, frame = new THREE.Group();
+  const steel = new THREE.Mesh(mergeGeometries([-1, 1].flatMap((s) => [bar(ix * 2, 0.03, f, 0, 0, s * (iz - f / 2), 0.01), bar(f, 0.03, iz * 2, s * (ix - f / 2), 0, 0, 0.01)])), mats.metal);
   steel.castShadow = steel.receiveShadow = true;
-  const line = new THREE.Mesh(mergeGeometries([-1, 1].flatMap((s) => [bar((ix - f) * 2, 0.012, 0.01, 0, 0, s * (iz - f - 0.002), 0.003), bar(0.01, 0.012, (iz - f) * 2, s * (ix - f - 0.002), 0, 0, 0.003)])), new THREE.MeshBasicMaterial({color: '#ff5a1c', toneMapped: false, fog: false, transparent: true}));
+  const line = new THREE.Mesh(mergeGeometries([-1, 1].flatMap((s) => [bar(ix * 2, 0.01, f + 0.012, 0, 0, s * (iz - f / 2), 0.003), bar(f + 0.012, 0.01, iz * 2, s * (ix - f / 2), 0, 0, 0.003)])), new THREE.MeshBasicMaterial({color: '#ff5a1c', toneMapped: false, fog: false, transparent: true}));
   const light = new THREE.Mesh(new THREE.PlaneGeometry((ix - f) * 2, (iz - f) * 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: {power: {value: 0}, rim: {value: new THREE.Vector2(ix - f, iz - f)}},
     vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'varying vec3 p; uniform float power; uniform vec2 rim; void main(){ vec2 e = rim - abs(p.xz); float d = min(e.x, e.y); gl_FragColor = vec4(1., .33, .08, power * (.13 + .34 * exp(-d * 5.))); }'}));
+    fragmentShader: 'varying vec3 p; uniform float power; uniform vec2 rim; void main(){ vec2 e = rim - abs(p.xz); float d = min(e.x, e.y); gl_FragColor = vec4(1., .33, .08, power * (.2 + .42 * exp(-d * 4.))); }'}));
   frame.add(steel, line, light);
   scene.add(frame);
 
@@ -48,9 +48,12 @@ export function createRoom(studio, room) {
 
   const plinth = new RoundedBoxGeometry(0.86, 4, 0.98, 4, 0.03);
   plinth.translate(0, -2, 0);
-  add(plinth, mats.block).position.y = TABLE;
+  const stone = studio.misty(new THREE.MeshStandardMaterial({roughness: 0.85}), true), misty = stone.onBeforeCompile;
+  stone.onBeforeCompile = (s) => { misty(s); s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = 1. - exp(-1.5 * outgoingLight);\n#include <opaque_fragment>'); }; // its top never burns out
+  stone.customProgramCacheKey = () => 'stone';
+  add(plinth, stone).position.y = TABLE;
 
-  studio.onLook((look) => { uniforms.paper.value.set(look.paper); uniforms.smoke.value = look.dark ? 0.035 : 0.1; uniforms.shine.value = look.dark ? 0.55 : 1; line.material.color.set(look.dark ? '#ff6a2c' : '#ff4d0c'); });
+  studio.onLook((look) => { stone.color.set(look.dark ? '#2b2b28' : '#c6c4bd'); uniforms.paper.value.set(look.paper); uniforms.smoke.value = look.dark ? 0.035 : 0.1; uniforms.shine.value = look.dark ? 0.55 : 1; line.material.color.set(look.dark ? '#ff6a2c' : '#ff4d0c'); });
   let turnHit = 0;
   return {
     /** y: how high the frame hangs; power: how bright it reads (0 to 1). gone: how far the ending has closed. */

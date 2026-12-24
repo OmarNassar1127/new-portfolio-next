@@ -43,7 +43,7 @@ export function createBook(studio, number) {
     Object.assign(s.uniforms, {number: {value: number}, paperTone: tone});
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float iLine; varying vec3 vIn, vSide; varying float vLine;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvIn = position; vSide = normal; vLine = iLine;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D number; uniform vec3 paperTone; varying vec3 vIn, vSide; varying float vLine;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D number; uniform vec3 paperTone; varying vec3 vIn, vSide; varying float vLine; float ink = 0.;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         float up = vIn.y + .5, grain = fract(sin(vLine * 12.9898) * 43758.5453);
         diffuseColor.rgb = paperTone * (.93 + .07 * grain);
@@ -51,7 +51,8 @@ export function createBook(studio, number) {
           float wide = fwidth(up); // from close by you see every sheet, from far away one calm block
           diffuseColor.rgb *= mix(1., mix(.5, 1., smoothstep(0., .3, min(up, 1. - up) * 1.6 + .02)), 1. - smoothstep(.25, .9, wide));
         }
-        if (vSide.z > .5) { float ink = smoothstep(.35, .65, texture2D(number, vec2(vIn.x / ${W} + .5, (vLine + .5) / ${RIGHT}.)).r); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.888, .089, .010) * (.9 + .1 * grain) * diffuseColor.r / max(paperTone.r, .01), ink); }`);
+        if (vSide.z > .5) { ink = smoothstep(.35, .65, texture2D(number, vec2(vIn.x / ${W} + .5, (vLine + .5) / ${RIGHT}.)).r); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.888, .089, .010) * (.9 + .1 * grain) * diffuseColor.r / max(paperTone.r, .01), ink); }`)
+      .replace('#include <opaque_fragment>', 'outgoingLight = mix(1. - exp(-1.6 * outgoingLight), vec3(.9, .1, .012), ink * .6);\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => 'leaves';
   const mesh = studio.many(geo, mat, RIGHT);

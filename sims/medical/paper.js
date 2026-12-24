@@ -17,15 +17,15 @@ const BEND = `
   }`;
 
 /** number: the picture of the number, one line of it per sheet. */
-export function createPaper(studio, n, {coarse, number, scan}) {
+export function createPaper(studio, n, {coarse, number, scan, keep, sign, signed}) {
   const geo = new THREE.PlaneGeometry(W, H, 4, coarse ? 8 : 12);
   const bend = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage), page = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
   geo.setAttribute('iBend', bend); geo.setAttribute('iPage', page);
   const atlas = new THREE.CanvasTexture(drawAtlas(coarse ? 384 : 512));
   atlas.colorSpace = THREE.NoColorSpace; atlas.anisotropy = 8;
-  const uniforms = {atlas: {value: atlas}, number: {value: number}, scanY: scan, paperTone: {value: new THREE.Color()}, glowThrough: {value: 0.3}};
+  const uniforms = {atlas: {value: atlas}, number: {value: number}, scanY: scan, paperTone: {value: new THREE.Color()}, glowThrough: {value: 0.3}, keep, sign: {value: sign}, signed};
 
-  const mat = studio.misty(new THREE.MeshPhysicalMaterial({color: '#ffffff', roughness: 0.86, side: THREE.DoubleSide, clearcoat: 0, envMapIntensity: 0.9}));
+  const mat = studio.misty(new THREE.MeshPhysicalMaterial({color: '#ffffff', roughness: 0.86, side: THREE.DoubleSide, clearcoat: 0, envMapIntensity: 0.9, specularIntensity: 0.35}));
   const misty = mat.onBeforeCompile;
   mat.onBeforeCompile = (s) => {
     misty(s);
@@ -35,36 +35,42 @@ export function createPaper(studio, n, {coarse, number, scan}) {
       .replace('#include <begin_vertex>', 'vec3 transformed = bentAt;')
       .replace('#include <project_vertex>', '#include <project_vertex>\nvHigh = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).y;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        uniform sampler2D atlas, number; uniform float scanY, glowThrough; uniform vec3 paperTone; varying vec2 vPage; varying vec4 vKind; varying float vHigh;
+        uniform sampler2D atlas, number, sign; uniform float scanY, glowThrough, keep, signed; uniform vec3 paperTone; varying vec2 vPage; varying vec4 vKind; varying float vHigh;
         const vec3 HOT = vec3(.888, .089, .010);
         vec2 cell(float c, vec2 uv) { uv = clamp(uv, .004, .996); vec2 dx = dFdx(vPage), dy = dFdy(vPage), k = 1. / vec2(${COLS}., ${ROWS}.); return textureGrad(atlas, (vec2(mod(c, ${COLS}.), ${ROWS - 1}. - floor(c / ${COLS}.)) + uv) * k, dx * k, dy * k).rg; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        bool front = gl_FrontFacing, film = vKind.x > ${FILM}. - .5;
-        vec2 ink = cell(front || film ? vKind.x : vKind.y, vPage);
+        bool front = gl_FrontFacing, last = vKind.x > 30., film = vKind.x > ${FILM}. - .5 && !last;
+        vec2 ink = cell(front || film ? (last ? 15. : vKind.x) : vKind.y, vPage);
+        if (last && front) { vec3 c = texture2D(sign, vPage).rgb; ink = vec2(max(c.r, smoothstep(.3, .6, c.g) * step(c.b, signed) * step(.001, signed)), 0.); }
         float read = 1. - smoothstep(-.012, .0, vHigh - scanY);
         if (film) { diffuseColor.rgb = mix(vec3(.012, .013, .016), vec3(.82, .85, .9), ink.r * ink.r); }
         else {
-          if (!front) ink.r = max(ink.r, .05 * cell(vKind.x, vPage).r);
-          float marked = ink.g * read * vKind.z * (front ? 1. : 0.);
+          if (!front && !last) ink.r = max(ink.r, .05 * cell(vKind.x, vPage).r);
+          float marked = ink.g * read * vKind.z * keep * (front ? 1. : 0.);
           diffuseColor.rgb = paperTone * mix(vec3(1.), vec3(.02), ink.r * .93);
           diffuseColor.rgb = mix(diffuseColor.rgb, HOT * mix(1., .1, ink.r), marked);
           // its own line of the number, printed along the bottom edge
           float edge = 1. - smoothstep(.026, .03, vPage.y);
-          diffuseColor.rgb = mix(diffuseColor.rgb, HOT, edge * read * vKind.z * step(.5, texture2D(number, vec2(front ? vPage.x : vPage.x, vKind.w)).r));
+          diffuseColor.rgb = mix(diffuseColor.rgb, HOT, edge * read * vKind.z * keep * step(.5, texture2D(number, vec2(front ? vPage.x : vPage.x, vKind.w)).r));
         }
         float laser = exp(-pow((vHigh - scanY) / .011, 2.)), near = exp(-pow((vHigh - scanY) / .09, 2.));`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (film) roughnessFactor = .24;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.directDiffuse *= 1.4; reflectedLight.indirectDiffuse *= .82;
         // light that comes through from the other side
         if (!film) reflectedLight.directDiffuse += directionalLights[0].color * max(0., -dot(normal, directionalLights[0].direction)) * BRDF_Lambert(diffuseColor.rgb) * glowThrough;`)
-      .replace('#include <opaque_fragment>', 'outgoingLight += vec3(1., .28, .05) * (laser * 1.5 + near * .22);\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', `outgoingLight = 1. - exp(-1.6 * outgoingLight); // paper never burns out: the bends stay visible
+        if (!film) outgoingLight *= 1. - .55 * ink.r;
+        outgoingLight = mix(outgoingLight, outgoingLight * vec3(1., .5, .28) + vec3(.16, .03, .0), near * .8);
+        outgoingLight = mix(outgoingLight, vec3(1., .13, .012), clamp(laser * 1.3, 0., 1.));
+        #include <opaque_fragment>`);
   };
   mat.customProgramCacheKey = () => 'paper';
   const mesh = studio.many(geo, mat, n);
   const depth = new THREE.MeshDepthMaterial({side: THREE.DoubleSide});
   depth.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${BEND}`).replace('#include <begin_vertex>', 'vec3 bentAt, bentN; bend(position, bentAt, bentN); vec3 transformed = bentAt;'); };
   mesh.customDepthMaterial = depth;
-  studio.onLook((look) => { uniforms.paperTone.value.set(look.dark ? '#d9d7cf' : '#ffffff'); uniforms.glowThrough.value = look.dark ? 0.22 : 0.34; });
+  studio.onLook((look) => { uniforms.paperTone.value.set(look.dark ? '#d2d0c8' : '#ffffff'); uniforms.glowThrough.value = look.dark ? 0.3 : 0.45; });
 
   const q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), none = new THREE.Vector3(0, 0, 0), m = new THREE.Matrix4();
   return {

@@ -10,6 +10,7 @@ import {COVER, LEAF, PILE, RIGHT, THICK, createSheets, frameAt} from './model.js
 import {createPaper} from './paper.js';
 import {createRoom} from './room.js';
 import {createScanner} from './scanner.js';
+import {createSign} from './sign.js';
 
 const CAPTIONS = [
   [T.open, ''],
@@ -26,10 +27,10 @@ const CAPTIONS = [
 
 export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
   const studio = createStudio(canvas, {dark, coarse}), model = createSheets(narrow, coarse), {sheets, N, room} = model;
-  const number = drawNumber(), scan = {value: -1};
-  const paper = createPaper(studio, N, {coarse, number, scan}), book = createBook(studio, number), glass = createRoom(studio, room), scanner = createScanner(studio);
+  const number = drawNumber(), scan = {value: -1}, keep = {value: 1}, signed = {value: 0};
+  const sign = createSign(studio, coarse), paper = createPaper(studio, N, {coarse, number, scan, keep, sign: sign.tex, signed}), book = createBook(studio, number), glass = createRoom(studio, room), scanner = createScanner(studio);
   const view = createView(studio, {keys: cameraKeys(narrow), loop: T.loop}), P = new Float32Array(11);
-  sheets.forEach((p) => paper.page(p.i, p.cell, p.back, p.right ? 1 : 0, p.right ? (p.leaf + 0.5) / RIGHT : 0));
+  sheets.forEach((p) => paper.page(p.i, p === model.lastSheet ? 40 : p.cell, p.back, p.right ? 1 : 0, p.right ? (p.leaf + 0.5) / RIGHT : 0));
   let t = 0;
 
   /** Where the scanner and the cover under it are. */
@@ -44,15 +45,17 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
 
   function draw() {
     const y = frameAt(t, room), reading = smooth(T.scan - 0.25, T.scan + 0.1, t) * (1 - smooth(T.read, T.read + 0.4, t)), end = curtain(t, T.last + 0.4, T.open);
-    scan.value = t < T.scan - 0.4 || t > T.loop - 0.6 ? -1 : t < T.read ? y : 99;
-    if (t > T.open && t < T.loop - 0.6) scan.value = 99;
+    scan.value = t < T.scan - 0.4 ? -1 : t < T.read + 0.02 ? y : 99;
+    signed.value = t > T.open + 1 ? 0 : sign.done(t);
+    keep.value = 1 - smooth(T.open + 0.3, T.loop - 0.2, t);
     for (const p of sheets) {
       model.pose(p, t, P);
+      if (p === model.lastSheet) sign.pen(t, P);
       const inPile = p.right && t > p.lies && t < T.open + 0.5 * (1 - p.leaf / RIGHT);
       paper.set(p.i, P, !inPile || p.leaf === topLeaf());
       if (p.right) {
         const k = model.crooked(t), hop = jump(t - T.land, 0) * 0.3;
-        book.leaf(p.leaf, p.jx * k, model.leafY(p.leaf, t) + hop, p.jz * k, p.jr * k, inPile ? LEAF * model.loose(t) * 0.98 : 0);
+        book.leaf(p.leaf, p.jx * k, model.leafY(p.leaf, t) + hop, p.jz * k, p.jr * k, inPile ? LEAF * model.loose(t) * 1.03 : 0);
       }
     }
     paper.done(); book.done();
@@ -63,6 +66,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     scanner.group.position.y = lift() + hop;
     scanner.group.rotation.y = 0;
     scanner.slide(0.5 - 0.5 * Math.cos(t * (2 * Math.PI / T.loop) * 4));
+    glass.storyHit(model.pane.x, model.pane.y, room.z, t - T.slap);
     glass.read(y, reading, end);
     view.place(t, null, thud(t - T.land) * 0.25);
     const cam = view.now, d = view.distance, wide = smooth(1.2, 3.6, cam[6]);
@@ -85,6 +89,6 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     warm: studio.warm,
     size(w, h, ratio) { studio.size(w, h, ratio, narrow ? 0.055 : 0); },
     stats: () => ({'draw calls': studio.renderer.info.render.calls, triangles: studio.renderer.info.render.triangles}),
-    dispose() { paper.dispose(); book.dispose(); studio.dispose(); },
+    dispose() { sign.dispose(); paper.dispose(); book.dispose(); studio.dispose(); },
   };
 }
