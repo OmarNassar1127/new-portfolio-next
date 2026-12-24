@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {open} from '../shared-cards/tools/browser.mjs';
+import {T} from './film.js';
 
 const [html, folder] = process.argv.slice(2), S = (folder ?? os.tmpdir()) + '/';
 let bad = 0;
@@ -32,9 +33,9 @@ for (const kind of ['laptop', 'phone']) {
   await at(20.5); await p.locator('.press').click(); await wait(1500); s = await st(); ok('the button strikes by itself', !s.hand && s.t > 3.5 && s.t < 5.3, `${s.late} late at ${s.t.toFixed(1)}`); ok('the result stays up during the strike', s.n === '73%', s.n);
   await p.locator('.press').click(); await wait(1500); const second = (await st()).late; ok('and the next time another customer', second !== s.late, `${second}`);
   if (phone) await p.touchscreen.tap(cx, cy); else await p.mouse.click(cx, cy); await wait(200); ok('a tap strikes too', (await st()).hand?.auto === true);
-  await at(15.9); await wait(500); s = await st(); ok('the number counts the coins that lie in place', parseInt(s.n) > 0 && parseInt(s.n) < 73, s.n);
-  await at(18.95); await wait(700); s = await st(); ok('end of the film: 73%', s.n === '73%', s.n);
-  await at(23.9); await wait(600); s = await st(); ok('the next round starts with the first customer', s.late === 11 && s.t < 1, `${s.late} at ${s.t.toFixed(2)}`);
+  await at(T.land - 2.6); await wait(500); s = await st(); ok('the number counts the coins that lie in place', parseInt(s.n) > 0 && parseInt(s.n) < 73, s.n);
+  await at(T.land + 0.05); await wait(700); s = await st(); ok('end of the film: 73%', s.n === '73%', s.n);
+  await at(T.loop - 0.1); await wait(600); s = await st(); ok('the next round starts with the first customer', s.late === 11 && s.t < 1, `${s.late} at ${s.t.toFixed(2)}`);
   ok('up and down belongs to the page', (await p.evaluate(() => getComputedStyle(document.querySelector('.film')).touchAction)) === 'pan-y');
   if (!phone) {
     await p.mouse.move(cx, cy); const y = (await st()).y; await p.mouse.wheel(0, 200); await wait(300); ok('the wheel over the picture scrolls the page', (await st()).y > y);

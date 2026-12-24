@@ -2,18 +2,19 @@
 import * as THREE from 'three';
 import {HISTORY, euro} from './model.js';
 
-const COLS = 4, ROWS = 3;
+const COLS = 4, ROWS = 4;
+// late = HISTORY + 1: a plain coin with only a euro sign, for the coins that look at you out of the number
 
-/** The relief of all twelve amounts: r, g the slope, b how deep a place lies. */
+/** The relief of all twelve amounts and the plain coin: r, g the slope, b how deep a place lies. */
 function relief(size) {
   const c = document.createElement('canvas'), W = c.width = size * COLS, H = c.height = size * ROWS, g = c.getContext('2d', {willReadFrequently: true});
   g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < HISTORY; i++) {
-    const x = ((i % COLS) + 0.5) * size, y = (Math.floor(i / COLS) + 0.5) * size, text = `€${euro(i + 1)}`, u = size / 2;
+  for (let i = 0; i <= HISTORY; i++) {
+    const x = ((i % COLS) + 0.5) * size, y = (Math.floor(i / COLS) + 0.5) * size, text = i < HISTORY ? `€${euro(i + 1)}` : '€', u = size / 2;
     g.strokeStyle = g.fillStyle = '#fff';
     g.lineWidth = u * 0.06; g.beginPath(); g.arc(x, y, u * 0.8, 0, 7); g.stroke();
     for (let k = 0; k < 48; k++) { const a = (k / 48) * Math.PI * 2; g.beginPath(); g.arc(x + Math.cos(a) * u * 0.71, y + Math.sin(a) * u * 0.71, u * 0.014, 0, 7); g.fill(); }
-    g.font = `760 ${u * (text.length > 3 ? 0.6 : 0.78)}px "Mona Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.font = `760 ${u * [0, 1.15, 0, 0.78, 0.6][text.length]}px "Mona Sans", sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     const m = g.measureText(text);
     g.fillText(text, x, y + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2);
   }
@@ -65,7 +66,7 @@ export function createCoins(studio, n, coarse) {
   mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3);
   let cold = 0.1;
   const hot = new THREE.Color(), waste = new THREE.Color(), col = new THREE.Color(), m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), q = new THREE.Quaternion(), s3 = new THREE.Vector3();
-  studio.onLook((look) => { hot.set(look.piece.real); waste.set(look.piece.waste); cold = look.dark ? 0.2 : 0.16; });
+  studio.onLook((look) => { hot.set(look.piece.real); waste.set(look.dark ? '#a5a49c' : look.piece.waste); cold = look.dark ? 0.2 : 0.16; });
   return {
     mesh,
     /** p: {x, y, z, r radius, d thickness, q [x, y, z, w], late, tone -1..1, lost 0..1}. r 0: not there. */

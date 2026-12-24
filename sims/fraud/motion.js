@@ -118,7 +118,7 @@ export function createCoinMotion(narrow, rail) {
     let k = 0, j = i;
     while (j >= piecesFor(STRIKES[k].late)) j -= piecesFor(STRIKES[k++].late);
     const s = STRIKES[k], [ox, oy] = pieceAt(j, s.late), n = piecesFor(s.late);
-    return {c, i, s, late: s.late, r: radius(n), p: V(ox, SLAB.y + oy, 0), v: V(ox * 5 + 1.8 + (R() - 0.5) * 2, 3.4 + oy * 3.4 + R() * 2.2, s.dir > 0 ? 3.4 + R() * 3 : -2 - R() * 2.2), axis: V(R() - 0.5, R() - 0.5, R() - 0.5).normalize(), spin: (R() < 0.5 ? -1 : 1) * (7 + 6 * R()), at: landsAt[i], home: V(c.x + c.slip[0], c.y, FRONT + c.z + c.slip[1]), stand: c.lean === null ? new THREE.Quaternion().setFromAxisAngle(Z, (c.k - 0.5) * 0.3) : new THREE.Quaternion().setFromAxisAngle(Z, -c.lean).multiply(flat).multiply(new THREE.Quaternion().setFromAxisAngle(Z, c.turn))};
+    return {c, i, s, late: c.lean === null ? HISTORY + 1 : s.late, r: radius(n), p: V(ox, SLAB.y + oy, 0), v: V(ox * 5 + 1.8 + (R() - 0.5) * 2, 3.4 + oy * 3.4 + R() * 2.2, s.dir > 0 ? 3.4 + R() * 3 : -2 - R() * 2.2), axis: V(R() - 0.5, R() - 0.5, R() - 0.5).normalize(), spin: (R() < 0.5 ? -1 : 1) * (7 + 6 * R()), at: landsAt[i], home: V(c.x + c.slip[0], c.y, FRONT + c.z + c.slip[1]), stand: c.lean === null ? new THREE.Quaternion().setFromAxisAngle(Z, (c.k - 0.5) * 0.3) : new THREE.Quaternion().setFromAxisAngle(Z, -c.lean).multiply(flat).multiply(new THREE.Quaternion().setFromAxisAngle(Z, c.turn))};
   });
 
   const q0 = new THREE.Quaternion(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), m4 = new THREE.Matrix4(), side = V(), up = V(), fwd = V();
@@ -166,7 +166,7 @@ export function createCoinMotion(narrow, rail) {
   // a coin that spins down: the lower it gets, the faster it goes round
   const spinAt = (w) => 0.5 - 27 * Math.sqrt(1 - clamp(w / WOBBLE));
   function disk(w, out) {
-    const a = 1.12 * (1 - clamp(w / WOBBLE)) ** 0.62, f = spinAt(w), end = narrow ? 0.12 : 0.2;
+    const a = 1.12 * (1 - clamp(w / WOBBLE)) ** 0.62, f = spinAt(w), end = 0.6;
     out.setFromAxisAngle(Y, f).multiply(q2.setFromAxisAngle(X, a)).multiply(q2.setFromAxisAngle(Y, -f + end + 1.6 * (1 - clamp(w / WOBBLE)))).multiply(flat);
     return a;
   }
@@ -215,7 +215,7 @@ function fall(o, u, vx, vy, vz, s) { // real time again: down, one bounce, gone
 }
 function quick(s, t, o) {
   const k = STRIKES[s.k - 2], u = t - k.at;
-  if (u < 0 || u > 1.8) return;
+  if (u < 0 || u > 1.5) return;
   o.x = s.x; o.y = SLAB.y + s.y; o.z = 0.05; o.turn = 0; o.size = 1;
-  fall(o, u, s.x * 7 + 2 + (s.a - 0.5) * 3, 2.4 + s.y * 5 + 2 * s.b, k.dir * (1.5 + 4.5 * s.c), s);
+  fall(o, u, s.x * 6 + 3 + (s.a - 0.5) * 3, 1.6 + s.y * 4 + 1.6 * s.b, k.dir * (1.2 + 3 * s.c), s);
 }

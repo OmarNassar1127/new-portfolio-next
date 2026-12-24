@@ -16,7 +16,7 @@ const HABITS = [FILM_LATE, 12, 0, 10, 0, 8, 0, 5, 0, 0, 0, 0];
 export const lateOf = (m) => HABITS[((m % NEXT) + NEXT) % NEXT];
 
 // the second half: the hammer in real time, one strike per swing
-const FIRST = T.thaw + 0.575;
+const FIRST = T.thaw + T.beat * 0.96;
 export const STRIKES = [1, 3, 5, 7].map((slab, i) => ({slab, late: lateOf(slab), at: FIRST + i * T.beat, dir: i % 2 ? 1 : -1}));
 export const LAST = STRIKES.at(-1).at;
 

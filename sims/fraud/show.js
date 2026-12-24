@@ -167,8 +167,8 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     if (t < T.hit) return late === FILM_LATE ? 'Every late payment lifts the hammer.' : `Paid late ${late} of 12 times.`;
     if (t < T.hit + 0.7) return '';
     if (t < T.leave + 1.4) return `Now it is ${piecesFor(late)} payments of ${euros(euro(late))}.`;
-    if (t < T.gone + 0.5) return 'They go out one by one.';
-    if (t < T.thaw + 0.1) return `One is not paid: ${euros(euro(late))} lost, not ${euros(AMOUNT)}.`;
+    if (t < T.gone + 0.2) return 'They go out one by one.';
+    if (t < T.thaw + 0.9) return `One is not paid: ${euros(euro(late))} lost, not ${euros(AMOUNT)}.`;
     if (t < T.land - 1.6) return 'Who pays on time is left alone.';
     if (t < T.land + 0.2) return '';
     return t < T.open ? '73% fewer payment defaults.' : '';

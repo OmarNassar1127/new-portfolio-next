@@ -90,7 +90,7 @@ export function createSlabs(studio, count, coarse) {
 
   // ── the shards ────────────────────────────────────────────────────────────────────────────────────────────────────
   // sheets: 0 the front of the big strike, 1 its back, 2.. the fronts of the quick ones. All in one mesh, moved here.
-  const sheets = [[coarse ? 70 : 92, 5, 1], [coarse ? 24 : 34, 8, -1], ...[11, 12, 13, 14].map((s) => [coarse ? 26 : 38, s, 1])].map(([n, seed, side]) => ({side, list: shards(n, seed)}));
+  const sheets = [[coarse ? 70 : 92, 5, 1], [coarse ? 24 : 34, 8, -1], ...[11, 12, 13, 14].map((s) => [coarse ? 18 : 26, s, 1])].map(([n, seed, side]) => ({side, list: shards(n, seed)}));
   const P = [], N = [], F = [], I = [], all = [];
   sheets.forEach((sheet, k) => sheet.list.forEach((s, i) => {
     const R = rng(k * 991 + i), from = P.length / 3, z = 0.022, q = s.poly, add = (x, y, zz, nx, ny, nz, f) => { P.push(x - s.x, y - s.y, zz); N.push(nx, ny, nz); F.push(...(f ? [x / w + 0.5, y / h + 0.5] : BLANK)); return P.length / 3 - 1; };

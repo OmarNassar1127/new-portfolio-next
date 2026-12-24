@@ -5,15 +5,15 @@ export const T = {
   frozen: 6.7, // the burst stands still in the air
   leave: 6.9, gone: 11.0, // the coins leave it one by one; the last of them falls off
   thaw: 13.7, // time runs again
-  beat: 0.6, // the hammer goes to and fro, one risky invoice per swing
-  land: 18.9, open: 21.8, // the last coin of the number; the number leaves
-  slide: 22.3, home: 23.4, // the next invoice comes in
-  loop: 24,
+  beat: 0.7, // the hammer goes to and fro, one risky invoice per swing
+  land: 19.3, open: 22.1, // the last coin of the number; the number leaves
+  slide: 22.6, home: 23.7, // the next invoice comes in
+  loop: 24.3,
 };
 export const film = {
   first: 0,
   still: 7.3, // the frozen burst
-  rest: 21.4,
+  rest: 21.8,
   recount: 0, // countsAt in model.js decides when the number counts
   totals: {less: 73},
 };
