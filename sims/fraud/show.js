@@ -32,8 +32,13 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
   const sparks = studio.balls(SPARKS, 1, mats.hot), dust = new Float32Array(SPARKS * 4), R = rng(21), across = narrow ? 1 : 1.35;
   const fly = Array.from({length: SPARKS}, () => { const a = R() * 6.283, w = 0.25 + 1.75 * R() ** 0.8; return {x: Math.cos(a) * w * across, y: Math.sin(a) * w * 0.85, z: 0.2 + 3.1 * R() ** 1.6, r: 0.006 + 0.013 * R() ** 3, k: R()}; });
 
+  // where the lost coin touches the floor: a close-up shows more than the shadow of the lamps can
+  const touch = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {k: {value: 0}, shade: {value: new THREE.Color()}}, vertexShader: 'varying vec2 v; void main(){ v = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 v; uniform float k; uniform vec3 shade; void main(){ float a = max(0., 1. - length(v)); gl_FragColor = vec4(shade, a * a * (3. - 2. * a) * k); }'}));
+  touch.position.y = 0.004;
+  studio.scene.add(touch);
+
   const hot = new THREE.Color(), calm = new THREE.Color(), off = new THREE.Color(), col = new THREE.Color(), m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(), q4 = new THREE.Quaternion();
-  studio.onLook((look) => { hot.set(look.piece.real).multiplyScalar(look.dark ? 1.25 : 1.1); calm.set(look.dark ? '#8c8b85' : '#a9a8a1'); off.set(look.dark ? '#4c4c47' : '#55544f'); });
+  studio.onLook((look) => { touch.material.uniforms.shade.value.set(look.shadow).convertLinearToSRGB(); hot.set(look.piece.real).multiplyScalar(look.dark ? 1.25 : 1.1); calm.set(look.dark ? '#8c8b85' : '#a9a8a1'); off.set(look.dark ? '#4c4c47' : '#55544f'); });
 
   let t = 0, late = FILM_LATE, turn = 0, angle = notch(0), aspect = 1;
   let hand = null; // {pull, base, sum, auto}: somebody has the hammer, or the button lifts it
@@ -81,8 +86,19 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     const end = smooth(LAST + 1.0, LAST + 1.9, t) * (1 - smooth(T.open, T.open + 0.9, t));
     studio.mist(d + mix(mix(2.4, 3.5, wide), 0.7, end), d + mix(mix(9, 13, wide), 2.6, end));
     studio.alone(end, clearRadius(NUMBER.width) - 0.35, 0, FRONT + 1.1); // its middle lies in front of the number, so the machine behind it is gone
+    const low = mix(1.7, 2.7, smooth(T.gone, T.gone + 0.8, t) * (1 - smooth(T.thaw, T.thaw + 0.5, t))); // the close-up of the lost coin sees the floor far behind it
     const fin = smooth(LAST + 0.7, LAST + 1.6, t) * (1 - smooth(T.open + 0.2, T.open + 0.9, t));
-    studio.light(mix(c[0], 0, fin), mix(Math.max(0.5, c[1] - 0.25), 1.1, fin), mix(c[2] + 0.2, FRONT, fin), mix(mix(1.7, 3.6, wide), 3, fin));
+    studio.light(mix(c[0], 0, fin), mix(Math.max(0.5, c[1] - 0.25), 1.1, fin), mix(c[2] + 0.2, FRONT, fin), mix(mix(low, 3.6, wide), 3, fin));
+  }
+
+  /** The dark spot under a coin, at its lowest point; a coin that lies flat has it all round. */
+  function under(o) {
+    v3.set(0, 0, 1).applyQuaternion(o.q);
+    const up = Math.min(1, Math.abs(v3.y)), side = Math.sqrt(1 - up * up), low = o.y - o.r * side - (o.d / 2) * up, way = Math.sign(v3.y) * (o.r * side < 0.001 ? 0 : (up * o.r) / side), k = 1 - smooth(0, 0.3, low);
+    touch.visible = o.r > 0 && k > 0 && t < T.thaw + 0.3;
+    touch.position.x = o.x + v3.x * way * 0.62; touch.position.z = o.z + v3.z * way * 0.62;
+    touch.scale.setScalar(o.r * mix(0.62, 1.42, up ** 3));
+    touch.material.uniforms.k.value = mix(0.75, 0.5, up) * k * (1 - smooth(T.thaw, T.thaw + 0.3, t));
   }
 
   function draw() {
@@ -127,11 +143,13 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     // the coins
     coins.heat(s > 0 ? Math.exp(-2.2 * s) : 0);
     const crown = motion.crown(late);
+    touch.visible = false;
     for (let i = 0; i < COINS; i++) {
       let o;
       if (ghosts) { o = ghosts[i < 30 ? i : ghosts.length - NUMBER.length + i - 30]; if (i < 30 && i >= ghosts.length - NUMBER.length) o = null; if (o) { const k = sought; o = {...o, y: o.y - 7 * k * k, r: o.r * (1 - smooth(0.1, 0.45, k))}; } }
       else o = i < 30 ? (crown[i] ? motion.big(crown[i], t) : null) : motion.small(motion.flights[i - 30], t);
       coins.set(i, o ?? NONE);
+      if (o && !ghosts && i < 30 && crown[i].lost) under(o);
     }
 
     let shake = thud(t - T.land) + (s > 0 && s < 0.9 ? 0.05 * Math.exp(-6 * s) * Math.sin(44 * s) : 0);

@@ -176,7 +176,7 @@ export function createCoinMotion(narrow, rail) {
     if (t < f.s.at || t > T.open + 2) return o;
     const d = f.at - f.s.at, u = t - f.s.at, k = clamp(u / d), last = f.i === NUMBER.length - 1, h = f.home;
     if (last) { // it rises over its place, hangs there, and drops
-      const rise = clamp(k / 0.62), e = easeInOut(rise), top = h.y + 0.8;
+      const rise = clamp(k / 0.62), e = easeInOut(rise), top = h.y + 0.62;
       o.x = mix(f.p.x, h.x, e); o.z = mix(f.p.z, h.z, e); o.y = k < 0.62 ? mix(f.p.y, top, e) + 0.7 * Math.sin(Math.PI * rise) : mix(top, h.y, lastFall((k - 0.62) / 0.38));
     } else {
       const k2 = k * k, k3 = k2 * k, a = 2 * k3 - 3 * k2 + 1, b = (k3 - 2 * k2 + k) * d, c = 3 * k2 - 2 * k3, e = (k3 - k2) * d;

@@ -14,6 +14,6 @@ export const film = {
   first: 0,
   still: 7.3, // the frozen burst
   rest: 21.4,
-  recount: 1, // before this the numbers show the totals, after it they count what moves
+  recount: 0, // countsAt in model.js decides when the number counts
   totals: {less: 73},
 };

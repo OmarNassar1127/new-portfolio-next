@@ -43,5 +43,5 @@ export const NUMBER = (() => {
 })();
 /** When coin i of the number is in its place. */
 export const landsAt = NUMBER.map((c, i) => (i === NUMBER.length - 1 ? T.land : LAST - 0.75 + 2.35 * (i / (NUMBER.length - 2)) ** 0.9 + c.k * 0.1));
-/** What the card shows under the picture at time t. */
-export const countsAt = (t) => ({less: t > T.open + 0.6 ? SAVED : landsAt.filter((l) => l <= t).length});
+/** What the card shows under the picture at time t: the result, except while the number is being built. */
+export const countsAt = (t) => ({less: t < FIRST || t > T.land ? SAVED : landsAt.filter((l) => l <= t).length});
