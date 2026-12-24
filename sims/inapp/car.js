@@ -135,6 +135,7 @@ export function paint(studio) {
         matte = mix(mix(.3, .7, max(max(arch, sill), max(grille, hole))), .05, pane); chrome = .25 * (1. - max(black, hole));
         lampOn = max(lampF, lampR) * vState.x; lampColor = lampF > lampR ? vec3(1., .86, .66) * 2.2 : vec3(1., .08, .02) * 1.5;
         lampColor = mix(lampColor, vec3(1., .26, .03) * 2., vState.y); lampOn = max(lampOn, max(lampF, lampR) * vState.y);
+        lampColor = mix(lampColor, vec3(1., .66, .34) * (.12 + .5 * smoothstep(.1, .34, c.y)), step(.5, hole)); lampOn = max(lampOn, hole); // the light inside
         #ifdef DOOR
           if (!gl_FrontFacing) diffuseColor.rgb = mix(vec3(.05), dark, pane);
         #endif

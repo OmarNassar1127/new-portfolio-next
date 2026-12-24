@@ -1,4 +1,4 @@
-// What the visitor does: sends a message of his own, or picks one out of the rain, and goes along with it. The film stays
+// What the visitor does: asks a question of his own, or picks one out of the rain, and goes along with it. The film stays
 // the same film; only his message leaves from the button, comes up first, and the camera stays with it until it is done.
 import * as THREE from 'three';
 import {easeInOut, mix, smooth} from '../shared-cards/util.js';
@@ -7,8 +7,10 @@ import {FIELDS, SEND, STAY} from './story.js';
 import {CARS, DESK, PLATE, TURN, place} from './town.js';
 
 // what the button sends, one after the other: every time something else happens
-const TURNS = ['Is there a car free/this weekend?', 'I left my bag/in the car', 'One extra day/please', 'Can I drive it/to Belgium?', 'Can I talk to/a human?', 'Mag ik de auto een/dag langer houden?', 'Can we bring it back/tomorrow instead?', 'Er brandt een/rood lampje', 'Mag de hond mee?'];
-const DONE = {extend: 'It checked the car, then changed the booking.', free: 'It looked, and found a car that is free.', answer: 'Answered. Nobody had to pick up a phone.', person: 'This one needs a person. It goes to the desk.'};
+const TURNS = ['Is there a car free/this weekend?', 'Can I get a/bigger car?', 'I left my bag/in the car', 'What is this/invoice for?', 'Why can\'t I end/my trip?', 'One extra day/please', 'Can I talk to/a human?', 'Trip won\'t end,/what now?', 'Where can I/charge?', 'Is mijn factuur/betaald?', 'Mag de hond mee?'];
+const DONE = {
+  extend: 'It checked the car, then changed the booking.', to: 'The booking moves to the other car.', free: 'It looked, and found a car that is free.', door: 'It found the reason: a door was open.', zone: 'It found the reason: outside the zone.', post: 'It shows where you can charge.', bay: 'It shows where you can park.', invoice: 'It opened the right invoice.', read: 'Answered. Nobody had to pick up a phone.', person: 'This one needs a person. The email is ready.',
+};
 
 export function createGuest({list}, story, narrow) {
   const was = list.map((m) => ({go: m.go, land: m.land, queue: m.queue})), desk = place(DESK.x, DESK.z), q = new THREE.Quaternion(), o = new THREE.Vector3(), d = new THREE.Vector3();
@@ -28,7 +30,7 @@ export function createGuest({list}, story, narrow) {
     send() { const text = TURNS[next++ % TURNS.length]; choose(list.find((m) => m.q === text), true); },
     pick: (m, sent) => choose(m, sent),
     /** How long the camera stays with it. */
-    get until() { return mine ? mine.land + STAY : 0; },
+    get until() { return mine ? mine.land + STAY + (mine.goal.solved ? 0.9 : 0) : 0; },
     /** Where the camera stands at t: in front of the message, then in front of what it does. */
     camera(t, at) {
       const [x, y, z] = story.hangs(mine, t, [0, 0, 0]), g = mine.goal, k = easeInOut((t - mine.go + 0.1) / (mine.land - mine.go + 0.5)), a = -0.2 + 0.3 * smooth(SEND, T.flipped, t);
@@ -38,7 +40,9 @@ export function createGuest({list}, story, narrow) {
         const j = mine.i * FIELDS, e = easeInOut((t - mine.land + 1.3) / 1.5), near = easeInOut((t - mine.go) / 0.9), end = [desk[0] - 0.12, 0.6, desk[1] + 0.05, 0.02, 0.24, ...(narrow ? [1.35, 1.72] : [2.3, 1.1])];
         return [mix(mix(x, at[j], near), end[0], e), mix(mix(y - 0.07, at[j + 1] - 0.05, near), end[1], e), mix(mix(z, at[j + 2], near), end[2], e), mix(a, end[3], e), mix(0.09, end[4], e), mix(up[0], end[5], e), mix(up[1], end[6], e)];
       }
-      else if (g.what === 'answer') to = [g.x, g.y, g.z, g.yaw * 0.72, 0.14, ...(narrow ? [1.25, 1.6] : [2.2, 1.05])];
+      else if (g.yaw !== undefined) to = [g.x, g.y - (g.what === 'invoice' ? 0.24 : 0), g.z, g.yaw * 0.72, 0.14, ...(narrow ? [1.2, 1.55] : [2.1, 1.0])];
+      else if (g.what === 'to') to = [g.x - 0.16, 0.32, g.z - 0.1, -0.05, 0.42, ...(narrow ? [1.45, 1.85] : [2.4, 1.15])]; // both cars
+      else if (g.stem) to = [g.x + (g.dx ?? 0) * 0.5, 0.36, g.z + (g.dz ?? 0) * 0.5, g.what === 'door' ? 0.35 : -0.1, 0.36, ...(narrow ? [1.25, 1.6] : [2.2, 1.05])];
       else to = [g.x - 0.06, 0.24, g.z - 0.02, -0.3, 0.52, ...(narrow ? [1.1, 1.4] : [1.9, 0.92])];
       const from = [x, y - 0.07, z, a, 0.09, ...up];
       return from.map((v, i) => (i > 4 ? Math.exp(mix(Math.log(v), Math.log(to[i]), k)) : mix(v, to[i], k)));
@@ -47,7 +51,7 @@ export function createGuest({list}, story, narrow) {
       if (t > mine.flip + 0.35) return DONE[mine.goal.what];
       if (t > T.dots) return 'The agent is typing.';
       if (t > T.stop) return 'The rain stops. The agent reads them all.';
-      return mine.sent ? 'There goes your message.' : 'You follow this one.';
+      return mine.sent ? 'There goes your question.' : 'You follow this one.';
     },
     /** Makes room: a message between the camera and the visitor's one shrinks away, and comes back later. */
     clear(at, camera, on, dt) {

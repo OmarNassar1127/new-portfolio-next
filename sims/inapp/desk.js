@@ -1,11 +1,11 @@
-// The person at the desk, for the conversations that need one: a table with a lamp and a laptop, a chair, and a figure
+// The person at the desk, for the questions that need one, next to the phone: a table with a lamp and a laptop, a chair, and a figure
 // like the ones in an architect's model. No face; the head follows the cards that come in.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {DESK, PLATE, TURN, place} from './town.js';
+import {DESK, FLOOR, TURN, place} from './town.js';
 
-const Y0 = PLATE.h + 0.06; // the floor of the little office
+const Y0 = FLOOR + 0.06; // the floor of the little office
 const paint = (g, c) => { const q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); q.deleteAttribute('uv'); q.setAttribute('color', new THREE.BufferAttribute(a, 3)); return q; };
 const slab = (w, h, d, x, y, z, c, r = 0.008) => { const g = new RoundedBoxGeometry(w, h, d, 2, Math.min(r, h * 0.45, w * 0.45, d * 0.45)); g.translate(x, y, z); return paint(g, c); };
 const limb = (a, b, r0, r1, c) => { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), l = p.distanceTo(q), parts = [new THREE.CylinderGeometry(r1, r0, l, 14, 1, true), new THREE.SphereGeometry(r0, 14, 10), new THREE.SphereGeometry(r1, 14, 10)]; parts[1].translate(0, -l / 2, 0); parts[2].translate(0, l / 2, 0); const g = mergeGeometries(parts.map((k) => paint(k, c))); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), q.sub(p).normalize())); g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); return g; };

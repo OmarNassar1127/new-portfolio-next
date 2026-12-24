@@ -1,71 +1,88 @@
-// The truth behind the picture: one hundred conversations, 55 solved, 45 for a person. The same list moves the messages
-// and gives the numbers under the picture, so the two can never disagree. When each thing happens is staged.
-import {numberCells} from '../shared-cards/number.js';
+// The truth behind the picture: one hundred questions, 73 solved, 27 for a person. The same list moves the messages and
+// gives the numbers under the picture, so the two can never disagree. When each thing happens is staged.
 import {clamp, mix, rng} from '../shared-cards/util.js';
-import {ANSWER, EXTEND, FREE, PASS, PERSON} from './texts.js';
-import {CARS, DAY, HERO, HOUSES, PLATE, facade, dayAt, place, turnOf, windowsOf} from './town.js';
+import {EMAIL, EXTEND, FREE, INVOICE, PERSON, READ, REASON, SPOT, SWAP} from './texts.js';
+import {BACK, BAYS, CARS, DAY, HERO, HOUSES, PLATE, POST, POSTS, SWAPS, dayAt, facade, place, turnOf, windowsOf} from './town.js';
 
-export const TOTAL = {all: 100, solved: 55, person: 45};
+export const TOTAL = {all: 100, solved: 73, person: 27};
 
 // The story, in seconds. One loop.
 export const T = {
-  type: 0.95, // three drops become three dots: the agent is typing
-  check: 1.25, // it looks at the days of the booking
-  flip: 2.45, // the answer
-  drop: 3.7,
-  set: 4.15, // the answer has become a day
-  rain: 4.35, // everybody else
-  stop: 8.3, // the rain stops in the air
-  face: 8.75, // all messages turn to you
-  dots: 9.55,
-  flipAll: 11.0,
-  flipped: 12.3,
-  part: 12.6, // what the agent cannot solve steps aside
-  go: 13.5, // the rain falls on
-  landed: 16.2,
-  desk: 15.2, // the first one reaches the person
-  desked: 18.4,
-  rise: 17.7,
-  last: 21.3, // the last but one block of the number
-  done: 22.2,
-  open: 24.6,
-  loop: 26.6,
+  fly: 1.3, // the question leaves the chat and flies to the car
+  type: 2.1, // the three dots of the agent hop after it: it is typing
+  check: 2.75, // it looks at the days of the booking
+  flip: 4.0, // the answer
+  drop: 5.2,
+  set: 5.65, // the answer has become a day
+  rain: 5.85, // everybody else
+  stop: 9.6, // the rain stops in the air
+  face: 10.05, // all messages turn to you
+  dots: 10.8,
+  flipAll: 12.2,
+  flipped: 13.5,
+  part: 13.8, // what needs a person becomes a letter and steps aside
+  go: 14.7, // the rain falls on
+  landed: 17.9,
+  desk: 17.0, // the first letter reaches the person
+  desked: 19.2,
+  rise: 19.4,
+  last: 23.0, // the last but one block of the number
+  done: 23.9,
+  open: 26.2,
+  ask: 27.5, // the next question is typed in the chat
+  loop: 29.0,
 };
 
-/** 55% out of exactly 55 blocks, one deep: 20 + 20 for the fives, and 15 for the %: two dots of four and a stroke of seven. */
-export function cells55() {
-  const cells = numberCells('55 ', {deep: 1}), left = Math.min(...cells.map((c) => c.x)), r = rng(15), lean = 0.46;
-  const add = (x, y, roll = 0) => cells.push({x: left + 12 + x, y, z: 0, k: r(), tone: r() * 2 - 1, turn: (r() - 0.5) * 0.045, roll});
-  for (const [x, y] of [[0, 6], [4.3, 0]]) for (const i of [0, 1]) for (const j of [0, 1]) add(x + i, y + j);
-  for (let i = 0; i < 7; i++) add(2.65 + (i - 3) * 1.09 * Math.sin(lean), 3.45 + (i - 3) * 1.09 * Math.cos(lean), -lean);
-  for (const c of cells) c.x -= left + 8.65; // the middle at 0
+/** 73% out of exactly 73 blocks, one deep: 22 + 32 in thick strokes, and 19 for the %: two dots of six and a stroke of seven. */
+const THICK = {7: ['#####', '#####', '...##', '...##', '..##.', '..##.', '.##..', '.##..'], 3: ['#####', '#####', '...##', '.####', '.####', '...##', '#####', '#####']};
+export function cells73() {
+  const cells = [], r = rng(15), lean = 0.46, add = (x, y, roll = 0) => cells.push({x, y, z: 0, k: r(), tone: r() * 2 - 1, turn: (r() - 0.5) * 0.045, roll});
+  [7, 3].forEach((d, n) => THICK[d].forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') add(n * 6 + i, 7 - j); })));
+  for (const [x, y] of [[12, 5], [16.4, 0]]) for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) add(x + i, y + j);
+  for (let i = 0; i < 7; i++) add(14.75 + (i - 3) * 1.09 * Math.sin(lean), 3.45 + (i - 3) * 1.09 * Math.cos(lean), -lean);
+  for (const c of cells) c.x -= 8.7; // the middle at 0
   cells.sort((a, b) => a.y - b.y || a.k - b.k);
-  // the last one to fall: the top corner of the second 5, in the middle of the picture
-  cells.push(...cells.splice(cells.findIndex((c) => c.y === 7 && Math.abs(c.x - 1.35) < 0.01), 1));
+  // the last one to fall: the top corner of the 3, in the middle of the picture
+  cells.push(...cells.splice(cells.findIndex((c) => c.y === 7 && Math.abs(c.x - 1.3) < 0.01), 1));
   return cells;
 }
 
 const R = rng(100), P = PLATE.h;
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-/** What a solved message becomes: a day next to a car, or a window. In world units. */
+const PIN = [0.088, 0.088, 0.03]; // half sizes of the head of a pin
+/**
+ * What a solved question becomes, in world units: a day next to a car, a sign on a pin above a car, a post or a bay, a
+ * window with light, or a window with an invoice that rolls down. sign: see SIGNS in bubbles.js. solved: seconds after the
+ * answer until the customer has done what it said (shut the door, driven back) and the trip can end after all.
+ */
 function targets() {
-  const days = CARS.map((c) => { const n = c.days || 5, [x, z] = place(...dayAt(c, n)); return {what: c.days ? 'extend' : 'free', car: c.i, day: n, x, y: P + 0.03 + DAY.high / 2, z, turn: c.turn, box: [DAY.size / 2, DAY.size / 2, DAY.high / 2]}; });
-  const all = []; HOUSES.forEach((h, k) => windowsOf(h).forEach((w) => { const [x, z] = place(...facade(h, w.u, 0.014)), [ox, oz] = place(...facade(h, w.u, 0.42)); all.push({what: 'answer', house: k, x, y: P + w.y, z, ox, oz, row: h.row, yaw: turnOf(h.row), box: [w.w / 2 + 0.006, w.h / 2 + 0.006, 0.012]}); }));
-  // spread over the two rows: every window as far from the others as it can be
-  const windows = [], from = shuffle(all);
-  while (windows.length < ANSWER.length) { let best = 0, far = -1; from.forEach((w, i) => { const d = Math.min(9, ...windows.map((o) => Math.hypot(w.x - o.x, (w.y - o.y) * 1.2, w.z - o.z))); if (d > far) { far = d; best = i; } }); windows.push(from.splice(best, 1)[0]); }
-  return {days, windows};
+  const what = Object.fromEntries(['extend', 'free', 'to', 'door', 'zone'].map((k) => [k, []]));
+  for (const c of CARS) {
+    if (c.job === 'from') continue;
+    const [cx, cz] = place(c.x, c.z);
+    if (c.job === 'extend' || c.job === 'free') { const n = c.days || 5, [x, z] = place(...dayAt(c, n)); what[c.job].push({what: c.job, car: c.i, day: n, x, y: P + 0.03 + DAY.high / 2, z, turn: c.turn, box: [DAY.size / 2, DAY.size / 2, DAY.high / 2]}); }
+    else { const [ex, ez] = place(c.x, c.z - (c.job === 'zone' ? BACK : 0)); what[c.job].push({what: c.job, car: c.i, x: cx, y: P + 0.56, z: cz, dx: ex - cx, dz: ez - cz, stem: 0.24, box: PIN, sign: c.job === 'to' ? 'key' : 'why', solved: {door: 1.3, zone: 1.95}[c.job]}); }
+  }
+  what.extend.sort((a, b) => (b.car === HERO) - (a.car === HERO));
+  const spot = (list, name, sign, y, stem) => list.map(([a, b], i) => { const [x, z] = place(a, b); return {what: name, spot: i, x, y: P + y, z, stem, box: PIN, sign}; });
+  what.post = spot(POSTS, 'post', 'bolt', POST + 0.27, 0.19);
+  what.bay = spot(BAYS, 'bay', 'park', 0.42, 0.34);
+
+  const all = []; HOUSES.forEach((h, k) => windowsOf(h).forEach((w) => { const [x, z] = place(...facade(h, w.u, 0.014)), [ox, oz] = place(...facade(h, w.u, 0.42)); all.push({what: 'read', house: k, u: w.u, floor: w.floor, x, y: P + w.y, z, ox, oz, row: h.row, yaw: turnOf(h.row), box: [w.w / 2 + 0.006, w.h / 2 + 0.006, 0.012]}); }));
+  // spread over the two rows: every window as far from the others as it can be. An invoice hangs down over the windows below it
+  const under = (a, b) => a.house === b.house && Math.abs(a.u - b.u) < 0.05 && a.floor > b.floor && a.floor - b.floor < 3, pick = (n, ok, taken) => { const out = [], from = shuffle(all.filter((w) => ok(w) && !taken.includes(w))); while (out.length < n) { let best = -1, far = -1; from.forEach((w, i) => { if (out.some((o) => o === w || under(o, w) || (w.floor > 2 && under(w, o))) || taken.some((o) => under(o, w))) return; const d = Math.min(9, ...out.map((o) => Math.hypot(w.x - o.x, (w.y - o.y) * 1.2, w.z - o.z)), ...taken.map((o) => 1.6 * Math.hypot(w.x - o.x, (w.y - o.y) * 1.2, w.z - o.z))); if (d > far) { far = d; best = i; } }); out.push(from.splice(best, 1)[0]); } return out; };
+  what.invoice = pick(INVOICE.length, (w) => w.floor === 3, []);
+  what.invoice.forEach((w, i) => Object.assign(w, {what: 'invoice', paper: i}));
+  what.read = pick(READ.length, () => true, what.invoice);
+  return what;
 }
 
-/** The hundred messages; number 0 is the one of the opening. narrow: a phone held upright sees less at the sides. */
+/** The hundred questions; number 0 is the one of the opening. narrow: a phone held upright sees less at the sides. */
 export function createMessages(narrow) {
-  const {days, windows} = targets(), list = [], ext = days.filter((d) => d.what === 'extend'), free = days.filter((d) => d.what === 'free');
-  ext.sort((a, b) => (b.car === HERO) - (a.car === HERO));
-  EXTEND.forEach(([q, a], i) => list.push({q, a, solved: true, goal: ext[i]}));
-  FREE.forEach(([q, a], i) => list.push({q, a, solved: true, goal: free[i]}));
-  ANSWER.forEach(([q, a], i) => list.push({q, a, solved: true, goal: windows[i]}));
-  PERSON.forEach((q, i) => list.push({q, a: PASS[i % 2 ? 'nl' : 'en'][Math.floor(i / 2) % 3], solved: false, goal: {what: 'person'}}));
+  const what = targets(), list = [], add = (texts, goals) => texts.forEach(([q, a], i) => list.push({q, a, solved: true, goal: goals[i]}));
+  add(EXTEND, what.extend); add(SWAP, what.to); add(FREE, what.free); add(REASON.door, what.door); add(REASON.zone, what.zone); add(SPOT.post, what.post); add(SPOT.bay, what.bay); add(INVOICE, what.invoice); add(READ, what.read);
+  PERSON.forEach((q, i) => list.push({q, a: EMAIL[i % 2 ? 'nl' : 'en'][Math.floor(i / 2) % 3], solved: false, goal: {what: 'person'}}));
   const r = rng(7), reach = narrow ? 2.1 : 3.5;
   list.forEach((m, i) => Object.assign(m, {i, r: r(), r2: r(), r3: r(), r4: r(), tone: r() * 2 - 1}));
 
@@ -89,9 +106,9 @@ export function createMessages(narrow) {
   }
 
   // the wave of answers runs over the sky from the left to the right, and the landings over the town the same way
-  const cells = cells55(), solved = list.filter((m) => m.solved && m.i), others = list.filter((m) => !m.solved);
+  const cells = cells73(), solved = list.filter((m) => m.solved && m.i), others = list.filter((m) => !m.solved);
   for (const m of list) { m.speed = Math.max(mix(0.95, 3.3, m.r ** 1.4), (6.4 - m.hang[1]) / (T.stop - T.rain)); // each comes in from above the picture
-     m.flip = m.i ? T.flipAll + (T.flipped - T.flipAll - 0.6) * clamp((m.hang[0] + 3.4) / 6.8) + 0.12 * m.r2 : T.flip; m.spin = [(m.r2 - 0.5) * 1.5, (m.r3 - 0.5) * 2.3, (m.r4 - 0.5) * 0.7]; }
+    m.flip = m.i ? T.flipAll + (T.flipped - T.flipAll - 0.6) * clamp((m.hang[0] + 3.4) / 6.8) + 0.12 * m.r2 : T.flip; m.spin = [(m.r2 - 0.5) * 1.5, (m.r3 - 0.5) * 2.3, (m.r4 - 0.5) * 0.7]; }
   solved.sort((a, b) => a.goal.x + 0.5 * a.r - b.goal.x - 0.5 * b.r).forEach((m, k) => { m.land = mix(T.go + 0.55, T.landed, k / (solved.length - 1)); m.go = m.land - 0.55 - 0.1 * m.r3; });
   Object.assign(list[0], {go: T.drop, land: T.set});
   others.sort((a, b) => b.hang[0] - a.hang[0]).forEach((m, k) => { m.queue = k; m.go = T.part; m.land = mix(T.desk, T.desked, k / (others.length - 1)); });

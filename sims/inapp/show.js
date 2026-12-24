@@ -5,6 +5,7 @@ import {CELL, curtain, thud} from '../shared-cards/number.js';
 import {createStudio} from '../shared-cards/studio.js';
 import {clamp, dent, easeInOut, easeOut, mix, smooth} from '../shared-cards/util.js';
 import {createView} from '../shared-cards/view.js';
+import {createApp} from './app.js';
 import {createBookings} from './bookings.js';
 import {createBubbles} from './bubbles.js';
 import {cameraKeys} from './camera.js';
@@ -13,30 +14,34 @@ import {buildCity} from './city.js';
 import {createGuest} from './guest.js';
 import {createDesk} from './desk.js';
 import {T, TOTAL, countsAt, createMessages} from './model.js';
-import {DROPS, FIELDS, FLIGHT, NUMBER_Z, RISE, SEND, createStory} from './story.js';
-import {CARS, DESK, TURN, place} from './town.js';
+import {createSigns} from './signs.js';
+import {DROPS, FIELDS, FLIGHT, NUMBER_Z, RISE, SEND, createStory, drive} from './story.js';
+import {BACK, CARS, DESK, FLOOR, TURN, place} from './town.js';
 import {createWet} from './wet.js';
 
 const CAPTIONS = [
-  [T.done + 0.1, '55 of every 100 never need a person.'],
-  [T.landed - 0.2, 'The other 45 go to a person.'],
-  [T.go, 'It solves 55 of the 100 alone.'],
+  [T.done + 0.1, '73 of every 100 never need a person.'],
+  [T.landed - 0.1, 'The other 27 go to a person, with the email ready.'],
+  [T.go, 'It solves 73 of the 100 alone.'],
   [T.stop + 0.5, 'The agent answers them all at once.'],
   [T.rain + 0.4, 'This goes on all day, in Dutch and English.'],
   [T.set - 0.1, 'One day longer. The booking is changed.'],
   [T.check, 'The agent checks if the car is free.'],
-  [0, 'A customer sends a message.'],
+  [0, 'A customer asks in the app.'],
 ];
 const SEEK = 0.7; // seconds things take to get somewhere else after a jump in time
 
 export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
-  const studio = createStudio(canvas, {dark, coarse}), city = buildCity(studio, coarse), cars = createCars(studio, coarse), desk = createDesk(studio), bookings = createBookings(studio);
+  const studio = createStudio(canvas, {dark, coarse}), city = buildCity(studio, coarse), cars = createCars(studio, coarse), desk = createDesk(studio), app = createApp(studio, coarse), bookings = createBookings(studio);
   const model = createMessages(narrow), {list} = model, N = list.length, big = narrow ? 1.04 : 0.9, bubbles = createBubbles(studio, list, {coarse, big}), story = createStory(model, bubbles.widths, big, narrow);
-  const wet = createWet(studio, city.plate, coarse), floor = studio.scene.children.filter((o) => o.geometry?.type === 'PlaneGeometry'), hidden = [city.plate, ...floor];
-  const width = 18.3 * CELL, home = place(DESK.x, DESK.z), view = createView(studio, {keys: cameraKeys(list[0].hang, home, width, narrow, story.wall), loop: T.loop});
+  const floor = studio.scene.children.filter((o) => o.isMesh && !o.isInstancedMesh && o.geometry.type === 'PlaneGeometry'), signs = createSigns(studio, list, coarse), wet = createWet(studio, city.plate, app, coarse), hidden = [city.plate, city.knobs, desk.group, ...floor];
+  floor.forEach((o) => { o.position.y = FLOOR; }); // the paper lies under the phone
+  const width = 18.2 * CELL, home = place(DESK.x, DESK.z), view = createView(studio, {keys: cameraKeys(list[0].hang, home, width, narrow, story.wall), loop: T.loop});
   const at = new Float32Array(N * FIELDS), old = new Float32Array(N * FIELDS), rain = new Float32Array(DROPS * 6), oldRain = new Float32Array(DROPS * 6), D = new Float32Array(6);
-  const guest = createGuest(model, story, narrow), ofCar = CARS.map((c) => list.find((m) => m.goal.car === c.i)), land = [], leave = [], lift = new Float32Array(N), mouse = {x: 0, y: 0, on: false, k: 0};
-  const times = () => ofCar.forEach((m, i) => { land[i] = m.land; const closer = guest.mine?.solved ? guest.mine : list[0]; leave[i] = (m === closer ? list[0].end - 1.7 : m === list[0] ? closer.end - FLIGHT : m.end - FLIGHT) + 0.05; });
+  const guest = createGuest(model, story, narrow), ofCar = CARS.map((c) => list.find((m) => m.goal.car === c.i)), number = place(0, NUMBER_Z), land = [], leave = [], lift = new Float32Array(N), mouse = {x: 0, y: 0, on: false, k: 0};
+  /** When the piece of a message goes to the number. */
+  const goes = (m) => { const closer = guest.mine?.solved ? guest.mine : list[0]; return m === closer ? list[0].end - 1.7 : m === list[0] ? closer.end - FLIGHT : m.end - FLIGHT; };
+  const times = () => ofCar.forEach((m, i) => { land[i] = m ? m.land : 99; leave[i] = m ? goes(m) + 0.05 : 99; });
   let t = 0, sought = SEEK, along = false, step = 1; // step: seconds since the last picture; along: the camera goes with the visitor's message
   times();
 
@@ -89,32 +94,38 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     }
     if (mouse.k > 0.01) part();
     list.forEach((m, i) => bubbles.set(i, at, i * FIELDS, m.solved, m.tone));
-    bubbles.sharp(t < T.rain + 0.6 || t > T.open ? 0 : guest.mine ? guest.mine.i : -1);
+    bubbles.sharp(t < T.rain + 0.6 || t > T.open + 0.8 ? 0 : guest.mine ? guest.mine.i : -1);
     const M = drops.instanceMatrix.array, C = drops.instanceColor.array;
     for (let i = 0; i < DROPS; i++) { const o = i * 6, j = i * 16, r = rain[o + 3], st = rain[o + 4]; M[j] = M[j + 10] = r / Math.sqrt(st); M[j + 5] = r * st ** 0.9; M[j + 15] = 1; M[j + 12] = rain[o]; M[j + 13] = rain[o + 1]; M[j + 14] = rain[o + 2]; c.copy(cold).lerp(hot, rain[o + 5]).toArray(C, i * 3); }
     drops.instanceMatrix.needsUpdate = drops.instanceColor.needsUpdate = true;
     bubbles.done();
 
-    const rest = 1 - smooth(T.open, T.open + 0.8, t);
+    const rest = 1 - smooth(T.open, T.open + 0.8, t), end = (t > T.done && t < T.done + 0.25) || (t > T.done + 0.45 && t < T.done + 0.7) ? 1 : 0;
     CARS.forEach((car, i) => {
-      const a = t - land[i], hit = a > 0 && a < 1.6 ? dent(a, 5, 17) : 0, blink = (a > 0 && a < 0.24) || (a > 0.42 && a < 0.68) || (t > T.done && t < T.done + 0.25) || (t > T.done + 0.45 && t < T.done + 0.7) ? 1 : 0;
-      cars.set(i, car.x, car.z, car.turn, 0.022 * Math.abs(hit), 0.03 * hit, a > 0 ? smooth(0, 0.3, a) * rest : 0, blink, car.days ? 0 : easeInOut((a - 0.25) / 0.8) * (1 - easeInOut((t - T.open) / 0.8)));
+      const a = t - land[i], hit = a > 0 && a < 1.6 ? dent(a, 5, 17) : 0, trip = car.job === 'door' || car.job === 'zone', b = a - (ofCar[i]?.goal.solved ?? 99);
+      // two blinks: when the answer lands, and when a trip that could not end is over
+      const blink = (a > 0 && a < 0.24) || (a > 0.42 && a < 0.68) || (b > 0.1 && b < 0.34) || (b > 0.52 && b < 0.78) ? 1 : end;
+      const open = car.job === 'free' ? easeInOut((a - 0.25) / 0.8) * (1 - easeInOut((t - T.open) / 0.8)) : car.job === 'door' ? 1 - easeInOut((a - 0.8) / 0.42) * rest : 0;
+      const shut = car.job === 'door' && a > 1.2 ? dent(a - 1.2, 8, 20) : 0, back = car.job === 'zone' ? drive(a) * rest : 0;
+      cars.set(i, car.x, car.z - BACK * back, car.turn, 0.022 * Math.abs(hit) + 0.012 * Math.abs(shut), 0.03 * hit, trip ? (b > 0.8 ? 1 - rest : 1) : a > 0 ? smooth(0, 0.3, a) * rest : 0, blink, open);
     });
     cars.done();
-    bookings.pose(t, land); bookings.settle(t, leave);
+    bookings.pose(t, land, leave);
+    signs.pose(t, at, goes);
+    app.pose(t);
     desk.pose(s, smooth(T.desk - 1, T.desk, t) * (1 - smooth(T.desked, T.desked + 1, t)));
     clock();
   }
 
   function look() {
     view.place(t, along ? guest.camera(t, at) : null, thud(t - T.done));
-    const cam = view.now, d = view.distance, wide = smooth(1.2, 4, cam[6]);
+    const cam = view.now, d = view.distance, wide = smooth(1.2, 4, cam[6]), chat = Math.max(1 - smooth(T.fly - 0.3, T.fly + 1, t), smooth(T.rise, T.last, t)); // chat: the camera is at the end of the phone where the chat is
     // while the messages hang, what is far steps back: near ones to read, the rest as a crowd
     const air = smooth(T.stop, T.face + 0.8, t) * (1 - smooth(T.go + 0.2, T.go + 1.4, t)) * wide, fog = [d + mix(mix(0.7, 2.5, wide), -0.9, air), d + mix(mix(7, 19, wide), 7.6, air)];
     studio.mist(...fog); bookings.mist(...fog);
     const close = curtain(t, T.done, T.open);
-    studio.alone(close, width / 2 + 0.25, 0, NUMBER_Z);
-    studio.light(mix(cam[0], 0, wide), mix(0.6, 1.4, wide), mix(cam[2], 0.3, wide * (1 - smooth(T.last - 2, T.done, t))), mix(1.7, narrow ? 4.4 : 4.6, wide));
+    studio.alone(close, width / 2 + 0.25, number[0], number[1]);
+    studio.light(mix(cam[0], mix(0, cam[0] * 0.75, chat), wide), mix(0.6, 1.2, wide), mix(cam[2], mix(0.6, cam[2] * 0.75, chat), wide), mix(1.7, 4.7, wide));
   }
 
   function draw() {
@@ -159,7 +170,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     get time() { return t; },
     /** The totals stand until the answers start to land; then they are counted again. */
     get counts() { return t < T.go ? TOTAL : countsAt(list, t); },
-    get caption() { if (along) return guest.caption(t); const text = CAPTIONS.find(([s]) => t >= s)[1]; return guest.mine?.solved && guest.mine.sent && t > T.done + 0.1 ? 'The last block is your message.' : text; },
+    get caption() { if (along) return guest.caption(t); const text = CAPTIONS.find(([s]) => t >= s)[1]; return guest.mine?.solved && guest.mine.sent && t > T.done + 0.1 ? 'The last block is your question.' : text; },
     get inside() { return false; },
     press() { depart(null, true); },
     tap(x, y) { const u = under(x, y); if (u) depart(...u); else leave2(); },
@@ -174,6 +185,6 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     setDark: studio.setDark, warm: studio.warm,
     size(w, h, ratio) { studio.size(w, h, ratio, narrow ? 0.055 : 0); wet.size(w, h, ratio); },
     stats: () => ({'draw calls': studio.renderer.info.render.calls, triangles: studio.renderer.info.render.triangles}),
-    dispose() { bubbles.dispose(); bookings.dispose(); wet.dispose(); studio.dispose(); },
+    dispose() { bubbles.dispose(); bookings.dispose(); signs.dispose(); app.dispose(); wet.dispose(); studio.dispose(); },
   };
 }

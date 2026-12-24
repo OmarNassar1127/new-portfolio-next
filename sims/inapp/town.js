@@ -1,8 +1,10 @@
-// The plan of the town: where every house, window, car and tree stands. Pure data; city.js builds it. The plan is drawn in
-// its own directions (X along the right row of houses, Z along the left row) and stands turned on the plate.
+// The plan of the town and of the phone it stands on: where every house, window, car and tree is. Pure data; city.js builds
+// it. The plan has its own directions: X over the width of the phone, Z along it, towards the end you would hold.
 import {rng} from '../shared-cards/util.js';
 
-export const PLATE = {r: 3.5, h: 0.15}, TURN = -0.74;
+export const TURN = -0.74, FLOOR = -0.24; // the paper lies lower than the town: the thickness of the phone
+/** The phone the town stands on: it lies on its back, the top half of its screen is the map, the bottom half the chat. */
+export const PLATE = {h: 0.15, x: 2.78, z0: -2.78, z1: 8.5, r: 0.62, rim: 0.1, sheet: 3.72};
 export const DAY = {size: 0.092, step: 0.105, high: 0.03, count: 7}; // a tile of a booking: one day
 const ca = Math.cos(TURN), sa = Math.sin(TURN);
 /** From the plan to the world. */
@@ -36,18 +38,29 @@ export function windowsOf(h) {
   return out;
 }
 
-/** Cars in their bays. `days`: how long the booking is before the message; a free one has none. */
+/**
+ * Cars in their bays. job: what happens with it. `extend`: the booking gets a day longer; `free`: a free car is found;
+ * `from` and `to`: a booking moves to another car; `door` and `zone`: the trip can't end yet.
+ * days: how long the booking is before the question.
+ */
 export const CARS = [];
-const car = (x, z, turn, extra = {}) => CARS.push({i: CARS.length, x, z, turn, days: 2 + Math.floor(R() * 3), tone: R(), ...extra});
+const JOBS = ['extend', 'free', 'from', 'to', 'extend', 'extend', 'from', 'to', 'extend', 'door', 'free', 'extend', 'to', 'from', 'free', 'extend', 'extend', 'free', 'extend', 'extend', 'extend'];
+const car = (x, z, turn, job = JOBS[CARS.length]) => CARS.push({i: CARS.length, x, z, turn, job, days: job === 'free' || job === 'to' || job === 'zone' ? 0 : 2 + Math.floor(R() * 3), tone: R()});
 for (const [z, xs] of [[1.78, [-0.62, -0.02, 0.58, 1.18, 1.78]], [0.72, [-0.62, -0.02, 0.58, 1.18, 1.78, 2.38]], [-0.34, [-0.62, -0.02, 0.58, 1.18]]]) for (const x of xs) car(x, z, 0);
 for (const x of [-0.75, 0.25, 1.25]) car(x, -1.33, Math.PI / 2);
 for (const z of [-0.6, 0.4, 1.4]) car(-1.33, z, 0);
+export const ZONE = 2.86, BACK = 0.79; // the edge of the zone, and how far those two drive to be in it again
+for (const x of [-0.32, 0.88]) car(x, 3.27, Math.PI, 'zone');
 export const HERO = 4; // the car of the opening: the front corner of the square, nothing stands before it
 CARS[HERO].days = 4;
-[2, 6, 10, 12, 15, 18].forEach((i) => { CARS[i].days = 0; });
+/** The bookings that change car: [from, to]. */
+export const SWAPS = [];
+{ const from = CARS.filter((c) => c.job === 'from'); for (const to of CARS.filter((c) => c.job === 'to')) { from.sort((p, q) => Math.hypot(p.x - to.x, p.z - to.z) - Math.hypot(q.x - to.x, q.z - to.z)); SWAPS.push([from.shift().i, to.i]); } }
+/** Two empty bays, three posts to charge at. */
+export const BAYS = [[1.78, -0.34], [2.38, -0.34]], POSTS = [[1.5, -0.86], [2.06, -0.86], [2.6, -0.86]], POST = 0.4;
 /** Where day n of a car lies on the ground (plan): Monday at the nose, so the week reads from left to right. */
 export function dayAt(c, n) { const s = Math.sin(c.turn), k = Math.cos(c.turn), a = (3 - n) * DAY.step, b = 0.232; return [c.x + b * k + a * s, c.z - b * s + a * k]; }
 
-export const DESK = {x: 2.42, z: -0.62, w: 1.15, d: 0.98};
+export const DESK = {x: 4.15, z: 0.95, w: 1.15, d: 0.98}; // the person sits next to the phone, not in it
 export const TREES = [[-1.02, -1.02, 1.1], [0.72, -1.0, 0.85], [-1.0, 0.95, 0.9], [-1.0, 2.35, 1.0], [1.75, -1.02, 0.95]];
 export const LAMPS = [[-1.02, -0.1], [-0.1, -1.02], [-1.02, 1.7], [1.32, -1.02]];

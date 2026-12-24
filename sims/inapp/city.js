@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {mix, rng, sunflower} from '../shared-cards/util.js';
-import {CARS, DAY, DESK, FRONT, HOUSES, LAMPS, PLATE, TREES, TURN, dayAt, place, turnOf, windowsOf} from './town.js';
+import {BAYS, CARS, DAY, DESK, FLOOR, FRONT, HOUSES, LAMPS, PLATE, POST, POSTS, TREES, TURN, dayAt, place, turnOf, windowsOf} from './town.js';
 
 const STONE = {wall: [0.98, 0.97, 0.95], frame: [1.12, 1.12, 1.1], roof: [0.2, 0.2, 0.2], dark: [0.17, 0.17, 0.165], pave: [0.62, 0.615, 0.6], kerb: [0.8, 0.8, 0.78], line: [0.95, 0.94, 0.9], slot: [0.19, 0.19, 0.185]};
 const plain = (g, color) => { const q = g.index ? g.toNonIndexed() : g, n = q.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set(color, i * 3); for (const k of Object.keys(q.attributes)) if (k !== 'position' && k !== 'normal') q.deleteAttribute(k); q.setAttribute('color', new THREE.BufferAttribute(c, 3)); return q; };
@@ -61,22 +61,27 @@ export function buildCity(studio, coarse) {
   const slits = []; for (const y of [0.55, 0.95]) slits.push([0, y, 0.12, 0.26, 0.312]); slits.push([-0.1, 1.75, 0.08, 0.2, 0.232], [0.1, 1.75, 0.08, 0.2, 0.232]);
   for (const k of [0, 1, 2, 3]) pane(slits, cx, cz, TURN + (k * Math.PI) / 2, 0.3 + k * 0.17);
 
-  // the plate and what is painted on it
-  const plate = new THREE.Mesh(new THREE.LatheGeometry([[0, P], [PLATE.r - 0.05, P], [PLATE.r - 0.022, P - 0.006], [PLATE.r - 0.005, P - 0.022], [PLATE.r, P - 0.045], [PLATE.r, 0.02], [PLATE.r - 0.02, 0]].reverse().map(([a, b]) => new THREE.Vector2(a, b)), coarse ? 96 : 160), studio.misty(new THREE.MeshStandardMaterial({roughness: 0.62, envMapIntensity: 0.8})));
+  // the phone: a slab of metal with round corners and two buttons; its screen is drawn by wet.js
+  const body = (() => { const {x, z0, z1, r} = PLATE, e = 0.05, o = new THREE.Shape(), w = x - e, a = z0 + e, c = z1 - e, q = r - e, H = PLATE.h - FLOOR; o.absarc(w - q, -(a + q), q, 0, Math.PI / 2); o.absarc(-w + q, -(a + q), q, Math.PI / 2, Math.PI); o.absarc(-w + q, -(c - q), q, Math.PI, Math.PI * 1.5); o.absarc(w - q, -(c - q), q, Math.PI * 1.5, Math.PI * 2); const g = new THREE.ExtrudeGeometry(o, {depth: H - 2 * e, bevelEnabled: true, bevelThickness: e, bevelSize: e, bevelSegments: 5, curveSegments: 24}); g.rotateX(-Math.PI / 2); g.translate(0, FLOOR + e, 0); g.applyMatrix4(new THREE.Matrix4().makeRotationY(TURN)); return g; })();
+  const plate = new THREE.Mesh(body, studio.misty(new THREE.MeshStandardMaterial({roughness: 0.62, envMapIntensity: 0.8})));
   plate.receiveShadow = plate.castShadow = true;
   scene.add(plate);
-  const slab = (x0, z0, x1, z1, y, color, r = 0.02) => { const g = new RoundedBoxGeometry(x1 - x0, y * 2, z1 - z0, 2, Math.min(r, y * 0.9)); solid.push(stand(plain(g, color), (x0 + x1) / 2, (z0 + z1) / 2, TURN)); };
+  const buttons = [[-1.5, 0.5], [-0.7, 0.8]].map(([z, l]) => { const g = new RoundedBoxGeometry(0.05, 0.1, l, 2, 0.024), [bx, bz] = place(PLATE.x + 0.012, z); g.applyMatrix4(new THREE.Matrix4().makeRotationY(TURN)); g.translate(bx, (FLOOR + PLATE.h) / 2, bz); return g; });
+  const knobs = new THREE.Mesh(mergeGeometries(buttons), mats.metal);
+  scene.add(knobs);
+  const slab = (x0, z0, x1, z1, y, color, r = 0.02, base = P) => { const g = new RoundedBoxGeometry(x1 - x0, y * 2, z1 - z0, 2, Math.min(r, y * 0.9)); solid.push(stand(plain(g, color), (x0 + x1) / 2, (z0 + z1) / 2, TURN, base)); };
   slab(FRONT - 0.7, FRONT - 0.7 + 0.05, 2.45, FRONT + 0.14, 0.018, STONE.pave); slab(FRONT - 0.7, FRONT + 0.1, FRONT + 0.14, 2.45, 0.018, STONE.pave); // pavement in front of the houses
-  slab(-1.12, -1.12, 1.96, -0.94, 0.018, STONE.pave); slab(-1.12, -0.94, -0.92, 2.62, 0.018, STONE.pave); // round the square
+  slab(-1.12, -1.12, 2.72, -0.94, 0.018, STONE.pave); slab(-1.12, -0.94, -0.92, 2.62, 0.018, STONE.pave); // round the square
   const line = (x0, z0, x1, z1) => solid.push(stand(box(x1 - x0, 0.003, z1 - z0, 0, 0.0015, 0, STONE.line), (x0 + x1) / 2, (z0 + z1) / 2, TURN));
   for (let s = -1.0; s < 2.3; s += 0.24) { line(s, -1.215, s + 0.12, -1.203); line(-1.215, s, -1.203, s + 0.12); }
   // the days of each booking: seven empty places on the ground next to the car
-  const slotGeo = [];
+  for (const [x, z] of BAYS) { line(x - 0.206, z - 0.4, x - 0.196, z + 0.4); line(x + 0.38, z - 0.4, x + 0.39, z + 0.4); }
   for (const c of CARS) {
+    if (c.job === 'zone') continue;
     for (let n = 0; n < DAY.count; n++) { const [x, z] = dayAt(c, n); solid.push(stand(box(DAY.size, 0.004, DAY.size, 0, 0.002, 0, STONE.slot), x, z, TURN + c.turn)); }
     if (!c.turn && c.z > -0.9 && c.x > -0.9) { const L = 0.4; line(c.x - 0.206, c.z - L, c.x - 0.196, c.z + L); }
   }
-  slab(DESK.x - DESK.w / 2, DESK.z - DESK.d / 2, DESK.x + DESK.w / 2, DESK.z + DESK.d / 2, 0.03, STONE.kerb);
+  slab(DESK.x - DESK.w / 2, DESK.z - DESK.d / 2, DESK.x + DESK.w / 2, DESK.z + DESK.d / 2, 0.03, STONE.kerb, 0.02, FLOOR);
 
   const stone = new THREE.Mesh(mergeGeometries(solid), studio.misty(new THREE.MeshStandardMaterial({roughness: 0.8, vertexColors: true})));
   stone.castShadow = stone.receiveShadow = true;
@@ -105,6 +110,8 @@ export function buildCity(studio, coarse) {
   // street lamps
   const bulbs = [];
   for (const [x, z] of LAMPS) { for (const [r0, r1, h, y] of [[0.006, 0.009, 0.46, 0.23], [0.018, 0.024, 0.04, 0.02], [0.034, 0.012, 0.014, 0.525]]) { const g = new THREE.CylinderGeometry(r0, r1, h, 10); g.translate(0, y, 0); metal.push(stand(plain(g, [1, 1, 1]), x, z, 0)); } const b = new THREE.CylinderGeometry(0.026, 0.015, 0.058, 10); b.translate(0, 0.489, 0); bulbs.push(stand(plain(b, [1, 1, 1]), x, z, 0)); }
+  // the posts to charge at
+  for (const [x, z] of POSTS) { const g = new RoundedBoxGeometry(0.095, POST, 0.07, 3, 0.022); g.translate(0, POST / 2, 0); metal.push(stand(plain(g, [1, 1, 1]), x, z, TURN)); }
   const posts = new THREE.Mesh(mergeGeometries(metal), mats.steel);
   posts.castShadow = posts.receiveShadow = true;
   scene.add(posts);
@@ -119,5 +126,5 @@ export function buildCity(studio, coarse) {
     bulbMat.emissiveIntensity = look.dark ? 0.8 : 0.3;
   });
   const [tx, tz] = place(cx, cz);
-  return {plate, tower: {x: tx, z: tz, y: P + 1.28, r: 0.312}, stone};
+  return {plate, knobs, tower: {x: tx, z: tz, y: P + 1.28, r: 0.312}, stone};
 }
