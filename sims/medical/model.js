@@ -35,7 +35,7 @@ const turn = (axis, a) => new THREE.Quaternion().setFromAxisAngle(axis, a);
 export const FLAT = turn(X, -PI / 2); // face up, the bottom edge towards the visitor
 
 export function createSheets(narrow, coarse) {
-  const room = roomOf(narrow), wrong = coarse ? 110 : narrow ? 124 : 164, N = RIGHT + wrong, R = rng(41), sheets = [];
+  const room = roomOf(narrow), wrong = coarse ? 104 : narrow ? 114 : 150, N = RIGHT + wrong, R = rng(41), sheets = [];
   const inX = room.x - 0.3, inZ = room.z - 0.3;
 
   // ── the storm ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -58,9 +58,9 @@ export function createSheets(narrow, coarse) {
   }
   /** While you look at the scanner from close by, the wind keeps a clear way between it and you. */
   function clearWay(p, t, o) {
-    const s = t > T.open ? smooth(T.open + 0.8, T.open + 2, t) : 1 - smooth(T.slap + 0.6, T.peel + 0.9, t);
+    const s = t > T.open ? smooth(T.open + 0.8, T.open + 2, t) : 1 - smooth(T.freeze - 1.3, T.freeze - 0.1, t); // where the storm stops they hang clear by themselves
     if (s <= 0) return;
-    const k = smooth(0.4, T.slap + 0.4, t > T.open ? t - T.loop : t), az = mix(0.34, 0.1, k), dx = sin(az), dz = cos(az), dy = 0.08;
+    const k = t > T.open ? t - T.loop : t, turned = narrow ? 0.7 : 1, az = mix(mix(0.34, 0.1, smooth(0.4, T.slap + 0.4, k)), -0.36 * turned, smooth(T.peel - 0.2, 4.9, k)), dx = sin(az), dz = cos(az), dy = 0.08 + 0.09 * smooth(T.peel, 4.9, k);
     const x = o[0], y = o[1] - 1.26, z = o[2], along = x * dx + y * dy + z * dz;
     if (along < 0.05) return;
     // it goes over or under your line of sight, always on its own side

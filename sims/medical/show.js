@@ -19,8 +19,8 @@ import {createWind} from './wind.js';
 const CAPTIONS = [
   [T.open, ''],
   [T.back + 0.7, 'Tap the file to open it.'],
-  [T.land, 'About one week, by the client’s own estimate.'],
-  [T.last + 0.2, ''],
+  [T.tap2 + 0.3, 'About one week. It was about 3 months.'],
+  [T.last + 0.1, ''],
   [T.stacked + 0.3, 'A person checks it and signs.'],
   [T.face, 'The right ones become the file.'],
   [T.scan - 0.2, 'The AI reads every page.'],
@@ -97,7 +97,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
       if (a >= 1) book.leaf(p.leaf, spine - W / 2, PILE + (RIGHT - p.leaf) * thick, 0, 0, thick * 1.03, true);
       else book.leaf(p.leaf, p.jx * k + slip * (1 - o) + spine + W / 2, model.leafY(p.leaf, t) + hop, p.jz * k, p.jr * k, piled && a <= 0 && e >= 1 ? thick * 1.03 : 0);
     }
-    paper.done(); book.done();
+    paper.done(studio.camera.position); book.done();
 
     high = mix(oldHigh, lift(), easeInOut(e));
     const topSlip = reader.slip(RIGHT - 1) * (1 - o), lead = reader.coverAt(spine, high + hop);

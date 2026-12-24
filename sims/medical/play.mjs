@@ -28,13 +28,13 @@ for (const kind of ['laptop', 'phone']) {
   console.log('--', kind);
   await at(4.4); await shot('before'); await swipe(0.25, 0.8, 0.5); await p.waitForTimeout(180); await shot('wind'); let s = await st(); ok('blowing does not open anything', !s.inside);
   await at(4.4); await tap(0.4, 0.4); await p.waitForTimeout(250); await shot('tap'); s = await st(); ok('a tap in the storm is a gust', !s.inside && s.t > 4.4);
-  await at(2); await p.locator('.press').click(); await p.waitForTimeout(100); s = await st(); ok('stop the storm: to the stop at once', s.t > T.freeze - 0.6 && s.t < T.freeze + 0.2, s.t.toFixed(2)); await p.waitForTimeout(1600); s = await st(); ok('and it stands still', s.t > T.freeze, s.t.toFixed(2)); await shot('stop');
+  await at(2); await p.locator('.press').click(); await p.waitForTimeout(100); s = await st(); ok('make the file: to the stop at once', s.t > T.freeze - 0.6 && s.t < T.freeze + 0.2, s.t.toFixed(2)); await p.waitForTimeout(1600); s = await st(); ok('and it stands still', s.t > T.freeze, s.t.toFixed(2)); await shot('stop');
   await at(T.land + 0.8); await swipe(0.5, phone ? 0.68 : 0.6, phone ? 0.52 : 0.55, false); await p.waitForTimeout(200); await shot('pull'); const t0 = (await st()).t; await p.waitForTimeout(500); s = await st(); ok('the film waits while you hold the pile', Math.abs(s.t - t0) < 0.02, (s.t - t0).toFixed(3));
   await p.evaluate(() => document.querySelector('.film').dispatchEvent(new PointerEvent('pointerup', {pointerId: 7, bubbles: true}))); await p.waitForTimeout(800); await shot('straight'); s = await st(); ok('pulling is not opening', !s.inside);
   await at(T.back + 1.2); await tap(0.5, 0.6); await p.waitForTimeout(400); s = await st(); ok('a tap on the file opens it', s.inside && s.press === 'Close the file', s.press);
   await p.waitForTimeout(2900); await shot('open'); await tap(0.72, 0.55); await p.waitForTimeout(1000); await shot('next'); const t1 = (await st()).t;
   await p.waitForTimeout(500); s = await st(); ok('the film waits while you read', s.t === t1, s.caption);
-  await p.locator('.press').click(); await p.waitForTimeout(2300); s = await st(); ok('it closes again', !s.inside && s.press === 'Stop the storm', s.press); await shot('closed');
+  await p.locator('.press').click(); await p.waitForTimeout(2300); s = await st(); ok('it closes again', !s.inside && s.press === 'Make the file', s.press); await shot('closed');
   await at(T.back + 1.2); await tap(0.5, 0.6); await p.waitForTimeout(200); await p.keyboard.press('Escape'); await p.waitForTimeout(3600); s = await st(); ok('Escape right after opening closes it too', !s.inside);
   await at(T.loop - 0.3); await p.waitForTimeout(800); s = await st(); ok('the loop starts again', s.t < 1.5, s.t.toFixed(2));
   ok('touch-action is pan-y', await p.evaluate(() => getComputedStyle(document.querySelector('.film')).touchAction === 'pan-y'));

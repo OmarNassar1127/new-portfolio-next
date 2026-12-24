@@ -19,7 +19,7 @@ const BEND = `
 /** number: the picture of the number, one line of it per sheet. */
 export function createPaper(studio, n, {coarse, number, scan, keep, sign, signed}) {
   const geo = new THREE.PlaneGeometry(W, H, 4, coarse ? 8 : 12);
-  const bend = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage), page = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
+  const bend = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage), page = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('iBend', bend); geo.setAttribute('iPage', page);
   const atlas = new THREE.CanvasTexture(drawAtlas(coarse ? 384 : 512));
   atlas.colorSpace = THREE.NoColorSpace; atlas.anisotropy = 8;
@@ -74,16 +74,27 @@ export function createPaper(studio, n, {coarse, number, scan, keep, sign, signed
   mesh.customDepthMaterial = depth;
   studio.onLook((look) => { uniforms.paperTone.value.set(look.dark ? '#d2d0c8' : '#ffffff'); uniforms.glowThrough.value = look.dark ? 0.3 : 0.45; });
 
-  const q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), none = new THREE.Vector3(0, 0, 0), m = new THREE.Matrix4();
+  const q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), m = new THREE.Matrix4();
+  const poses = new Float32Array(n * 11), pages = new Float32Array(n * 4), far = new Float32Array(n), order = [];
   return {
     mesh,
-    page(i, front, back, right, row) { page.setXYZW(i, front, back, right, row); page.needsUpdate = true; },
+    page(i, front, back, right, row) { pages.set([front, back, right, row], i * 4); },
     /** pose: see storm() in model.js. */
-    set(i, o, seen = true) {
-      mesh.setMatrixAt(i, m.compose(v.set(o[0], o[1], o[2]), q.fromArray(o, 3), seen ? one : none));
-      bend.setXYZW(i, o[7], o[8], o[9], o[10]);
+    set(i, o, seen = true) { poses.set(o, i * 11); if (seen) order.push(i); },
+    /** Sends all sheets to the graphics chip, the nearest first: what they hide is never painted. */
+    done(eye) {
+      for (const i of order) { const j = i * 11; far[i] = (poses[j] - eye.x) ** 2 + (poses[j + 1] - eye.y) ** 2 + (poses[j + 2] - eye.z) ** 2; }
+      order.sort((a, b) => far[a] - far[b]);
+      order.forEach((i, k) => {
+        const j = i * 11, l = i * 4;
+        mesh.setMatrixAt(k, m.compose(v.set(poses[j], poses[j + 1], poses[j + 2]), q.fromArray(poses, j + 3), one));
+        bend.setXYZW(k, poses[j + 7], poses[j + 8], poses[j + 9], poses[j + 10]);
+        page.setXYZW(k, pages[l], pages[l + 1], pages[l + 2], pages[l + 3]);
+      });
+      mesh.count = order.length;
+      order.length = 0;
+      mesh.instanceMatrix.needsUpdate = bend.needsUpdate = page.needsUpdate = true;
     },
-    done() { mesh.instanceMatrix.needsUpdate = bend.needsUpdate = true; },
     dispose() { atlas.dispose(); depth.dispose(); },
   };
 }
