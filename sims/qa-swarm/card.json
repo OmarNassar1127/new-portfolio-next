@@ -1,0 +1,14 @@
+{
+  "title": "AI agents that test an app like real customers",
+  "text": "One pays on time, one never pays, one hunts for loopholes. A second agent checks every report before it counts.",
+  "numbers": [
+    {"key": "flagged", "value": 301, "label": "reports"},
+    {"key": "real", "value": 90, "label": "real bugs", "hot": true},
+    {"key": "fixed", "value": 55, "label": "fixed already"}
+  ],
+  "note": "Two weeks: 52 runs, 72 sessions, about 1,270 steps. Every orange ball is one step, every cube one report. The lamp shop is made up, the numbers are real.",
+  "button": "Send the swarm",
+  "back": "Back to the swarm",
+  "hint": "Drag to turn it. Tap a phone to go in.",
+  "alt": "An animation. One AI agent, a small orange creature made of balls, orders a lamp in a shop app. Then 72 phones rise from the floor and a swarm of agents uses them all. Each problem they report flies out as a cube to a second agent, which throws most away and stacks the 90 real bugs into the number 90."
+}
