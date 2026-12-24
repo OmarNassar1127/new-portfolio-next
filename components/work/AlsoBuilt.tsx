@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight } from '@phosphor-icons/react';
+import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react';
 import { alsoBuilt } from '@/data/work';
 import { personal } from '@/data/personal';
 import { projects } from '@/data/projects';
@@ -24,7 +24,10 @@ export default function AlsoBuilt() {
             >
               <span className="type-serif text-2xl transition-colors group-hover:text-signal-ink lg:text-3xl">{t(project.name.en, project.name.nl)}</span>
               <span className="text-base text-body lg:text-[1.0625rem]">{t(project.line.en, project.line.nl)}</span>
-              <span className="text-sm text-body lg:text-right lg:text-[0.9375rem]">{t(project.meta.en, project.meta.nl)}</span>
+              <span className="flex items-center gap-1.5 text-sm text-body lg:justify-end lg:text-[0.9375rem]">
+                {t(project.meta.en, project.meta.nl)}
+                <ArrowUpRight weight="bold" aria-hidden="true" className="size-3.5 text-ink transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
             </Link>
           </li>
         ))}

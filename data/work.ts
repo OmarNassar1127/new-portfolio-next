@@ -33,7 +33,7 @@ export const workCards: WorkCardText[] = [
     name: { en: 'AI QA agents', nl: 'AI-agents voor QA' },
     meta: { en: 'Vloto, 2026', nl: 'Vloto, 2026' },
     result: {
-      en: 'AI agents used the app like real customers and confirmed 90 real bugs in two weeks.',
+      en: 'AI agents used the app like real customers and found 90 real bugs in two weeks.',
       nl: 'AI-agents gebruikten de app zoals echte klanten en vonden in twee weken 90 echte bugs.',
     },
     how: {
@@ -49,7 +49,7 @@ export const workCards: WorkCardText[] = [
     name: { en: 'WhatsApp support agent', nl: 'Support-agent op WhatsApp' },
     meta: { en: 'Vloto, 2026', nl: 'Vloto, 2026' },
     result: {
-      en: 'A WhatsApp agent resolved 55% of conversations without a human. The in-\u2060app agent after it passes 70%.',
+      en: 'A WhatsApp agent resolved 55% of conversations without a human. Its successor in the app is above 70%.',
       nl: 'Een WhatsApp-agent loste 55% van de gesprekken op zonder mens. Zijn opvolger in de app zit boven de 70%.',
     },
     how: {
