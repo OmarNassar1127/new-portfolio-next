@@ -7,11 +7,12 @@ const PIXELS = 2.6e6; // a bigger picture gets a little less sharp instead of sl
 /**
  * box: the element the picture fills. film: {first, still, rest, recount, totals}: where it starts; the moment of the
  * still; where a run that was asked for ends (no motion wanted); from when the numbers count along instead of standing
- * at their totals. load: () => import('./show.js'). on: {caption, counts, inside, touched, ready}, all optional.
+ * at their totals. load: () => import('./show.js'). lang: the language of the words inside the picture ('en' or 'nl').
+ * on: {caption, counts, inside, touched, ready, failed}, all optional. Captions are always English: captions-nl.js has the Dutch.
  */
-export function mountCard(box, {film, load, dark = false, on = {}}) {
+export function mountCard(box, {film, load, dark = false, lang = 'en', on = {}}) {
   const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer: coarse)').matches;
-  let show = null, canvas = null, narrow = null, loading = false, seen = false, close = false, asked = false, frame = 0, last = 0, ratio = 1, slow = 0, fresh = false, before = 0;
+  let show = null, canvas = null, narrow = null, loading = false, seen = false, close = false, asked = false, frame = 0, last = 0, ratio = 1, slow = 0, fresh = false, before = 0, early = false, spoken = lang;
   let time = quiet ? film.still : film.first;
   const totals = film.totals ?? {}, shown = {...totals}, told = {};
 
@@ -56,17 +57,24 @@ export function mountCard(box, {film, load, dark = false, on = {}}) {
   async function build() {
     if (loading) return;
     loading = true;
+    try { await make(); } catch (e) { console.warn('No film, the still stays:', e); on.failed?.(); return; } // no WebGL: loading stays true, so nothing tries again
+    loading = false;
+    if (show && spoken !== lang) build(); else fit(); // switched or turned while it was being made
+    if (show && early) { early = false; press(); }
+  }
+  async function make() {
     const {createShow} = await load();
     await Promise.all([600, 700, 780].map((w) => document.fonts.load(`${w} 16px "Mona Sans"`))).catch(() => {}); // for text drawn inside the picture
     const c = document.createElement('canvas');
     c.className = 'film';
     narrow = box.clientWidth / box.clientHeight < 1;
     ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(PIXELS / (box.clientWidth * box.clientHeight)));
-    const next = createShow({canvas: c, dark, coarse, narrow});
+    spoken = lang;
+    const next = createShow({canvas: c, dark, coarse, narrow, lang});
     next.size(box.clientWidth, box.clientHeight, ratio);
     await next.warm();
-    loading = false;
     if (!close) return next.dispose(); // gone again before it was ready
+    next.setDark(dark);
     next.at(time);
     show?.dispose();
     canvas?.remove();
@@ -114,6 +122,14 @@ export function mountCard(box, {film, load, dark = false, on = {}}) {
     el.addEventListener('pointerleave', () => show?.hover?.(0, 0, false));
   }
 
+  function press() {
+    if (!show) { early = true; return; } // still loading: it starts as soon as it is there
+    asked = fresh = true;
+    show.press();
+    before = show.time;
+    if (!frame) run();
+  }
+
   const watch = (margin, f) => { const io = new IntersectionObserver(([e]) => f(e.isIntersecting), {rootMargin: margin}); io.observe(box); return io; };
   const eyes = [
     watch('250px', (near) => { if (near) { close = true; if (!show) build(); } }),
@@ -127,7 +143,9 @@ export function mountCard(box, {film, load, dark = false, on = {}}) {
   document.addEventListener('keydown', key);
   return {
     /** The one button: show.press() does what the card promises. */
-    press() { if (!show) return; asked = fresh = true; show.press(); before = show.time; if (!frame) run(); },
+    press,
+    /** Other words in the picture: the film is made again and goes on from the same moment. */
+    setLang(l) { lang = l; if (show && spoken !== lang) build(); },
     setDark(d) { dark = d; if (!show) return; show.setDark(d); if (!frame) show.at(show.time); },
     stop() { eyes.forEach((e) => e.disconnect()); document.removeEventListener('visibilitychange', run); document.removeEventListener('keydown', key); close = false; drop(); },
     film,
