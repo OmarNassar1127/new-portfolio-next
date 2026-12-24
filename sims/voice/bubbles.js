@@ -4,47 +4,55 @@ import * as THREE from 'three';
 import {easeOut} from '../shared-cards/util.js';
 import {TALK, clamp, mix, smooth} from './model.js';
 
-export const TALL = 0.42, TAIL = 0.17; // the body, and the tail under it that rings the bell
+const TALL = 0.42, LINE = 0.215, TAIL = 0.17; // the body with one line, what a second line adds, and the tail under it that rings the bell
 const DEEP = 0.15, EDGE = 0.028, PX = 460; // PX: points of the text picture per unit
 
-function outline(w) {
-  const s = new THREE.Shape(), r = TALL * 0.42, x = w / 2 - EDGE, y0 = TAIL + EDGE, y1 = TAIL + TALL - EDGE, q = r - EDGE;
+function outline(w, tall) {
+  const s = new THREE.Shape(), r = TALL * 0.42, x = w / 2 - EDGE, y0 = TAIL + EDGE, y1 = TAIL + tall - EDGE, q = r - EDGE;
   s.moveTo(0.012, EDGE); s.quadraticCurveTo(0.03, TAIL * 0.75, 0.115, y0); s.lineTo(x - q, y0); s.absarc(x - q, y0 + q, q, -Math.PI / 2, 0); s.lineTo(x, y1 - q); s.absarc(x - q, y1 - q, q, 0, Math.PI / 2);
   s.lineTo(-x + q, y1); s.absarc(-x + q, y1 - q, q, Math.PI / 2, Math.PI); s.lineTo(-x, y0 + q); s.absarc(-x + q, y0 + q, q, Math.PI, Math.PI * 1.5); s.lineTo(-0.1, y0); s.quadraticCurveTo(-0.03, TAIL * 0.7, -0.012, EDGE);
   return s;
 }
 
+/** A long question goes on two lines, as even as its words allow. */
+function lines(text, most) {
+  const words = text.split(' '), cut = (i) => [words.slice(0, i).join(' '), words.slice(i).join(' ')];
+  if (text.length <= most || words.length < 2) return [text];
+  return words.slice(1).map((_, i) => cut(i + 1)).reduce((a, c) => (Math.max(...c.map((l) => l.length)) < Math.max(...a.map((l) => l.length)) ? c : a));
+}
+
 /** The question, in the type of the site. A spoken one starts with the bars of its own voice. */
-function writing(q, wave) {
-  const c = document.createElement('canvas'), g = c.getContext('2d'), size = 0.175 * PX, bars = q.voice ? 0.36 * PX : 0;
-  g.font = `650 ${size}px "Mona Sans"`;
-  const w = g.measureText(q.ask).width + bars, wide = w / PX + 0.36;
-  c.width = Math.ceil(wide * PX); c.height = Math.ceil(TALL * PX);
-  g.font = `650 ${size}px "Mona Sans"`;
+function writing(q, wave, most) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), size = 0.175 * PX, bars = q.voice ? 0.36 * PX : 0, rows = lines(q.ask, most), font = `650 ${size}px "Mona Sans"`;
+  g.font = font;
+  const wide = (Math.max(...rows.map((r) => g.measureText(r).width)) + bars) / PX + 0.36, tall = TALL + LINE * (rows.length - 1);
+  c.width = Math.ceil(wide * PX); c.height = Math.ceil(tall * PX);
+  g.font = font;
   g.fillStyle = '#fff'; g.textBaseline = 'middle';
   const x = 0.18 * PX, y = c.height / 2;
   if (q.voice) for (let i = 0; i < 6; i++) { const h = (0.05 + 0.15 * wave[14 + i * 11] ** 0.8) * PX; g.beginPath(); g.roundRect(x + i * 0.046 * PX, y - h / 2, 0.026 * PX, h, 0.013 * PX); g.fill(); }
-  g.fillText(q.ask, x + bars, y + size * 0.04);
+  rows.forEach((r, i) => g.fillText(r, x + bars, y + size * 0.04 + (i - (rows.length - 1) / 2) * LINE * PX));
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = 8;
-  return {tex: t, wide};
+  return {tex: t, wide, tall};
 }
 
-export function createBubbles(place, sea, voices) {
+/** narrow: an upright picture, where a question must be short to fit beside the bell. */
+export function createBubbles(place, voices, narrow) {
   const body = place.misty(new THREE.MeshPhysicalMaterial({color: '#f3f1ea', roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.12, emissive: '#f3f1ea', emissiveIntensity: 0}), {key: 'porcelain'});
   const list = TALK.map((q, i) => {
-    const {tex, wide} = writing(q, voices[i].wave), g = new THREE.Group();
-    const geo = new THREE.ExtrudeGeometry(outline(wide), {depth: DEEP - 2 * EDGE, bevelEnabled: true, bevelThickness: EDGE, bevelSize: EDGE, bevelSegments: 5, curveSegments: 16});
+    const {tex, wide, tall} = writing(q, voices[i].wave, narrow ? 8 : 18), g = new THREE.Group();
+    const geo = new THREE.ExtrudeGeometry(outline(wide, tall), {depth: DEEP - 2 * EDGE, bevelEnabled: true, bevelThickness: EDGE, bevelSize: EDGE, bevelSegments: 5, curveSegments: 16});
     geo.translate(0, 0, -DEEP / 2 + EDGE);
     const solid = new THREE.Mesh(geo, body), ink = new THREE.MeshBasicMaterial({alphaMap: tex, color: '#131312', transparent: true, depthWrite: false});
     solid.castShadow = solid.receiveShadow = true;
-    const front = new THREE.Mesh(new THREE.PlaneGeometry(wide, TALL), ink), back = new THREE.Mesh(front.geometry, ink);
-    front.position.set(0, TAIL + TALL / 2, DEEP / 2 + 0.0015);
-    back.position.set(0, TAIL + TALL / 2, -DEEP / 2 - 0.0015); back.rotation.y = Math.PI;
+    const front = new THREE.Mesh(new THREE.PlaneGeometry(wide, tall), ink), back = new THREE.Mesh(front.geometry, ink);
+    front.position.set(0, TAIL + tall / 2, DEEP / 2 + 0.0015);
+    back.position.set(0, TAIL + tall / 2, -DEEP / 2 - 0.0015); back.rotation.y = Math.PI;
     g.add(solid, front, back);
     g.visible = false;
     place.scene.add(g);
-    return {g, wide, tex, solid};
+    return {g, tex, solid};
   });
   return {
     solids: list.map((b) => b.solid),

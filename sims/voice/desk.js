@@ -21,7 +21,7 @@ export function createDesk({P, sea, bell, bubbles, scale}) {
     if (s > -2.4 && now < r.gone + 1.2) {
       flight(s, bell.top + 0.035, r.spot, booked ? 99 : r.gone - r.hit, F, r.high, P.desk);
       let [x, y, z, tilt, nod] = F, size = scale;
-      if (F[5] > 0) y += 0.05 + sea.heightAt(x, z) * 0.7 + 0.2 * scale * smooth(REPLY, REPLY + 0.4, s) * (1 - smooth(wordAt(r.talk) + 0.2, wordAt(r.talk) + 0.9, s)); // the voice carries it
+      if (F[5] > 0) y += 0.05 + sea.heightAt(x, z) * 0.7 + 0.24 * smooth(REPLY, REPLY + 0.4, s) * (1 - smooth(wordAt(r.talk) + 0.2, wordAt(r.talk) + 0.9, s)); // the voice carries it
       if (booked && s > LEAVE) {
         const u = clamp((s - LEAVE) / FLY), to = hourPlace(q.meet, P), k = smooth(0, 1, u) * 0.4 + u * 0.6, l = s - LEAVE - FLY;
         x = mix(x, to.x, k); z = mix(z, to.z, k); tilt += 0.25 * Math.sin(Math.PI * u); size *= mix(1, 0.86, u);

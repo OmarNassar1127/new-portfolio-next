@@ -11,10 +11,10 @@ export function cameraKeys(P, width) {
   const n = P.narrow, read = reading(P), end = ending(n, width), high = (8 * width) / ACROSS;
   const [a, b, c] = ASKS.map((q) => q.hit), wide = n ? [0, 0.35, 0.05, 0.5, 6.1, 6.6] : [0, 0.45, -0.1, 0.36, 9.9, 4.7];
   const far = (t, turn, up = 0, k = 1) => [t, wide[0], wide[1], wide[2], turn, wide[3] + up, wide[4] * k, wide[5] * k];
-  const close = n ? [1.75, 2.0] : [3.9, 2.12];
+  const close = n ? [1.75, 2.0] : [4.2, 2.36];
   return [
-    [0, n ? 0 : -0.1, P.bell * (n ? 1.45 : 1.42), P.desk, n ? 0.42 : 0.54, 0.2, close[0], close[1]],
-    [a + 0.15, 0, P.bell * 1.1, P.desk + 0.1, 0.3, 0.27, close[0] * (n ? 1.3 : 1.05), close[1] * (n ? 1.3 : 1.05)],
+    [0, n ? 0 : 0.02, P.bell * (n ? 1.45 : 1.68), P.desk, n ? 0.42 : 0.54, 0.2, close[0], close[1]],
+    [a + 0.15, 0, P.bell * (n ? 1.1 : 1.55), P.desk + 0.1, 0.3, 0.27, close[0] * (n ? 1.3 : 1.08), close[1] * (n ? 1.3 : 1.08)],
     [a + 1.7, read[0], read[1], read[2], 0.06, read[4], read[5], read[6]],
     [b - 0.35, read[0], read[1], read[2], -0.06, read[4] - 0.04, read[5], read[6]],
     [b + 1.9, read[0], read[1] + 0.05, read[2] - 0.1, -0.1, read[4], read[5] * 1.1, read[6] * 1.1],

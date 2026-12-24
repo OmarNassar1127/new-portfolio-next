@@ -32,7 +32,7 @@ const CALM = [[ASKS[1].hit - 0.8, ASKS[1].hit - 0.82], [T.three, T.three], [99, 
 
 export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
   const P = placeOf(narrow), place = createPlace(canvas, P, {dark, coarse}), sea = createSea(place, P), bell = createBell(place, sea, P);
-  const bubbles = createBubbles(place, sea, voices), hours = createHours(place, P), heavens = createHeavens(place, P), sound = createSound();
+  const bubbles = createBubbles(place, voices, narrow), hours = createHours(place, P), heavens = createHeavens(place, P), sound = createSound();
   const scale = narrow ? 0.7 : 1, desk = createDesk({P, sea, bell, bubbles, scale}), view = createView(place, {keys: cameraKeys(P, hours.width), loop: T.loop});
   const k2 = P.sea / 2.4, spotX = narrow ? 1.3 : 1.42, spots = [[-spotX * k2, -0.9 * k2], [spotX * k2, -0.85 * k2]];
   const film = ASKS.map((q, i) => ({...q, spot: spots[i ? 1 : 0], loud: i === 2 ? 0.46 : 0.34, high: i ? 3.2 : 0.42}));
