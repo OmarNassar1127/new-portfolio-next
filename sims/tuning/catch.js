@@ -77,7 +77,7 @@ export function createCatch(studio, narrow) {
       open.spots = spots;
     } else {
       const px = clamp(h / 36, 14, 18), qw = Math.min(w * 0.33, 500), cw = Math.min(w * 0.5, 760), gap = 14 / unit, mid = 22 / unit;
-      const a = question(ask, text, qw, px * 1.75, unit, ratio), b = s.cards.map((c, j) => card(cards[j], c, cw, px, unit, ratio));
+      const a = question(ask, text, qw, Math.min(px * 1.75, qw / 13), unit, ratio), b = s.cards.map((c, j) => card(cards[j], c, cw, px, unit, ratio));
       const all = b.reduce((n, c) => n + c[1], gap * (b.length - 1)), whole = a[0] + mid + b[0][0];
       let y = all / 2 + 26 / unit;
       const spots = [[-whole / 2 + a[0] / 2, y - a[1] / 2]];

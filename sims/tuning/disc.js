@@ -15,7 +15,7 @@ const RINGS = [0.755, 0.615, 0.475], SIZE = [0.104, 0.1, 0.092], PX = 2048, FACE
  * radians, clockwise from the top.
  */
 function letter(g, line, unit, paint) {
-  const r = RINGS[line.ring] * unit, size = SIZE[line.ring] * unit, chars = [...line.text], side = line.low ? -1 : 1;
+  const r = RINGS[line.ring] * unit, size = (line.size ?? SIZE[line.ring]) * unit, chars = [...line.text], side = line.low ? -1 : 1;
   g.font = `680 ${size}px "Mona Sans"`;
   const ends = chars.map((_, i) => g.measureText(chars.slice(0, i + 1).join('')).width + i * size * 0.02), total = ends.at(-1), reach = line.low ? r + size * 0.36 : r - size * 0.36; // the letters stand on their own base line
   const at = (x) => (line.low ? Math.PI : 0) + (side * (x - 0.5) * total) / reach;
@@ -39,7 +39,7 @@ export function createDisc(studio, coarse) {
     if (rule.low) return;
     const under = RULES.find((q) => q.ring === rule.ring && q.low), half = letter(document.createElement('canvas').getContext('2d'), under, unit, () => '#000').long / 2, r = RINGS[rule.ring] * unit;
     g.lineWidth = 0.006 * unit; g.strokeStyle = `rgb(0,150,${Math.round(code(T.hits + 0.3) * 0.588)})`;
-    for (const s of [1, -1]) { const a = long / 2 + 0.09, b = Math.PI - half - 0.09; g.beginPath(); g.arc(0, 0, r, -Math.PI / 2 + s * a, -Math.PI / 2 + s * b, s < 0); g.stroke(); }
+    for (const s of [1, -1]) { const a = long / 2 + 0.09, b = Math.PI - half - 0.09; if (b < a + 0.04) continue; g.beginPath(); g.arc(0, 0, r, -Math.PI / 2 + s * a, -Math.PI / 2 + s * b, s < 0); g.stroke(); }
   });
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = coarse ? 4 : 8;
@@ -71,7 +71,7 @@ export function createDisc(studio, coarse) {
         for (int i = 0; i < ${HITS.length}; i++) { vec4 h = sinceHit[i]; if (h.w < 0. || h.w > .9) continue; float d = distance(vFlat.xy, h.xy); totalEmissiveRadiance += vec3(1., .26, .04) * (exp(-d * d / .006) * exp(-h.w * 5.) * 1.6 + smoothstep(.03, 0., abs(d - h.w * .75)) * exp(-h.w * 6.) * .55) * face; }`);
   };
   steel.customProgramCacheKey = () => 'tuning-disc';
-  studio.onLook((look) => { steel.envMapIntensity = look.dark ? 2.2 : 1.5; });
+  studio.onLook((look) => { steel.envMapIntensity = look.dark ? 3.1 : 1.5; });
   const group = new THREE.Group();
   const body = new THREE.Mesh(turn([[DISC - 0.012, 0.205], [DISC, 0.217], [DISC, 0.24], [DISC - 0.012, FACE], [0.18, FACE], [0.172, 0.244], [0.172, 0.205], [DISC - 0.012, 0.205]], 160), steel);
   body.castShadow = body.receiveShadow = true;

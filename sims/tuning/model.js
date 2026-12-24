@@ -22,7 +22,7 @@ export const CELLS = (() => {
 /**
  * What is engraved on the disc, like the lettering on a coin: three circles, and on each a line over the top and a line
  * under the bottom, so all of it stands upright. Word for word out of the recorded instructions, before and after.
- * ring: which circle, from the outside in; low: under the bottom; from: the questions that this new line came from.
+ * ring: which circle, from the outside in; low: under the bottom; size: smaller letters for a long line; from: the questions that this new line came from.
  */
 export const OLD_RULES = [
   {ring: 0, text: 'You are the friendly support assistant'}, {ring: 0, low: true, text: 'Customers like hearing yes'},
@@ -31,9 +31,9 @@ export const OLD_RULES = [
 ];
 export const RULES = [
   {ring: 0, text: 'First offer a pause of up to 3 months', from: [28]},
-  {ring: 0, low: true, text: 'Put a note with the order number', from: [9, 12, 43]},
+  {ring: 0, low: true, size: 0.088, text: 'Stop using the grinder until it has been checked', from: [21]},
   {ring: 1, text: 'Offer a €5 discount code', from: [6, 7, 40]},
-  {ring: 1, low: true, text: 'Stop using the grinder', from: [21]},
+  {ring: 1, low: true, size: 0.094, text: 'Put a note with the order number', from: [9, 12, 43]},
   {ring: 2, text: 'Offer home delivery', from: [41]},
   {ring: 2, low: true, text: 'Give no medical advice', from: [44]},
 ];
