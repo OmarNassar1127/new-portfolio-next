@@ -19,9 +19,9 @@ const PULL = 0.4; // the share of the picture's width that is a full pull
 const NEXT_RISK = [12, 5, 9, 2, 11, 7, 10, 3]; // what the button strikes with, one after the other
 const euros = (n) => `€${n.toLocaleString('en-US')}`;
 
-export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
+export function createShow({canvas, dark = false, coarse = false, narrow = false, lang = 'en'}) {
   const studio = createStudio(canvas, {dark, coarse}), {mats} = studio, rail = createRail(narrow), motion = createCoinMotion(narrow, rail);
-  const machine = createMachine(studio, rail, coarse), slabs = createSlabs(studio, SHEETS, coarse), coins = createCoins(studio, COINS, coarse);
+  const machine = createMachine(studio, rail, coarse), slabs = createSlabs(studio, SHEETS, coarse, lang), coins = createCoins(studio, COINS, coarse);
   const view = createView(studio, {keys: cameraKeys(narrow), loop: T.loop});
   const beadMat = studio.misty(mats.hot.clone());
   beadMat.color.set('#ffffff'); beadMat.emissiveIntensity = 0;

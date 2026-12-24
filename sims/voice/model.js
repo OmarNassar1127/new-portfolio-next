@@ -3,20 +3,23 @@
 import {clamp, easeInOut, mix, rng, smooth} from '../shared-cards/util.js';
 
 export const HOURS = 24, DAYS = 7, WEEK = HOURS * DAYS, FIRST = 9; // the film starts on Monday, 09:00
-export const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+export const DAY = {en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], nl: ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo']};
 export const two = (n) => String(n).padStart(2, '0');
 
-/** What visitors ask, what stands in the beads, and the whole answer. The questions are examples. voice: it is spoken. */
+/** What visitors ask, what stands in the beads, and the whole answer. The questions are examples. voice: it is spoken. nl: what stands on
+ * the bubble and in the beads for a Dutch visitor; the Dutch of `say` is in shared-cards/captions-nl.js. */
 export const TALK = [
-  {ask: 'Do you build AI agents?', word: 'YES', say: 'Yes. For companies with too much repeat work.'},
-  {ask: 'Can we meet?', word: 'THU 10:00', say: 'Thursday at ten is free. It is in the calendar.', voice: true, meet: 3 * 24 + 10},
-  {ask: 'Anybody there?', word: 'ALWAYS', say: 'Always. Day and night.', voice: true},
-  {ask: 'Are you a person?', word: 'NO, AI', say: 'No, I am the AI at the front desk.', voice: true},
-  {ask: 'Is it too late to ask?', word: 'NEVER', say: 'Never. I do not sleep.'},
-  {ask: 'What do you make?', word: 'AGENTS', say: 'AI agents that work in the tools you already have.'},
-  {ask: 'Can I book a call?', word: 'FRI 14:00', say: 'Friday at two is free. It is in the calendar.', meet: 4 * 24 + 14},
-  {ask: 'Do I have to wait?', word: 'NO', say: 'No. You get an answer straight away.', voice: true},
+  {nl: {ask: 'Bouwen jullie AI-agents?', word: 'JA'}, ask: 'Do you build AI agents?', word: 'YES', say: 'Yes. For companies with too much repeat work.'},
+  {nl: {ask: 'Kunnen we afspreken?', word: 'DO 10:00'}, ask: 'Can we meet?', word: 'THU 10:00', say: 'Thursday at ten is free. It is in the calendar.', voice: true, meet: 3 * 24 + 10},
+  {nl: {ask: 'Is daar iemand?', word: 'ALTIJD'}, ask: 'Anybody there?', word: 'ALWAYS', say: 'Always. Day and night.', voice: true},
+  {nl: {ask: 'Ben je een mens?', word: 'NEE, AI'}, ask: 'Are you a person?', word: 'NO, AI', say: 'No, I am the AI at the front desk.', voice: true},
+  {nl: {ask: 'Is het te laat voor een vraag?', word: 'NOOIT'}, ask: 'Is it too late to ask?', word: 'NEVER', say: 'Never. I do not sleep.'},
+  {nl: {ask: 'Wat maken jullie?', word: 'AGENTS'}, ask: 'What do you make?', word: 'AGENTS', say: 'AI agents that work in the tools you already have.'},
+  {nl: {ask: 'Kunnen we bellen?', word: 'VR 14:00'}, ask: 'Can I book a call?', word: 'FRI 14:00', say: 'Friday at two is free. It is in the calendar.', meet: 4 * 24 + 14},
+  {nl: {ask: 'Moet ik wachten?', word: 'NEE'}, ask: 'Do I have to wait?', word: 'NO', say: 'No. You get an answer straight away.', voice: true},
 ];
+/** The same talks, in the language of the visitor. */
+export const talkIn = (lang) => TALK.map((q) => (lang === 'nl' ? {...q, ...q.nl} : q));
 
 /** The three questions of the film. hit: the bubble lands on the bell. */
 export const ASKS = [

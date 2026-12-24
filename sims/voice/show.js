@@ -10,7 +10,7 @@ import {cameraKeys, reading} from './camera.js';
 import {createDesk, wordAt} from './desk.js';
 import {createHeavens} from './heavens.js';
 import {createHours} from './hours.js';
-import {ASKS, REPLY, T, TALK, VISITS, WEEK, clamp, countsAt, easeInOut, hourAt, hourPlace, mix, place as placeOf, smooth, two} from './model.js';
+import {ASKS, REPLY, T, TALK, VISITS, WEEK, clamp, countsAt, easeInOut, hourAt, hourPlace, mix, place as placeOf, smooth, talkIn, two} from './model.js';
 import {createPlace} from './place.js';
 import {RIPPLE, SHOUT, createSea, voices} from './sea.js';
 import {createSound} from './sound.js';
@@ -30,9 +30,9 @@ const CAPTIONS = [
 const SWEEP = 0.95; // seconds the light and the blocks take to get somewhere else
 const CALM = [[ASKS[1].hit - 0.8, ASKS[1].hit - 0.82], [T.three, T.three], [99, T.lapse - 0.1]]; // before this moment of the film: wait at that one
 
-export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
+export function createShow({canvas, dark = false, coarse = false, narrow = false, lang = 'en'}) {
   const P = placeOf(narrow), place = createPlace(canvas, P, {dark, coarse}), sea = createSea(place, P), bell = createBell(place, sea, P);
-  const bubbles = createBubbles(place, voices, narrow), hours = createHours(place, P), heavens = createHeavens(place, P), sound = createSound();
+  const bubbles = createBubbles(place, voices, narrow, lang), hours = createHours(place, P, lang), heavens = createHeavens(place, P), sound = createSound(lang), word = talkIn(lang).map((q) => q.word);
   const scale = narrow ? 0.7 : 1, desk = createDesk({P, sea, bell, bubbles, scale}), view = createView(place, {keys: cameraKeys(P, hours.width), loop: T.loop});
   const k2 = P.sea / 2.4, spotX = narrow ? 1.3 : 1.42, spots = [[-spotX * k2, -0.9 * k2], [spotX * k2, -0.85 * k2]];
   const film = ASKS.map((q, i) => ({...q, spot: spots[i ? 1 : 0], loud: i === 2 ? 0.46 : 0.34, high: i ? 3.2 : 0.42}));
@@ -96,11 +96,11 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     if (!guest) {
       film.forEach((r, i) => { if (r.hit >= skip || t > T.open) desk.serve(r, i === 0 && t > T.open ? t - T.loop : t, out); });
       if (t > T.three && t < ASKS[2].hit + 1.8) out.words.push([0, t - T.three, t - ASKS[2].hit, desk.tall * 0.9, -1]);
-      sea.write(0, t < T.dark - 1 || t > T.open ? TALK[0].word : '03:00');
-      sea.write(1, t < T.three ? TALK[1].word : TALK[2].word);
+      sea.write(0, t < T.dark - 1 || t > T.open ? word[0] : '03:00');
+      sea.write(1, t < T.three ? word[1] : word[2]);
       if (t > T.call) { out.ring = Math.min(out.ring, t - T.call); out.waves.push([t - T.call, SHOUT, 0.44, 1]); }
       if (t > T.land) out.waves.push([t - T.land, RIPPLE, 0.1, 0], [t - T.land - 0.25, SHOUT, 0.15, 1]); // the number lands, and the sea answers once more
-    } else sea.write(guest.slot, TALK[guest.talk].word);
+    } else sea.write(guest.slot, word[guest.talk]);
 
     // the light of the moment; after a jump it runs there, always forward through the day
     const film24 = guest ? guest.hour : hourAt(t);

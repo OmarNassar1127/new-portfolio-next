@@ -8,7 +8,7 @@ const ICON = {
   on: '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>',
 };
 
-export function createSound() {
+export function createSound(lang) {
   let ctx = null, out = null, hiss = null, on = false, button = null;
   function start() {
     ctx = new (window.AudioContext ?? window.webkitAudioContext)();
@@ -58,8 +58,8 @@ export function createSound() {
       if (button || !canvas.isConnected) return;
       button = document.createElement('button');
       button.type = 'button';
-      button.setAttribute('aria-label', 'Sound');
-      button.style.cssText = `position:absolute;z-index:1;${narrow ? 'left:14px;bottom:14px' : 'right:24px;top:22px'};width:48px;height:48px;display:grid;place-items:center;padding:0;border-radius:99px;border:1px solid var(--strong);background:var(--surface);color:var(--ink)`;
+      button.setAttribute('aria-label', lang === 'nl' ? 'Geluid' : 'Sound');
+      button.style.cssText = `position:absolute;z-index:1;${narrow ? 'left:14px;bottom:14px' : 'right:24px;top:22px'};width:48px;height:48px;display:grid;place-items:center;padding:0;border-radius:99px;border:1px solid var(--strong, var(--hairline-strong));background:var(--surface);color:var(--ink)`;
       button.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>';
       button.addEventListener('click', () => set(!on));
       (canvas.closest('.frame') ?? canvas.parentElement).append(button);

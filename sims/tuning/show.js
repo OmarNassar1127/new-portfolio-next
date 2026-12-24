@@ -34,10 +34,10 @@ const CAPTIONS = [
 const SLOW = 0.03; // the pace of the world while you read
 const WIND = 1.25; // seconds to wind the film back
 
-export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
+export function createShow({canvas, dark = false, coarse = false, narrow = false, lang = 'en'}) {
   const WALL = narrow ? -1.5 : -1.3;
   const studio = createStudio(canvas, {dark, coarse}), rig = createRig(narrow, WALL), disc = createDisc(studio, coarse), machine = createMachine(studio, disc, narrow), wall = createWall(studio, WALL);
-  const balls = createBalls(wall, rig.frameAt, narrow), beads = studio.balls(N, BALL, studio.mats.hot, true), at = new Float32Array(N * 4), caught = createCatch(studio, narrow);
+  const balls = createBalls(wall, rig.frameAt, narrow), beads = studio.balls(N, BALL, studio.mats.hot, true), at = new Float32Array(N * 4), caught = createCatch(studio, narrow, lang);
   const ask = opening(rig, narrow), view = createView(studio, {loop: T.loop, keys: cameraKeys(rig, WALL, ask, narrow)});
   const own = new THREE.Matrix4(), frame = new THREE.Matrix4(), plate = new THREE.Matrix4(), inv = new THREE.Matrix4(), there = new THREE.Matrix4(), v = new THREE.Vector3(), hitTimes = HITS.map((h) => h.at), d = machine.disc;
   const mouse = {x: 0, y: 0, on: false}, swell = new Float32Array(N), p = [0, 0, 0];

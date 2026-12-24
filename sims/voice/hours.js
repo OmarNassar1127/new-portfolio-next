@@ -21,7 +21,7 @@ export function cells() {
   return out;
 }
 
-export function createHours(place, P) {
+export function createHours(place, P, lang) {
   const spots = cells(), R = rng(21), n = WEEK, cell = P.sea * (P.narrow ? 0.0937 : 0.0895), size = cell * 0.957, grow = size / P.cube;
   const width = ACROSS * cell, floor = 0.05 + size / 2;
   // when each hour has passed: the clock read backwards
@@ -38,7 +38,7 @@ export function createHours(place, P) {
   sheet.width = CW * 24; sheet.height = CW * 7;
   g.fillStyle = '#fff'; g.fillRect(0, 0, sheet.width, sheet.height);
   g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.5)';
-  for (let i = 0; i < n; i++) { const x = (i % 24) * CW + CW / 2, y = Math.floor(i / 24) * CW; g.font = '700 27px "Mona Sans"'; g.fillText(DAY[Math.floor(i / 24)], x, y + 45); g.fillText(two(i % 24), x, y + 73); }
+  for (let i = 0; i < n; i++) { const x = (i % 24) * CW + CW / 2, y = Math.floor(i / 24) * CW; g.font = '700 27px "Mona Sans"'; g.fillText(DAY[lang][Math.floor(i / 24)], x, y + 45); g.fillText(two(i % 24), x, y + 73); }
   const tex = new THREE.CanvasTexture(sheet);
   tex.anisotropy = 8;
   const geo = pieceShape(P.cube), cellOf = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2);

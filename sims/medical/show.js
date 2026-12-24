@@ -32,10 +32,10 @@ const CAPTIONS = [
 const LEFT = [1, 3, 0, 7, 9], RIGHTS = [4, 2, 5, 6, 8]; // what the open file shows, spread by spread
 const SEEK = 0.8;
 
-export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
+export function createShow({canvas, dark = false, coarse = false, narrow = false, lang = 'en'}) {
   const studio = createStudio(canvas, {dark, coarse}), model = createSheets(narrow, coarse), {sheets, N, room} = model;
-  const number = drawNumber(), scan = {value: -1}, keep = {value: 1}, signed = {value: 0}, sign = createSign(studio, coarse);
-  const paper = createPaper(studio, N, {coarse, number, scan, keep, sign: sign.tex, signed}), book = createBook(studio, number), glass = createRoom(studio, room), scanner = createScanner(studio);
+  const number = drawNumber(), scan = {value: -1}, keep = {value: 1}, signed = {value: 0}, sign = createSign(studio, coarse, lang);
+  const paper = createPaper(studio, N, {coarse, lang, number, scan, keep, sign: sign.tex, signed}), book = createBook(studio, number), glass = createRoom(studio, room), scanner = createScanner(studio);
   const view = createView(studio, {keys: cameraKeys(narrow), loop: T.loop}), reader = createReader(), wind = createWind(N, room, model.inside, (x, y, z) => glass.hit(x, y, z));
   const P = new Float32Array(11), Q = new Float32Array(11), now = new Float32Array(N * 11), old = new Float32Array(N * 11), qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
   const hand = {x: 0.5, y: 0.5, dx: 0, dy: 0, down: false, on: false}, box = new THREE.Box3(), hitAt = new THREE.Vector3();

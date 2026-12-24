@@ -1,13 +1,15 @@
 // What is on the paper. A made-up body scanner has a made-up file: drawings, tests, tables, and dark scan films between
 // them. Everything is drawn once into one big picture (the atlas) that all sheets share. On paper the red channel is ink
 // and the green channel is the marker that appears when the system has read the page. On a film red is light.
+import {PROSE, dutch} from './nl.js';
+
 export const COLS = 4, ROWS = 4, FILM = 10; // cells from FILM on are scan films
 const U = 210, V = 297; // one page in millimetres
 
-let g; // the canvas we draw in
+let g, say = (s) => s; // the canvas we draw in, and the words of another language
 const INK = '#f00', MARK = '#0f0';
 const font = (size, w) => { g.font = `${w} ${size}px "Mona Sans", ui-sans-serif, system-ui, sans-serif`; };
-const text = (s, x, y, size = 4, w = 500, align = 'left', a = 1) => { font(size, w); g.textAlign = align; g.globalAlpha = a; g.fillStyle = INK; g.fillText(s, x, y); g.globalAlpha = 1; };
+const text = (s, x, y, size = 4, w = 500, align = 'left', a = 1) => { font(size, w); g.textAlign = align; g.globalAlpha = a; g.fillStyle = INK; g.fillText(say(s), x, y); g.globalAlpha = 1; };
 const line = (pts, w = 0.6, a = 1, close = false) => { g.globalAlpha = a; g.strokeStyle = INK; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (close) g.closePath(); g.stroke(); g.globalAlpha = 1; };
 const ring = (x, y, rx, ry = rx, w = 0.6, a = 1, from = 0, to = Math.PI * 2) => { g.globalAlpha = a; g.strokeStyle = INK; g.lineWidth = w; g.beginPath(); g.ellipse(x, y, rx, ry, 0, from, to); g.stroke(); g.globalAlpha = 1; };
 const dot = (x, y, r, a = 1) => { g.globalAlpha = a; g.fillStyle = INK; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.globalAlpha = 1; };
@@ -15,7 +17,8 @@ const box = (x, y, w, h, r = 0, a = 1) => { g.globalAlpha = a; g.fillStyle = INK
 const frame = (x, y, w, h, r = 0, lw = 0.6, a = 1) => { g.globalAlpha = a; g.strokeStyle = INK; g.lineWidth = lw; g.beginPath(); g.roundRect(x, y, w, h, r); g.stroke(); g.globalAlpha = 1; };
 const mark = (x, y, w, h = 6) => { g.fillStyle = MARK; g.beginPath(); g.roundRect(x, y, w, h, 1); g.fill(); };
 
-const WORDS = 'The scanner takes a picture of the inside of the body without opening it. It is used by trained staff in a hospital. Every part that can touch a patient is tested for heat, noise and sharp edges. The table holds up to two hundred kilos and stops at once when somebody presses the red button. The measured values stay within the limits that were set before the test began. A nurse can clean all outer parts with a wet cloth. When the power fails the table can be moved by hand. The lamp shows green when it is safe to come in. All results were checked twice by two different people. The risk that is left is small and it is written down in chapter four. The label on the back shows the number, the year and the maker.'.split(' ');
+const ENGLISH = 'The scanner takes a picture of the inside of the body without opening it. It is used by trained staff in a hospital. Every part that can touch a patient is tested for heat, noise and sharp edges. The table holds up to two hundred kilos and stops at once when somebody presses the red button. The measured values stay within the limits that were set before the test began. A nurse can clean all outer parts with a wet cloth. When the power fails the table can be moved by hand. The lamp shows green when it is safe to come in. All results were checked twice by two different people. The risk that is left is small and it is written down in chapter four. The label on the back shows the number, the year and the maker.'.split(' ');
+let WORDS = ENGLISH;
 /** Running text in a column. Returns where it ends. */
 function prose(x, y, w, lines, size = 4.1, from = 0) {
   font(size, 460);
@@ -183,7 +186,8 @@ const cell = (ctx, draw, x, y, w, h) => {
   g.restore();
 };
 /** All pages in one canvas, COLS by ROWS. */
-export function drawAtlas(w = 512) {
+export function drawAtlas(w = 512, lang = 'en') {
+  say = lang === 'nl' ? dutch : (s) => s; WORDS = lang === 'nl' ? PROSE.split(' ') : ENGLISH;
   const h = Math.round((w * V) / U / 4) * 4, c = document.createElement('canvas');
   c.width = w * COLS; c.height = h * ROWS;
   const ctx = c.getContext('2d', {willReadFrequently: true});

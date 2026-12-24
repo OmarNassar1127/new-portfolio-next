@@ -1,4 +1,5 @@
 // The last page: a person has checked the file and signs it. The signature grows under the tip of a pen.
+import {dutch} from './nl.js';
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {clamp, easeInOut, mix} from '../shared-cards/util.js';
@@ -15,10 +16,11 @@ const PATH = (() => {
 const CHECKS = ['The numbers are right', 'Every risk has an answer', 'The drawings match the product', 'Nothing is missing'];
 
 /** Red: ink. Green: where the signature is. Blue: when it is written, 0 to 1. */
-function drawPage(size) {
+function drawPage(size, lang) {
+  const say = lang === 'nl' ? dutch : (s) => s;
   const make = () => { const c = document.createElement('canvas'); c.width = size; c.height = Math.round((size * V) / U); const g = c.getContext('2d', {willReadFrequently: true}); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.scale(size / U, size / U); g.lineCap = g.lineJoin = 'round'; return [c, g]; };
   const [c, g] = make(), [, when] = make();
-  const text = (s, x, y, px, w, align = 'left', a = 1) => { g.font = `${w} ${px}px "Mona Sans", ui-sans-serif, system-ui, sans-serif`; g.textAlign = align; g.fillStyle = `rgba(255,0,0,${a})`; g.fillText(s, x, y); };
+  const text = (s, x, y, px, w, align = 'left', a = 1) => { g.font = `${w} ${px}px "Mona Sans", ui-sans-serif, system-ui, sans-serif`; g.textAlign = align; g.fillStyle = `rgba(255,0,0,${a})`; g.fillText(say(s), x, y); };
   const line = (x1, y1, x2, y2, w, a = 1) => { g.strokeStyle = `rgba(255,0,0,${a})`; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
   text('BODY SCANNER S1', 18, 20, 4.6, 700); text('Last page', U - 18, 20, 4.6, 500, 'right', 0.7); line(18, 25, U - 18, 25, 0.9);
   text('Checked by a person', 18, 50, 16, 750);
@@ -37,8 +39,8 @@ function drawPage(size) {
   return c;
 }
 
-export function createSign(studio, coarse) {
-  const tex = new THREE.CanvasTexture(drawPage(coarse ? 640 : 900));
+export function createSign(studio, coarse, lang) {
+  const tex = new THREE.CanvasTexture(drawPage(coarse ? 640 : 900, lang));
   tex.colorSpace = THREE.NoColorSpace; tex.anisotropy = 8;
   // the pen: a nib, a dark barrel, one orange ring
   const turned = (pts) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 32), pen = new THREE.Group(), {mats} = studio;

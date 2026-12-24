@@ -28,6 +28,7 @@ for (const narrow of [false, true]) {
   is(`${narrow ? 'narrow' : 'wide'}: sun up at noon, down at midnight`, sun(12) > 1 && sun(0) < -1, true);
 }
 for (const q of TALK) { const v = speech(q.say, 3); is(`"${q.word}": the wave fits`, v.long < SPEECH && Math.max(...v.wave) > 0.5, true); if (q.meet !== undefined) is(`"${q.word}" is that hour of the week`, q.word, `${['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'][Math.floor(q.meet / 24)]} ${String(q.meet % 24).padStart(2, '0')}:00`); }
+for (const q of TALK) if (q.meet !== undefined) is(`"${q.nl.word}" is that hour of the week, in Dutch`, q.nl.word, `${['MA', 'DI', 'WO', 'DO', 'VR', 'ZA', 'ZO'][Math.floor(q.meet / 24)]} ${String(q.meet % 24).padStart(2, '0')}:00`);
 is('the button knows every question', new Set(VISITS.map((v) => v.talk)).size, TALK.length);
 for (const r of rows) console.log(...r);
 process.exit(rows.some((r) => r[0] === 'OFF') ? 1 : 0);

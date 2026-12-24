@@ -24,8 +24,8 @@ const CAPTIONS = [
 const SEEK = 0.65; // seconds the balls take to get somewhere else
 const SLOW = 0.045; // the pace of the world while you watch one agent
 
-export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
-  const phones = layout(narrow), swarm = createSwarm(phones), cubes = createCubes(narrow), stage = createStage(canvas, {dark, coarse});
+export function createShow({canvas, dark = false, coarse = false, narrow = false, lang = 'en'}) {
+  const phones = layout(narrow), swarm = createSwarm(phones), cubes = createCubes(narrow), stage = createStage(canvas, {dark, coarse, lang});
   const view = createView(stage.studio, {keys: cameraKeys(phones[0], narrow), loop: T.loop}), eyes = createEyes(stage, swarm);
   const N = BEADS + EYEBEADS, balls = new Float32Array(N * 4), old = new Float32Array(N * 4);
   const boxes = new Float32Array(FINDINGS.length * 4), oldBoxes = new Float32Array(FINDINGS.length * 4), heights = new Float32Array(PHONES), oldHeights = new Float32Array(PHONES);

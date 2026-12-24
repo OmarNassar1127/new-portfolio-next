@@ -5,7 +5,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {SOFTBOX} from '../shared-cards/light.js';
 import {pieceShape, tint} from '../shared-cards/number.js';
 import {createStudio} from '../shared-cards/studio.js';
-import {COLS, ROWS, drawAtlas, drawSharp} from './app.js';
+import {COLS, ROWS, drawAtlas, drawSharp, speak} from './app.js';
 import {EYEBEADS} from './cubes.js';
 import {createLens} from './lens.js';
 import {BEADS, PHONES, TOTAL} from './model.js';
@@ -15,7 +15,9 @@ const COLUMN = 3.6;
 
 const rounded = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; };
 
-export function createStage(canvas, {dark, coarse}) {
+export function createStage(canvas, {dark, coarse, lang}) {
+  speak(lang);
+  speak(lang);
   const studio = createStudio(canvas, {dark, coarse}), {scene, mats, many} = studio;
   const columnGeo = new RoundedBoxGeometry(0.6, COLUMN, 0.4, 3, 0.045);
   columnGeo.translate(0, -COLUMN / 2, 0);

@@ -17,11 +17,11 @@ const BEND = `
   }`;
 
 /** number: the picture of the number, one line of it per sheet. */
-export function createPaper(studio, n, {coarse, number, scan, keep, sign, signed}) {
+export function createPaper(studio, n, {coarse, lang, number, scan, keep, sign, signed}) {
   const geo = new THREE.PlaneGeometry(W, H, 4, coarse ? 8 : 12);
   const bend = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage), page = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4).setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('iBend', bend); geo.setAttribute('iPage', page);
-  const atlas = new THREE.CanvasTexture(drawAtlas(coarse ? 384 : 512));
+  const atlas = new THREE.CanvasTexture(drawAtlas(coarse ? 384 : 512, lang));
   atlas.colorSpace = THREE.NoColorSpace; atlas.anisotropy = 8;
   const uniforms = {atlas: {value: atlas}, number: {value: number}, scanY: scan, paperTone: {value: new THREE.Color()}, glowThrough: {value: 0.3}, keep, sign: {value: sign}, signed, airy: {value: 0}};
 

@@ -1,14 +1,22 @@
 // The app under test: Lampling, a made-up lamp shop. Every screen is drawn once into one big picture (the atlas) that
 // all phones share; the phone in close-up gets its own sharp copy. The app is black and white on purpose: in this picture
 // orange means one thing, an agent or a real bug.
+import {NL} from './nl.js';
+
 const INK = '#0f0f0e', PAPER = '#fbfbfa', GREY = '#e6e6e1', MUTE = '#85857f', NIGHT = '#1b1b19', WARM = '#fff3dd';
 export const W = 200, H = 425; // one screen, in its own units
 
-let g; // the canvas we draw in
+let g, words = {}; // the canvas we draw in, and the words of another language
+/** 'nl': the shop in Dutch. Everything drawn after this. */
+export const speak = (lang) => { words = lang === 'nl' ? NL : {}; };
 const box = (x, y, w, h, r, fill) => { g.fillStyle = fill; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
 const dot = (x, y, r, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); };
 const text = (s, x, y, size, {w = 600, fill = INK, align = 'left', gap = 0} = {}) => {
-  g.fillStyle = fill; g.textAlign = align; g.font = `${w} ${size}px "Mona Sans", ui-sans-serif, system-ui, sans-serif`;
+  s = words[s] ?? s;
+  const font = (px) => { g.font = `${w} ${px}px "Mona Sans", ui-sans-serif, system-ui, sans-serif`; };
+  g.fillStyle = fill; g.textAlign = align; font(size);
+  const wide = g.measureText(s).width, room = align === 'center' ? W - 28 : align === 'right' ? x - 14 : W - 14 - x;
+  if (wide > room && !s.includes('\n')) font((size * room) / wide); // a longer word in another language
   s.split('\n').forEach((l, i) => g.fillText(l, x, y + i * (gap || size * 1.08)));
 };
 const line = (pts, w, stroke) => { g.strokeStyle = stroke; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };

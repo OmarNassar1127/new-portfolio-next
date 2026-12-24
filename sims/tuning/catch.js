@@ -10,6 +10,8 @@ const cut = (s, n) => (s.length <= n ? s : `${s.slice(0, s.lastIndexOf(' ', n)).
 /** The part of an answer around the sentence that is new. */
 const around = (s, mark, n) => { const flat = s.replace(/\s+/g, ' '), m = mark.replace(/\s+/g, ' '), i = flat.indexOf(m); if (flat.length <= n || i < 0) return cut(flat, n); const end = cut(flat.slice(i), Math.max(n, m.length)); return `${i > 0 ? '… ' : ''}${end}`; };
 
+const NL = {Customer: 'Klant', Wrong: 'Fout', Right: 'Goed', 'First answer': 'Eerste antwoord', 'After the rewrite': 'Na het herschrijven', 'Same instructions, once more': 'Zelfde instructies, nog een keer', 'The answer': 'Het antwoord'};
+
 /** What there is to read about question i. */
 export function story(i) {
   const q = QUESTIONS[i], [a, b, c] = RUNS.map((r) => r[i]);
@@ -18,7 +20,9 @@ export function story(i) {
   return {say: `Question ${i + 1}. Right in all three runs.`, cards: [{head: 'The answer', text: q.a[0]}]};
 }
 
-export function createCatch(studio, narrow) {
+/** lang: only the labels. The questions and answers are the recorded ones, in English. */
+export function createCatch(studio, narrow, lang) {
+  const say = (s) => (lang === 'nl' ? NL[s] : s);
   const paper = studio.misty(new THREE.MeshPhysicalMaterial({roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.3})), skin = studio.misty(studio.mats.hot.clone());
   const ask = createSlab(studio, skin), cards = [createSlab(studio, paper), createSlab(studio, paper)], opening = createSlab(studio, skin);
   let dark = false, area = [1360, 600, 2], open = null;
@@ -47,8 +51,8 @@ export function createCatch(studio, narrow) {
     s.write(wide / unit, high / unit, unit * ratio, (c) => {
       c.scale(ratio, ratio); c.textBaseline = 'alphabetic';
       let y = pad + px * 0.8;
-      c.font = FONT(680, px * 0.92); c.fillStyle = soft; c.fillText(d.head, pad, y);
-      const badge = d.no ? 'Wrong' : 'Right', w = c.measureText(badge).width;
+      c.font = FONT(680, px * 0.92); c.fillStyle = soft; c.fillText(say(d.head), pad, y);
+      const badge = say(d.no ? 'Wrong' : 'Right'), w = c.measureText(badge).width;
       c.fillStyle = d.no ? ink : hot; c.fillText(badge, wide - pad - w, y);
       y += px * 1.5;
       for (const l of text) { l.forEach(([word, marked, x]) => { c.font = FONT(marked ? 720 : 500, px); c.fillStyle = marked ? hot : ink; c.fillText(word, pad + x, y); }); y += step; }
@@ -89,7 +93,7 @@ export function createCatch(studio, narrow) {
   const api = {
     get open() { return open; },
     /** The slab of the first question, which opens the film. In a wide picture it is small enough for the middle of the still, because a phone cuts the sides off. */
-    greet(place) { const [w, h, ratio] = area, unit = h / place.h; place.size = question(opening, QUESTIONS[FIRST].q, narrow ? w * 0.86 : Math.min(w * 0.5, h * 0.632), narrow ? w / 15 : clamp(h / 19.8, 16, 38), unit, ratio, 'Customer'); },
+    greet(place) { const [w, h, ratio] = area, unit = h / place.h; place.size = question(opening, QUESTIONS[FIRST].q, narrow ? w * 0.86 : Math.min(w * 0.5, h * 0.632), narrow ? w / 15 : clamp(h / 19.8, 16, 38), unit, ratio, say('Customer')); },
     first: opening,
     size(w, h, ratio) { area = [w, h, Math.min(ratio, 2)]; draw(); },
     take(i) { open = {i, k: 0, story: story(i), shut: false}; draw(); return open; },

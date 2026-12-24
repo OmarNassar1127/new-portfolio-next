@@ -12,6 +12,7 @@ node $B/build.mjs $OUT sims/<card>          # one HTML file, no network; give mo
 node $B/stills.mjs $OUT sims/<card>         # makes the two stills; then build again
 node $B/sheet.mjs $OUT /tmp/s.png 1360x600 1,3,5,8 [--dark] [--page]   # moments side by side; phone: 361x458
 node $B/perf.mjs $OUT                       # frame times on a laptop and a phone screen
+node $B/words.mjs $OUT                      # captions without Dutch
 ```
 
 ## The files
@@ -22,7 +23,8 @@ node $B/perf.mjs $OUT                       # frame times on a laptop and a phon
 | `light.js` | the look of a product film: soft shade, darkness where things touch, softboxes that reflect. `studio.js` uses it. `SOFTBOX` is for glass of your own (see `qa-swarm/lens.js`) |
 | `view.js` | `createView`: camera keys, drag with weight, `cut()` for a smooth jump, `place(t, there)` for your own camera place, `ray()` for taps |
 | `number.js` | the ending: `numberCells('73%')`, `pieceShape()`, `tint()`, `ending()`, `landed()`, `jump()`, `thud()`, `lastFall()`, `curtain()` |
-| `card.js` | `mountCard`: loads near the screen, draws only when visible, gives memory back far away, fewer pixels on a slow device, still for no motion |
+| `card.js` | `mountCard`: loads near the screen, draws only when visible, gives memory back far away, fewer pixels on a slow device, still for no motion, still for a browser without WebGL. `setLang` and `setDark` work while a film runs |
+| `captions-nl.js` | the Dutch of all captions |
 | `util.js` | easing, `spring`, `dent`, seeded `rng` |
 
 ## What `show.js` must return
@@ -40,3 +42,5 @@ node $B/perf.mjs $OUT                       # frame times on a laptop and a phon
 7. Professional, not a cartoon: real materials, small eyes or none, no faces on machines. Use `pieceShape()` and `tint()`, so pieces look made by hand.
 8. Call `studio.light(x, y, z, r)` each frame with an `r` that just covers the picture (2 for a close-up, 5 to 6 for the whole scene).
 9. Draw text or screens in a canvas with "Mona Sans". The font is ready when `createShow` runs.
+10. `createShow` gets `lang` (`en` or `nl`). Draw the words inside the picture in that language. Give captions in English and add their Dutch to `captions-nl.js`.
+11. To put a card on the site, see `../README.md`.

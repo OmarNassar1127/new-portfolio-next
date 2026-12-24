@@ -10,14 +10,16 @@ const {w, h, d} = SLAB, BLANK = [0.012, 0.5];
 export const beadAt = (i) => [(i - (HISTORY - 1) / 2) * 0.0722, -0.555];
 
 /** r: white inlay, g: the grain of brushed steel. */
-function face(size) {
+const WORDS = {en: ['Invoice', 'Rental car', '1 month', `Last ${HISTORY} payments`], nl: ['Factuur', 'Huurauto', '1 maand', `Laatste ${HISTORY} betalingen`]};
+function face(size, lang) {
+  const [invoice, car, month, last] = WORDS[lang];
   const c = document.createElement('canvas'), W = c.width = size, H = c.height = Math.round(size * h), g = c.getContext('2d'), u = W / 1000, R = rng(3);
   g.fillStyle = 'rgb(0,128,0)'; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(0,${R() < 0.5 ? 70 : 190},0,${0.05 + 0.1 * R()})`; g.fillRect((R() - 0.3) * W, R() * H, (0.2 + R() * 0.8) * W, u * (0.6 + R() * 1.6)); }
   g.globalCompositeOperation = 'lighter';
   g.fillStyle = g.strokeStyle = 'rgb(255,0,0)';
   const text = (s, x, y, px, weight, align = 'left', space = -0.02) => { g.font = `${weight} ${px * u}px "Mona Sans", sans-serif`; g.textAlign = align; g.letterSpacing = `${space * px * u}px`; g.fillText(s, x * u, y * u); };
-  text('Invoice', 78, 214, 168, 720, 'left', -0.04);
+  text(invoice, 78, 214, 168, 720, 'left', -0.04);
   // the car this month is for
   g.save(); g.translate(716 * u, 96 * u); g.scale(1.02 * u, 1.02 * u);
   g.beginPath(); g.moveTo(8, 92); g.lineTo(8, 66); g.quadraticCurveTo(10, 54, 26, 51); g.lineTo(54, 46); g.lineTo(84, 18); g.quadraticCurveTo(92, 10, 106, 10); g.lineTo(140, 10); g.quadraticCurveTo(152, 10, 160, 20); g.lineTo(180, 46); g.quadraticCurveTo(204, 50, 204, 70); g.lineTo(204, 92); g.closePath();
@@ -28,10 +30,10 @@ function face(size) {
   g.restore();
   const line = (y) => g.fillRect(78 * u, y * u, 844 * u, 5 * u);
   line(306);
-  text('Rental car', 78, 402, 68, 560); text('1 month', 922, 402, 68, 560, 'right');
+  text(car, 78, 402, 68, 560); text(month, 922, 402, 68, 560, 'right');
   line(456);
-  text(`€${AMOUNT.toLocaleString('en-US')}`, 66, 830, 300, 760, 'left', -0.055);
-  text(`Last ${HISTORY} payments`, 78, 1160, 62, 560);
+  text(`€${AMOUNT.toLocaleString(lang === 'nl' ? 'nl-NL' : 'en-US')}`, 66, 830, 300, 760, 'left', -0.055);
+  text(last, 78, 1160, 62, 560);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8;
   return t;
@@ -55,8 +57,8 @@ function shards(n, seed) {
   }).filter((p) => p.length > 2).map((poly) => ({poly, x: poly.reduce((s, p) => s + p[0], 0) / poly.length, y: poly.reduce((s, p) => s + p[1], 0) / poly.length}));
 }
 
-export function createSlabs(studio, count, coarse) {
-  const tex = face(coarse ? 720 : 1100), mat = studio.misty(new THREE.MeshStandardMaterial({roughness: 0.34, metalness: 0.85}));
+export function createSlabs(studio, count, coarse, lang) {
+  const tex = face(coarse ? 720 : 1100, lang), mat = studio.misty(new THREE.MeshStandardMaterial({roughness: 0.34, metalness: 0.85}));
   const paint = {value: new THREE.Color()}, glow = {value: new THREE.Color()}, night = {value: 0}, misty = mat.onBeforeCompile;
   mat.vertexColors = false;
   mat.onBeforeCompile = (s) => {

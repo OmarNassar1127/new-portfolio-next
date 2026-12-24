@@ -2,7 +2,7 @@
 // and stands there like a buoy until it has its answer.
 import * as THREE from 'three';
 import {easeOut} from '../shared-cards/util.js';
-import {TALK, clamp, mix, smooth} from './model.js';
+import {clamp, mix, smooth, talkIn} from './model.js';
 
 const TALL = 0.42, LINE = 0.215, TAIL = 0.17; // the body with one line, what a second line adds, and the tail under it that rings the bell
 const DEEP = 0.15, EDGE = 0.028, PX = 460; // PX: points of the text picture per unit
@@ -38,9 +38,9 @@ function writing(q, wave, most) {
 }
 
 /** narrow: an upright picture, where a question must be short to fit beside the bell. */
-export function createBubbles(place, voices, narrow) {
+export function createBubbles(place, voices, narrow, lang) {
   const body = place.misty(new THREE.MeshPhysicalMaterial({color: '#f3f1ea', roughness: 0.32, clearcoat: 0.7, clearcoatRoughness: 0.12, emissive: '#f3f1ea', emissiveIntensity: 0}), {key: 'porcelain'});
-  const list = TALK.map((q, i) => {
+  const list = talkIn(lang).map((q, i) => {
     const {tex, wide, tall} = writing(q, voices[i].wave, narrow ? 8 : 18), g = new THREE.Group();
     const geo = new THREE.ExtrudeGeometry(outline(wide, tall), {depth: DEEP - 2 * EDGE, bevelEnabled: true, bevelThickness: EDGE, bevelSize: EDGE, bevelSegments: 5, curveSegments: 16});
     geo.translate(0, 0, -DEEP / 2 + EDGE);
