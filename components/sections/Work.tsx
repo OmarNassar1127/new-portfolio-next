@@ -1,28 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef } from 'react';
-import { motion, useScroll, useTransform, type MotionValue } from 'motion/react';
+import { useCallback, useRef } from 'react';
 import { ArrowUpRight } from '@phosphor-icons/react';
-import { projects, type Project } from '@/data/projects';
+import { cardWords, workCards, type WorkCard } from '@/data/work-cards';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useMediaQuery, usePrefersReducedMotion } from '@/hooks/useMediaQuery';
-import { WorkVisual } from '@/components/ui/WorkVisual';
+import { FilmPicture } from '@/components/ui/FilmPicture';
 import { Heading, Reveal } from '@/components/ui/Reveal';
 import WorkIndex from '@/components/sections/WorkIndex';
 
-const featured = projects
-  .filter((p): p is Project & { showcase: NonNullable<Project['showcase']> } => !!p.featured && !!p.showcase)
-  .sort((a, b) => a.priority - b.priority);
-
 export default function Work() {
   const { t } = useLanguage();
-  const stackRef = useRef<HTMLOListElement>(null);
-  const isDesktop = useMediaQuery('(min-width: 768px) and (min-height: 600px)');
-  const reduce = usePrefersReducedMotion();
-  const stacked = isDesktop && !reduce;
-
-  const { scrollYProgress } = useScroll({ target: stackRef, offset: ['start start', 'end end'] });
 
   return (
     <section id="portfolio" className="px-4 pt-20 sm:px-6 md:pt-40 lg:px-10">
@@ -36,16 +24,11 @@ export default function Work() {
           </Reveal>
         </header>
 
-        <ol ref={stackRef} className="mt-10 flex flex-col gap-4 md:mt-20 md:gap-0">
-          {featured.map((project, i) => (
-            <WorkCard
-              key={project.slug}
-              project={project}
-              index={i}
-              total={featured.length}
-              progress={scrollYProgress}
-              stacked={stacked}
-            />
+        <ol className="mt-10 flex flex-col gap-7 min-[900px]:mt-20 min-[900px]:gap-12">
+          {workCards.map((card) => (
+            <li key={card.id}>
+              <Card card={card} />
+            </li>
           ))}
         </ol>
 
@@ -55,89 +38,66 @@ export default function Work() {
   );
 }
 
-function WorkCard({
-  project,
-  index,
-  total,
-  progress,
-  stacked,
-}: {
-  project: Project & { showcase: NonNullable<Project['showcase']> };
-  index: number;
-  total: number;
-  progress: MotionValue<number>;
-  stacked: boolean;
-}) {
-  const { t } = useLanguage();
-  const { showcase } = project;
+/** One project: a film that can be touched, what it is, its numbers, and the way to the case study. */
+function Card({ card }: { card: WorkCard }) {
+  const { t, language } = useLanguage();
+  const words = cardWords(card, language);
+  const list = useRef<HTMLDListElement>(null);
 
-  // Each card shrinks a little more than the one above it as the stack scrolls
-  // on, so the deck reads as physical depth. The last card stays full size.
-  const depth = total - 1 - index;
-  const scale = useTransform(progress, [index / total, 1], [1, 1 - depth * 0.045]);
-  const shade = useTransform(progress, [index / total, 1], [0, depth * 0.14]);
+  // The film counts up to 60 times a second, so it writes the digits itself. React keeps the final value.
+  const count = useCallback((counts: Record<string, number>) => {
+    for (const [key, n] of Object.entries(counts)) {
+      const digits = list.current?.querySelector(`[data-count="${key}"]`)?.firstChild;
+      if (digits) digits.nodeValue = String(n);
+    }
+  }, []);
 
   return (
-    // Sticky inside the list, so every card stays pinned while the next one
-    // slides over it. The bottom margin is dwell time: each card sits fully
-    // visible for a beat before it gets covered.
-    <li
-      className="md:mb-5 md:last:mb-0 md:[@media(min-height:600px)]:sticky md:[@media(min-height:600px)]:not-last:mb-[32dvh]"
-      style={{ zIndex: index + 1, top: `calc(11dvh + ${index * 1.25}rem)` }}
-    >
-      <motion.article
-        style={stacked ? { scale } : undefined}
-        className="group relative flex w-full origin-top flex-col overflow-hidden rounded-2xl border border-hairline bg-surface has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-signal md:grid md:min-h-[min(74dvh,680px)] md:grid-cols-12"
-      >
-        <div className="flex flex-col p-5 sm:p-8 md:col-span-5 md:p-10 lg:p-12">
-          <p className="flex items-center gap-4 font-mono text-xs text-mute">
-            <span>{project.year}</span>
-            <span>{showcase.client}</span>
-          </p>
+    <article aria-labelledby={`card-${card.id}`} className="overflow-hidden rounded-2xl border border-hairline bg-surface">
+      <FilmPicture id={card.id} words={words} onCounts={count} />
 
-          <h3 className="mt-3 type-title md:mt-5 text-[clamp(1.75rem,2.9vw,2.75rem)]">
-            <Link
-              href={`/projects/${project.slug}/`}
-              className="outline-none after:absolute after:inset-0 after:z-[2] after:content-['']"
-            >
-              {project.title}
-            </Link>
+      <div className="grid gap-[18px] px-5 pb-[22px] pt-3.5 min-[900px]:grid-cols-[minmax(0,1fr)_auto] min-[900px]:items-start min-[900px]:gap-x-14 min-[900px]:gap-y-2.5 min-[900px]:border-t min-[900px]:border-hairline min-[900px]:px-8 min-[900px]:pb-6 min-[900px]:pt-[26px]">
+        <div className="min-[900px]:row-span-2">
+          <h3 id={`card-${card.id}`} className="text-[clamp(1.625rem,2.7vw,2.5rem)] font-[680] leading-[1.04] tracking-[-0.03em]">
+            {words.title}
           </h3>
-
-          <p className="mt-3 max-w-[40ch] md:mt-4 text-body">{t(showcase.summary.en, showcase.summary.nl)}</p>
-
-          <dl className="mt-5 grid grid-cols-3 gap-x-4 gap-y-6 md:mt-auto md:grid-cols-2 md:gap-x-6 md:pt-8 lg:grid-cols-3">
-            {showcase.metrics.map((metric) => (
-              <div key={metric.value} className="flex flex-col-reverse justify-end gap-1.5 only:col-span-3 md:gap-2 md:only:col-span-1">
-                <dt className="text-[0.8125rem] leading-snug text-mute md:text-sm">{t(metric.label.en, metric.label.nl)}</dt>
-                <dd className="type-metric whitespace-nowrap text-[clamp(1.625rem,3.1vw,3.25rem)] text-ink">{metric.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <span className="mt-5 inline-flex md:mt-8 items-center gap-1.5 text-sm font-semibold text-ink">
-            {t('Read the case study', 'Lees de case study')}
-            <ArrowUpRight
-              weight="bold"
-              aria-hidden="true"
-              className="size-4 transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
-          </span>
+          <p className="mt-2.5 max-w-[52ch] leading-normal text-body">{words.text}</p>
         </div>
 
-        <WorkVisual
-          project={project}
-          className="order-first aspect-[16/10] md:order-none md:col-span-7 md:aspect-auto"
-        />
+        {/* Always three columns on a laptop, so the numbers of all cards start at the same place. */}
+        <dl
+          ref={list}
+          className="grid grid-cols-3 gap-2 has-[>:nth-child(2):last-child]:grid-cols-2 min-[900px]:grid-cols-[repeat(3,clamp(124px,14vw,200px))]! min-[900px]:gap-6"
+        >
+          {words.numbers.map((n) => (
+            <div key={n.key ?? n.value} className="flex min-w-0 flex-col-reverse justify-end gap-1">
+              <dt className="text-sm leading-[1.35] text-mute">{n.label}</dt>
+              <dd
+                data-count={n.key}
+                className={`whitespace-nowrap text-[clamp(2.25rem,4.6vw,4.25rem)] font-[720] leading-[0.95] tracking-[-0.045em] ${n.hot ? 'text-signal' : 'text-ink'}`}
+              >
+                {n.value}
+                {n.after}
+              </dd>
+            </div>
+          ))}
+        </dl>
 
-        {stacked && (
-          <motion.div
+        <Link
+          href={`/projects/${card.slug}/`}
+          className="group -my-2 inline-flex h-11 w-fit items-center gap-1.5 text-sm font-semibold text-ink underline decoration-transparent decoration-2 underline-offset-4 transition-[text-decoration-color] duration-200 hover:decoration-signal min-[900px]:-my-3 min-[900px]:self-end min-[900px]:text-base"
+        >
+          {t('Read the case study', 'Lees de case study')}
+          <span className="sr-only">: {words.title}</span>
+          <ArrowUpRight
+            weight="bold"
             aria-hidden="true"
-            style={{ opacity: shade }}
-            className="pointer-events-none absolute inset-0 z-[3] bg-canvas"
+            className="size-4 transition-transform duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
           />
-        )}
-      </motion.article>
-    </li>
+        </Link>
+
+        <p className="text-[0.8125rem] leading-normal text-mute min-[900px]:col-span-full">{words.note}</p>
+      </div>
+    </article>
   );
 }

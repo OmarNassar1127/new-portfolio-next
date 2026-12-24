@@ -25,6 +25,7 @@ Omar is the founder of Virelio, an Amsterdam-based AI agency that builds custom 
 ## Project Pages
 
 - [Enterprise AI Platform](https://omardev.xyz/projects/enterprise-ai-platform): On-premise multi-agent LLM platform
+- [In-App Support Agent](https://omardev.xyz/projects/in-app-support-agent): Support agent inside the Vloto app that checks first and then does it, solves 73% of conversations without a human
 - [WhatsApp AI Business Agent](https://omardev.xyz/projects/whatsapp-ai-business-agent): Autonomous WhatsApp agent for customer support and booking
 - [Slouch - AI Posture Coach](https://omardev.xyz/projects/slouch-ai-posture-coach): Client-side AI posture detection using MediaPipe
 - [Enterprise RAG Platform](https://omardev.xyz/projects/enterprise-rag-platform): Document retrieval with 92% accuracy across 10+ data sources
@@ -68,6 +69,9 @@ Omar is the founder of Virelio, an Amsterdam-based AI agency that builds custom 
 
 ### Enterprise Multi-Agent AI Platform
 Fully private, on-premise AI platform. Multi-agent LLM architecture with specialized autonomous agents running open models on local hardware and Qdrant for vector storage. Achieves <2s inference on standard hardware. Zero data leaves the premises. Proves enterprise-scale AI agents can maintain maximum security without sacrificing capability.
+
+### In-App Support Agent
+AI support agent inside the app of Vloto, a Dutch car-sharing platform. Omar built the app side and the backend. It checks first and then does it: free cars for a time slot, extending a booking, changing the car of a booking. It answers in Dutch and English with RAG over product docs and policy plus the live account of the customer (bookings, invoices, plans), and explains why a booking is blocked or a trip can't be ended. Answers carry buttons that open the right screen, map or document. What it can't solve goes to a person with a ready email. Solves 73% of conversations without a human. It replaced the WhatsApp agent, which reached 55%.
 
 ### WhatsApp AI Business Agent
 Autonomous WhatsApp agent handling customer inquiries, appointment booking, and lead capture 24/7 via WhatsApp Business API. Processes natural language in Dutch and English with persistent conversation context across sessions. Built for service businesses: barbershops, restaurants, healthcare practices. Features automated appointment scheduling with calendar integration, smart FAQ handling, no-show reduction through automated reminders, and seamless handoff to human agents.
