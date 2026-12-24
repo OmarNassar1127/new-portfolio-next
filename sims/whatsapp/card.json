@@ -1,0 +1,13 @@
+{
+  "title": "A WhatsApp agent that does the work, not only the talking",
+  "text": "Customers of a car rental company write in Dutch and English, all day. The agent answers, and after a check it changes the booking itself.",
+  "numbers": [
+    {"key": "solved", "value": 55, "after": "%", "label": "solved without a person", "hot": true},
+    {"key": "person", "value": 45, "after": "%", "label": "go to a person"},
+    {"value": "70%+", "label": "the in-app agent I built next"}
+  ],
+  "note": "One message in the film is one of every 100 conversations. The messages are made up, the numbers are real.",
+  "button": "Send a message",
+  "hint": "Drag to turn it. Tap a message to follow it.",
+  "alt": "An animation."
+}

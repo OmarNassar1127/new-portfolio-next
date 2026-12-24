@@ -1,0 +1,68 @@
+// One hundred conversations, Dutch and English as they come. The messages are made up; what they ask for is what the
+// agent does: answer questions, look up what is free, change and extend bookings. The split of 55 and 45 is the measured one.
+// Each: [question, answer]. `/` is a new line.
+export const EXTEND = [
+  ['Can I keep the car/one more day?', 'Friday is free./It is yours.'],
+  ['Mag ik de auto een/dag langer houden?', 'Ja, dat kan./Verlengd.'],
+  ['I need it until/Sunday, possible?', 'Checked. Until/Sunday it is.'],
+  ['Kan ik hem tot/morgen houden?', 'Geregeld,/tot morgen.'],
+  ['One extra day/please', 'Done. One day/added.'],
+  ['Trein valt uit, mag/ik nog een dag?', 'Ja hoor./Een dag erbij.'],
+  ['We stay longer. Can/the car stay too?', 'Yes. Extended/by a day.'],
+  ['Ik red het vandaag/niet, morgen ok?', 'Is goed./Tot morgen.'],
+  ['Can we bring it back/tomorrow instead?', 'Yes, tomorrow/is fine.'],
+  ['Verlengen tot/vrijdag graag', 'Verlengd tot/vrijdag.'],
+  ['Still moving house,/one more day?', 'Sure. Good luck/with the boxes.'],
+  ['Kan er nog een/dagje bij?', 'Dagje erbij./Veel plezier.'],
+  ['Flight is delayed,/extend by a day?', 'Extended./Safe flight.'],
+  ['Nog een dag huren,/kan dat?', 'Dat kan./Staat erin.'],
+  ['Can I add Saturday/to my booking?', 'Saturday/is added.'],
+];
+export const FREE = [
+  ['Is there a car free/this weekend?', 'Yes, this one./Booked.'],
+  ['Is er zaterdag nog/een auto vrij?', 'Ja, deze./Staat klaar.'],
+  ['Do you have a car/for tomorrow?', 'This one/is ready.'],
+  ['Heb je vanavond nog/iets staan?', 'Ja, deze./Gereserveerd.'],
+  ['Any car near the/church on Monday?', 'One is free./It is yours.'],
+  ['Morgen een auto/voor vijf personen?', 'Deze past./Geboekt.'],
+];
+export const ANSWER = [
+  ['What does a/day cost?', 'Here is the/price list.'],
+  ['Wat kost een/weekend?', 'Hier zijn de/weekendprijzen.'],
+  ['Which papers do/I need to bring?', 'Your licence/and an ID.'],
+  ['Moet ik de tank/vol terugbrengen?', 'Net zo vol als/je hem kreeg.'],
+  ['Can my wife/drive too?', 'Yes, add her/as a driver.'],
+  ['Hoe laat kan ik de/auto ophalen?', 'Vrijdag vanaf/negen uur.'],
+  ['Where do I park/when I return it?', 'In the same bay,/on the square.'],
+  ['Zit er een kinder-/zitje bij?', 'Dat kan./Zet ik erbij.'],
+  ['Can I drive it/to Belgium?', 'Yes, Belgium/is included.'],
+  ['Mag de hond mee?', 'Ja, in een/bench.'],
+  ['Did my payment/go through?', 'Yes, it is/all paid.'],
+  ['Is mijn boeking/al bevestigd?', 'Ja, voor/vrijdag.'],
+  ['I have a new/phone number', 'Thanks, it is/changed.'],
+  ['Kan ik mijn adres/wijzigen?', 'Ja, het is/aangepast.'],
+  ['Is it automatic/or manual?', 'It is an/automatic.'],
+  ['Hoe werkt de/laadpas?', 'Zo laad je/hem op.'],
+  ['How many bags/fit in?', 'Two large,/two small.'],
+  ['Hoeveel kilometer/mag ik rijden?', 'Dat staat in/je boeking.'],
+  ['Can I pick it up/an hour earlier?', 'Yes, from/eight.'],
+  ['Mag ik hem een uur/later brengen?', 'Ja, tot/zes uur.'],
+  ['What is the/deposit?', 'It is on your/booking.'],
+  ['Wanneer krijg ik de/borg terug?', 'Na het/inleveren.'],
+  ['Do you have/winter tyres?', 'All cars/have them.'],
+  ['Heeft hij een/trekhaak?', 'Deze niet,/die ernaast wel.'],
+  ['Can I get the/invoice again?', 'Sent to/your mail.'],
+  ['Kan ik betalen/met iDEAL?', 'Ja, met deze/link.'],
+  ['Are you open/on Sunday?', 'Yes, from/ten to four.'],
+  ['Zijn jullie open/met Kerst?', 'Alleen op/tweede kerstdag.'],
+  ['How do I open/the boot?', 'Press the logo/on the back.'],
+  ['Waar zit de/krik?', 'Onder de mat,/achterin.'],
+  ['Does it have/CarPlay?', 'Yes, with/a cable.'],
+  ['Hoe oud moet ik/zijn om te huren?', 'Dat lees je/hier.'],
+  ['Can I change the/pick-up time?', 'Changed to/half past two.'],
+  ['Mijn mailadres is/veranderd', 'Aangepast,/dank je.'],
+];
+export const PERSON = [
+  'Somebody hit my/parked car', 'Er brandt een/rood lampje', 'I want my/money back', 'Ik heb schade/gereden', 'I got a fine that/is not mine', 'Mijn factuur/klopt niet', 'I left my bag/in the car', 'De auto start/niet meer', 'The window will/not close', 'Kan iemand mij/terugbellen?', 'I was charged/twice', 'Ik heb een/klacht', 'We had an/accident', 'Er zit een kras/op de deur', 'Can I talk to/a human?', 'Ik sta met pech/op de A2', 'I lost the/key', 'Korting voor/tien auto\'s?', 'The car smells/of smoke', 'Ik ben het er/niet mee eens', 'My card was/refused twice', 'Band is lek,/wat nu?', 'It is not the car/I booked', 'Mijn vader is ziek,/kan ik annuleren?', 'The app says I/owe you money', 'Ik wacht al/een uur', 'The police took/my licence', 'Kan ik huren/op rekening?', 'Can you make/an exception?', 'Verkeerd getankt,/help', 'I want to buy/this car', 'Er ligt glas/op de stoel', 'Your colleague/promised me this', 'Wie betaalt de/sleepkosten?', 'Somebody is in/my parking spot', 'Mijn borg is niet/terug', 'A film crew needs/twelve cars', 'De ruitenwisser/is kapot', 'I hit a pole,/sorry', 'Dit is de derde/keer dat ik vraag', 'Can we make a/yearly deal?', 'De sleutel zit/nog in de auto', 'The brakes make/a noise', 'Ik wil iemand/spreken', 'It is about/my late mother',
+];
+export const PASS = {en: ['I am getting/a colleague.', 'A colleague/takes this one.', 'This is one for/a person.'], nl: ['Ik haal er een/collega bij.', 'Een collega/pakt dit op.', 'Hier kijkt een/mens naar.']};
