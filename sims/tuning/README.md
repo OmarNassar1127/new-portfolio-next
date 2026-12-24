@@ -2,7 +2,7 @@
 
 A machine like a giant ball bearing fires 50 balls at the number 50, which is made of 50 blocks with a socket. Ball i is question i of a recorded run. 40 go in. The machine takes itself apart, the ten misses hit the disc with the instructions and write new lines, and the machine closes. Then all 50 go in. The same test again gives 47.
 
-Status: mockup, not on the site. The parts that all cards share are in `../shared-cards/`.
+The film of the card on the home page. The parts that all cards share are in `../shared-cards/`.
 
 | File | Contents |
 |---|---|
