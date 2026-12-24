@@ -14,15 +14,15 @@ export const toolPackages: ToolPackage[] = [
   {
     status: 'live',
     name: 'skillsync-team',
-    version: 'v3.1.3',
+    version: 'v3.5.0',
     downloads: '3.5k+',
     tagline: {
       en: 'Git-native skill sharing for AI coding agents.',
       nl: 'Git-native skill-uitwisseling voor AI coding agents.',
     },
     description: {
-      en: "Skills you build for your AI coding agent normally die on your laptop. SkillSync turns your team's skill library into something Git-native: push yours to a shared repo, pull what your teammates shipped, stay in sync without anyone copy-pasting markdown around.",
-      nl: 'Skills die je bouwt voor je AI coding agent blijven normaal op je laptop steken. SkillSync maakt van de skill-bibliotheek van je team iets Git-native: push die van jou naar een gedeelde repo, pull wat je teamgenoten hebben gemaakt, alles in sync zonder dat iemand markdown hoeft te kopiëren.',
+      en: "Skills you build for your AI coding agent normally die on your laptop. SkillSync turns your team's skill library into something Git-native: push yours to a shared repo, pull what your teammates shipped. When two people change the same skill, both changes are merged, so nobody loses work.",
+      nl: 'Skills die je bouwt voor je AI coding agent blijven normaal op je laptop steken. SkillSync maakt van de skill-bibliotheek van je team iets Git-native: push die van jou naar een gedeelde repo, pull wat je teamgenoten hebben gemaakt. Passen twee mensen dezelfde skill aan, dan worden beide wijzigingen samengevoegd en raakt niemand werk kwijt.',
     },
     install: 'npm i -g skillsync-team',
     npmUrl: 'https://www.npmjs.com/package/skillsync-team',
@@ -31,15 +31,15 @@ export const toolPackages: ToolPackage[] = [
   {
     status: 'live',
     name: 'claude-pin',
-    version: 'v0.7.7',
+    version: 'v1.0.0',
     downloads: '2.9k+',
     tagline: {
       en: 'Bookmarks for the sessions worth keeping.',
       nl: 'Bookmarks voor de sessies die je wilt bewaren.',
     },
     description: {
-      en: "Claude Code's --resume window is short. claude-pin keeps the sessions you care about reachable past it: pinned, noted, retrievable. Ships /pin, /unpin, /pins and /note slash commands, plus the cpin CLI with an interactive picker.",
-      nl: 'Het --resume venster van Claude Code is kort. claude-pin houdt de sessies waar je om geeft bereikbaar voorbij dat venster: gepind, voorzien van notities, terugvindbaar. Levert /pin, /unpin, /pins en /note slash commands, plus de cpin CLI met een interactieve picker.',
+      en: "Claude Code deletes a session you have not used for 30 days. claude-pin keeps the ones you pin and moves them to another computer when you switch. Ships /pin, /unpin, /pins and /note slash commands, plus the cpin CLI with an interactive picker.",
+      nl: 'Claude Code gooit een sessie weg die je 30 dagen niet hebt gebruikt. claude-pin bewaart de sessies die je pint, en neemt ze mee als je van computer wisselt. Je krijgt de slash commands /pin, /unpin, /pins en /note, plus de cpin CLI met een interactieve picker.',
     },
     install: 'npm i -g claude-pin',
     npmUrl: 'https://www.npmjs.com/package/claude-pin',

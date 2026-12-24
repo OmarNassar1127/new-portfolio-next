@@ -1,0 +1,50 @@
+/* WhatsApp keeps WhatsApp's colours and the phone's own font, in both themes. */
+.phone {
+  --bg: #efeae2; --in: #fff; --out: #d9fdd3; --text: #111b21; --soft: #5b676e; --head: #fff; --action: #0a6fe8; --read: #2f9fd0; --out-soft: #4f6b57;
+  display: flex; flex: 1; flex-direction: column; background: var(--bg); color: var(--text);
+  font-family: -apple-system, 'SF Pro Text', system-ui, sans-serif; font-size: 16px; line-height: 1.32;
+}
+:global(.dark) .phone { --bg: #0b141a; --in: #202c33; --out: #005c4b; --text: #e9edef; --soft: #a3b0b7; --head: #1f2c34; --action: #53bdeb; --read: #53bdeb; --out-soft: #b6d3cc; }
+.phone::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hairline-strong); pointer-events: none; }
+
+.head { display: flex; align-items: center; gap: 10px; padding: 9px 14px 9px 10px; border-bottom: 1px solid var(--hairline); background: var(--head); }
+.head b { display: block; font-weight: 600; }
+.head small { display: block; color: var(--soft); font-size: 13px; }
+.avatar { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #1f8f6d; color: #fff; }
+
+.chat { display: flex; flex-direction: column; gap: 3px; height: 340px; padding: 12px 14px 14px; overflow-y: auto; scrollbar-width: none; }
+.chat::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+.chat::before { content: ''; margin-top: auto; }
+.chat:focus-visible { outline-offset: -2px; }
+.day { align-self: center; margin-bottom: 6px; padding: 4px 10px; border-radius: 8px; background: var(--in); color: var(--soft); font-size: 13px; }
+.message { position: relative; align-self: flex-start; max-width: 82%; padding: 6px 10px 7px; border-radius: 12px; background: var(--in); box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13); overflow-wrap: anywhere; }
+.mine { align-self: flex-end; background: var(--out); }
+.message + .mine, .mine + .message { margin-top: 7px; }
+.fresh { animation: pop 280ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes pop { from { opacity: 0; translate: 0 10px; } }
+.time { display: inline-flex; float: right; align-items: center; gap: 3px; margin: 7px 0 -3px 12px; color: var(--soft); font-size: 11px; }
+.mine .time { color: var(--out-soft); }
+.time svg { width: 15px; height: 15px; color: var(--read); }
+.typing { display: flex; gap: 4px; padding: 13px 14px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--soft); animation: typing 1s infinite; }
+.typing i:nth-child(2) { animation-delay: 150ms; }
+.typing i:nth-child(3) { animation-delay: 300ms; }
+@keyframes typing { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; } }
+.offer { display: grid; align-self: flex-start; gap: 3px; width: 82%; }
+.offer button { min-height: 44px; border-radius: 12px; background: var(--in); box-shadow: 0 1px 0.5px rgba(11, 20, 26, 0.13); color: var(--action); font-weight: 500; }
+.offer button:active { opacity: 0.7; }
+
+.chips { display: flex; gap: 8px; padding: 10px 14px; overflow-x: auto; background: var(--head); scrollbar-width: none; }
+.chips button { flex: none; min-height: 44px; padding: 0 15px; border: 1px solid var(--hairline-strong); border-radius: 22px; background: var(--in); font-size: 15px; }
+.chips button:hover { border-color: currentColor; }
+.chips button[aria-disabled='true'] { color: var(--soft); cursor: default; }
+
+.call { min-height: 92px; margin-top: auto; padding: 14px; background: #10201b; color: #e6efe9; font-family: var(--font-sans); font-size: 14px; line-height: 1.4; }
+.call p { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; color: #8fd8b4; font-family: var(--font-mono); font-size: 13px; }
+.call p span { color: #a9bab1; font-family: var(--font-sans); }
+.call ul { display: flex; flex-wrap: wrap; gap: 3px 14px; }
+.call li { display: inline-flex; align-items: center; gap: 6px; }
+.call svg { width: 14px; height: 14px; color: #8fd8b4; }
+
+@media (width < 1024px) { .early { display: none; } }
+@media (width >= 1024px) { .chat { flex: 1 1 404px; height: auto; min-height: 404px; max-height: 470px; } }

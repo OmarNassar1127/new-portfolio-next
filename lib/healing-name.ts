@@ -21,7 +21,7 @@ type Agent = {
 export type HealingNameOptions = {
   host: HTMLElement;               // the hero section: the canvas covers its box
   name: HTMLElement;               // the h1 (positioned): holds the canvas, takes the pointer, sets the floor
-  base: HTMLElement;               // the availability dot the agents live in
+  base: HTMLElement;               // the signal dot the agents live in
   letters: HTMLElement[];          // one element per glyph, in reading order
   ink: () => string;
   signal: () => string;

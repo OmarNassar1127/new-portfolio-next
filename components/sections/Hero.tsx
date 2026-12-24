@@ -62,10 +62,9 @@ export default function Hero() {
       >
         <p className="hero-fade inline-flex items-center gap-2.5 font-mono text-xs text-body" style={{ animationDelay: '0.35s' }}>
           <span ref={dotRef} className="relative flex size-2" aria-hidden="true">
-            <span className="absolute inset-0 animate-ping rounded-full bg-signal opacity-60" />
-            <span className="relative size-2 rounded-full bg-signal" />
+            <span className="size-2 rounded-full bg-signal" />
           </span>
-          {t('Open to a permanent role in the Netherlands', 'Open voor een vaste baan in Nederland')}
+          {t('Speaks Dutch, Spanish and English', 'Spreekt Nederlands, Spaans en Engels')}
         </p>
 
         {/* No entrance animation: this sentence is the LCP element, so it paints immediately. */}
@@ -82,10 +81,6 @@ export default function Hero() {
           </a>
           .{' '}
           <span className="text-ink">{t('I build AI that ships, not demos.', 'Ik bouw AI die levert, geen demo’s.')}</span>
-        </p>
-
-        <p className="hero-fade mt-3 text-base sm:mt-4 text-body" style={{ animationDelay: '0.45s' }}>
-          {t('Speaks Dutch, Spanish and English.', 'Spreekt Nederlands, Spaans en Engels.')}
         </p>
 
         <div className="hero-fade mt-5 flex flex-wrap gap-2 sm:mt-8 sm:gap-3" style={{ animationDelay: '0.5s' }}>

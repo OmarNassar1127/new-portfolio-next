@@ -97,7 +97,7 @@ export default function MedicalTechnicalFileBuilderScene({ project, className }:
   const beltBg = 'repeating-linear-gradient(90deg,#2a2a27 0 14px,#33332f 14px 16px)';
   return (
     <Stage w={640} d={360} tone={project.cover.tone} className={className} zoom={0.9} offset={[0, -2]} stillAt={5.2}
-      label="An isometric document line: regulation binders for FDA, CE and ISO feed pages onto a belt, an NLP gate reads and tags each page, and the pages stack into one technical file that gets a sign-off stamp."
+      label="An isometric document line: regulation binders for FDA, CE and ISO feed pages onto a belt, a Llama 3 RAG gate reads and tags each page, and the pages stack into one technical file that gets a sign-off stamp."
       subject={project.cover.subject} flow={project.cover.flow}>
       {/* base plate */}
       <Box x={0} y={0} w={640} d={360} h={8} r={18} c={{ top: '#fbfbf8', s: '#b4b4ad', w: '#c4c4bd' }}
@@ -123,7 +123,7 @@ export default function MedicalTechnicalFileBuilderScene({ project, className }:
       <Box x={60} y={BELT_Y + 40} w={8} d={8} h={8} z={0} c={P.steelDark} />
       <Box x={420} y={BELT_Y + 40} w={8} d={8} h={8} z={0} c={P.steelDark} />
 
-      {/* NLP gate */}
+      {/* RAG gate */}
       <Box x={GATE_X - 6} y={BELT_Y - 14} w={14} d={12} h={74} z={8} c={P.steel} />
       <Box x={GATE_X - 6} y={BELT_Y + 54} w={14} d={12} h={74} z={8} c={P.steel} />
       <Box x={GATE_X - 10} y={BELT_Y - 18} w={22} d={100} h={12} z={82} c={P.ink3} r={3} />
@@ -168,7 +168,7 @@ export default function MedicalTechnicalFileBuilderScene({ project, className }:
       </Group>
 
       <Bill x={125} y={40} z={20}><Chip tone="dark">FDA · CE · ISO</Chip></Bill>
-      <Bill x={GATE_X} y={BELT_Y + 6} z={104}><Chip tone="signal">NLP</Chip></Bill>
+      <Bill x={GATE_X} y={BELT_Y + 6} z={104}><Chip tone="signal">Llama 3 RAG</Chip></Bill>
       <Bill x={430} y={330} z={4}><Chip tone="dark"><span style={{ color: P.signal }}>3 months</span> → 1 week</Chip></Bill>
       <Bill x={553} y={150} z={92} ref={done} style={{ transition: 'opacity .3s' }}><Chip tone="light">tech file signed off</Chip></Bill>
     </Stage>

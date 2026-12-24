@@ -3,7 +3,7 @@
 /**
  * Case-study hero scenes, one per project slug. Each scene is its own chunk,
  * so a page only loads its own. Projects without a scene keep the editorial
- * ProjectCover. The Selected work grid always uses ProjectCover.
+ * ProjectCover.
  */
 import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';

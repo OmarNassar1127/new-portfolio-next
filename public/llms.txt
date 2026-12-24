@@ -20,16 +20,16 @@ Omar is the founder of Virelio, an Amsterdam-based AI agency that builds custom 
 - [LinkedIn](https://www.linkedin.com/in/omar-nassar-ai/): Professional profile
 - [Slouch](https://slouch.pro): AI Posture Coach — client-side AI agent
 - [CV](https://omardev.xyz/cv/Omar-Nassar-CV.pdf): PDF
-- Contact: omarnassar1127@gmail.com. Looking for a permanent role in the Netherlands
+- Contact: omarnassar1127@gmail.com
 
 ## Project Pages
 
 - [Enterprise AI Platform](https://omardev.xyz/projects/enterprise-ai-platform): On-premise multi-agent LLM platform
 - [WhatsApp AI Business Agent](https://omardev.xyz/projects/whatsapp-ai-business-agent): Autonomous WhatsApp agent for customer support and booking
 - [Slouch - AI Posture Coach](https://omardev.xyz/projects/slouch-ai-posture-coach): Client-side AI posture detection using MediaPipe
-- [Enterprise RAG Platform](https://omardev.xyz/projects/enterprise-rag-platform): Document retrieval with 95% accuracy across 10+ data sources
+- [Enterprise RAG Platform](https://omardev.xyz/projects/enterprise-rag-platform): Document retrieval with 92% accuracy across 10+ data sources
 - [AI Customer Support](https://omardev.xyz/projects/ai-customer-support): Voice AI + workflow automation for Virelio
-- [Medical Technical File Builder](https://omardev.xyz/projects/medical-technical-file-builder): AI-powered medical device compliance platform
+- [Medical Technical File Builder](https://omardev.xyz/projects/medical-technical-file-builder): On-premise RAG with Llama 3 for medical device compliance files
 - [Multi-Agent System](https://omardev.xyz/projects/full-stack-multi-agent): 6-agent autonomous crew via CrewAI and LangGraph
 - [Claude Workflow Automator](https://omardev.xyz/projects/claude-workflow-automator): 30+ Claude workflows integrated into business processes
 - [AI Meeting Assistant](https://omardev.xyz/projects/ai-meeting-assistant-voice-automation): Real-time transcription with offline Whisper.cpp mode
@@ -48,7 +48,7 @@ Omar is the founder of Virelio, an Amsterdam-based AI agency that builds custom 
 - **Research Agents** — Autonomous agents that search, read papers, synthesize findings, and generate comprehensive reports
 - **Voice AI Agents** — Agents with ElevenLabs speech synthesis and Whisper recognition for phone and meeting automation
 - **Multi-Agent Systems** — Crews of specialized agents that collaborate on complex tasks using CrewAI and LangGraph
-- **RAG Agents** — Intelligent document retrieval agents searching enterprise knowledge bases with 95%+ accuracy
+- **RAG Agents** — Intelligent document retrieval agents searching enterprise knowledge bases with 92% accuracy
 - **On-Premise AI Agents** — Fully private, air-gapped agent deployments running local LLMs via Ollama
 
 ### Agent Frameworks & Tools
@@ -67,7 +67,7 @@ Omar is the founder of Virelio, an Amsterdam-based AI agency that builds custom 
 ## Featured AI Agent Projects
 
 ### Enterprise Multi-Agent AI Platform
-Fully private, on-premise AI platform. Multi-agent LLM architecture with specialized autonomous agents running local 70B Llama models via Ollama and Qdrant for vector storage. Achieves <2s inference on standard hardware. Zero data leaves the premises. Proves enterprise-scale AI agents can maintain maximum security without sacrificing capability.
+Fully private, on-premise AI platform. Multi-agent LLM architecture with specialized autonomous agents running open models on local hardware and Qdrant for vector storage. Achieves <2s inference on standard hardware. Zero data leaves the premises. Proves enterprise-scale AI agents can maintain maximum security without sacrificing capability.
 
 ### WhatsApp AI Business Agent
 Autonomous WhatsApp agent handling customer inquiries, appointment booking, and lead capture 24/7 via WhatsApp Business API. Processes natural language in Dutch and English with persistent conversation context across sessions. Built for service businesses: barbershops, restaurants, healthcare practices. Features automated appointment scheduling with calendar integration, smart FAQ handling, no-show reduction through automated reminders, and seamless handoff to human agents.
@@ -88,7 +88,7 @@ Autonomous agent system with 6 specialized agents (research, code, review) orche
 Meeting intelligence agent with cloud and offline capabilities. Captures live audio via WebRTC for real-time transcription, summarization, and automated follow-up planning. Features offline mode using Whisper.cpp and local LLMs for sensitive environments. 85% accuracy in noisy conditions. Speaker diarization, automatic action item assignment, and calendar integration. Saves teams 5 hours per week.
 
 ### Enterprise RAG Agent Platform
-Intelligent document retrieval agent indexing millions of proprietary documents. 95% retrieval accuracy, sub-second response times, 10+ internal data source integrations. Context-aware answers with intelligent question optimization and automatic document chunking. Built with Llama 3, Qdrant, FastAPI, and LangChain.
+Intelligent document retrieval agent indexing millions of proprietary documents. 92% retrieval accuracy, sub-second response times, 10+ internal data source integrations. Context-aware answers with intelligent question optimization and automatic document chunking. Built with Llama 3, Qdrant, FastAPI, and LangChain.
 
 ### Slouch — AI Posture Coach Agent
 AI agent running 100% client-side using MediaPipe Pose for real-time posture detection via webcam. Smart calibration, time-delayed alerts, sensitivity presets, and gentle audio nudges. Zero data leaves the device. Available at https://slouch.pro
@@ -97,14 +97,14 @@ AI agent running 100% client-side using MediaPipe Pose for real-time posture det
 AI-powered risk scoring agent that reduced payment defaults by 73%, improved cash flow by 45%. Processes 50k+ monthly transactions with behavioral pattern recognition, dynamic risk profiles, and micro-invoicing. Recovered EUR 2M+ in outstanding payments.
 
 ### Medical Compliance AI Agent
-AI agent accelerating medical device technical dossier creation 5x. NLP and regulatory compliance algorithms for FDA, CE marking, and ISO standards. Extracts documentation requirements, generates compliance templates, and cross-references regulatory changes.
+On-premise RAG with Llama 3 on the client's own hardware, for FDA, CE marking, and ISO standards. By the client's estimate, a technical file went from about 3 months to about 1 week. Extracts documentation requirements, generates compliance templates, and cross-references regulatory changes.
 
 ### Claude Workflow Automation Agents
 30+ advanced Claude prompt engineering workflows driving enterprise-grade automation. Spans artifact generation to MCP Server integration. Integrated into 20+ core business workflows.
 
 ## Virelio — AI Agents on Demand
 
-Virelio is an Amsterdam-based AI agency founded by Omar Nassar. The agency builds custom AI agent teams for businesses with rapid delivery — most agents launch within 2 weeks.
+Virelio (2024 to now) is an Amsterdam-based AI agency founded by Omar Nassar. The agency builds custom AI agent teams for businesses with rapid delivery — most agents launch within 2 weeks.
 
 AI Agent Services:
 - **AI Agent Development** — Custom autonomous agent teams that collaborate, delegate, and execute

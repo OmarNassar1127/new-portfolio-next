@@ -25,8 +25,8 @@ export default function Contact() {
         <div className="mt-10 grid gap-10 md:mt-14 lg:grid-cols-12">
           <Reveal as="p" className="max-w-[34ch] text-[clamp(1.25rem,2vw,1.75rem)] font-medium leading-snug tracking-[-0.02em] text-body lg:col-span-6">
             {t(
-              'Looking for a permanent role in AI or full-stack engineering. Email is the fastest way through.',
-              'Op zoek naar een vaste baan in AI of full-stack engineering. E-mail is de snelste weg.',
+              'Something to build, or a question about my work? Email is the fastest way through.',
+              'Iets te bouwen, of een vraag over mijn werk? Mailen gaat het snelst.',
             )}
           </Reveal>
 

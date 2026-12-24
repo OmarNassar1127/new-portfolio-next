@@ -1,0 +1,36 @@
+/* A terminal is dark in both themes. */
+.terminal { display: flex; flex: 1; flex-direction: column; background: #161614; color: #d6d6cf; font-size: 14px; }
+:global(.dark) .terminal { background: #1b1b19; }
+.tabs { display: flex; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.tabs button { flex: 1; min-height: 48px; margin-bottom: -1px; padding: 0 10px; border-bottom: 2px solid transparent; color: #b4b4ac; font-family: var(--font-mono); font-size: 13px; font-weight: 500; white-space: nowrap; }
+.tabs button:hover { color: #f2f2ee; }
+.tabs button[aria-selected='true'] { border-color: var(--signal); color: #f2f2ee; }
+.tabs button:focus-visible, .session:focus-visible { outline-offset: -2px; }
+.what { padding: 14px 16px 0; color: #f2f2ee; font-size: 15px; line-height: 1.4; }
+
+.session { height: 292px; padding: 14px 16px; overflow-y: auto; font-family: var(--font-mono); font-size: 13px; line-height: 1.55; scrollbar-width: none; }
+.session::-webkit-scrollbar { display: none; }
+.session p { padding-left: 2ch; overflow-wrap: anywhere; text-indent: -2ch; text-wrap: wrap; white-space: pre-wrap; }
+.session .command { margin-top: 12px; color: #f2f2ee; }
+.session .command > span { color: #ff8a57; }
+.session .place { margin-top: 14px; padding-left: 0; color: #aeaea6; text-indent: 0; }
+.session > :first-child > :first-child { margin-top: 0; }
+.ok { color: #6fcf97; }
+.dim { color: #aeaea6; }
+.bold { color: #f2f2ee; font-weight: 600; }
+.warn { color: #e5b567; }
+.cyan { color: #7cc7d6; }
+
+.bar { margin-top: auto; padding: 10px 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.bar button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 46px; padding: 8px 8px 8px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.07); color: #f2f2ee; text-align: left; }
+.bar button:hover { background: rgba(255, 255, 255, 0.12); }
+.bar button[aria-disabled='true'] { opacity: 0.6; cursor: default; }
+.bar code { min-width: 0; overflow: hidden; font-family: var(--font-mono); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.bar b { flex: none; padding: 6px 12px; border-radius: 7px; background: var(--signal); color: var(--on-signal); font-weight: 600; }
+
+@media (width >= 1024px) {
+  .tabs button { font-size: 14px; }
+  .what { padding: 20px 22px 0; font-size: 16px; }
+  .session { flex: 1 1 262px; height: auto; min-height: 262px; max-height: 420px; padding: 18px 22px; font-size: 13.5px; }
+  .bar { padding: 14px; }
+}

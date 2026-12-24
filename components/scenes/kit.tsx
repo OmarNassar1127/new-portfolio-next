@@ -138,7 +138,7 @@ export function Chip({ children, tone = 'light', className }: { children: ReactN
     signal: 'bg-[#f2541a] text-[#0f0f0e] border-black/10',
   }[tone];
   return (
-    <span className={cn('scene-chip inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] leading-none shadow-[0_8px_18px_-8px_rgba(0,0,0,.45)]', t, className)}>
+    <span className={cn('inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] leading-none shadow-[0_8px_18px_-8px_rgba(0,0,0,.45)]', t, className)}>
       {children}
     </span>
   );

@@ -32,10 +32,9 @@ export interface Project {
   technologies: string[];
   siteUrl: string | null;
   image: string;
-  featured: boolean;
   /** Editorial cover (components/ui/ProjectCover). Stat numbers come from the description. */
   cover: ProjectCover;
-  /** Homepage work-stack content. Only the featured projects carry it. */
+  /** Client, one-sentence summary and results on the case study page. The home page cards are in data/work.ts. */
   showcase?: {
     client: string;
     summary: { en: string; nl: string };
@@ -68,7 +67,6 @@ export const projects: Project[] = [
       },
       flow: ["Agent", "Grader", "Coach"],
     },
-    featured: true,
     showcase: {
       client: "Open demo",
       summary: {
@@ -119,7 +117,6 @@ export const projects: Project[] = [
       },
       flow: ["Webcam", "MediaPipe", "Nudge"],
     },
-    featured: true,
   },
   {
     id: "ai-whatsapp-agent",
@@ -151,7 +148,6 @@ export const projects: Project[] = [
       subject: "Agent",
       flow: ["WhatsApp", "GPT-4 agent", "Booking API"],
     },
-    featured: true,
     showcase: {
       client: "Vloto",
       summary: {
@@ -192,7 +188,6 @@ export const projects: Project[] = [
       subject: "Diffusion",
       flow: ["Prompt", "Stable Diffusion", "Upscale"],
     },
-    featured: false,
   },
   {
     id: "ai-02",
@@ -203,8 +198,8 @@ export const projects: Project[] = [
     year: 2025,
     priority: 8,
     description: {
-      en: "The company had millions of internal documents spread across 10+ data sources. Employees were wasting hours searching for information that existed somewhere but was impossible to find. I built a RAG platform that indexes all of it with a scalable ingestion pipeline handling 10k+ PDFs, using Qdrant for vector storage and LangChain for retrieval orchestration. The key decision was keeping everything on-premise with Llama 3 to maintain data sovereignty. It delivers context-aware answers in under 1 second with 95% retrieval accuracy. Started as a prototype for one team, now runs organization-wide.",
-      nl: "Het bedrijf had miljoenen interne documenten verspreid over 10+ databronnen. Medewerkers verspilden uren aan zoeken naar informatie die ergens bestond maar onvindbaar was. Ik bouwde een RAG-platform dat alles indexeert via een schaalbare ingestie-pipeline die 10k+ PDF's verwerkt, met Qdrant voor vectoropslag en LangChain voor retrieval-orkestratie. De cruciale beslissing was alles on-premise te houden met Llama 3 om datasouvereiniteit te waarborgen. Het levert contextbewuste antwoorden in onder één seconde met 95% retrieval-nauwkeurigheid. Begon als prototype voor één team, draait nu organisatiebreed.",
+      en: "The company had millions of internal documents spread across 10+ data sources. Employees were wasting hours searching for information that existed somewhere but was impossible to find. I built a RAG platform that indexes all of it with a scalable ingestion pipeline handling 10k+ PDFs, using Qdrant for vector storage and LangChain for retrieval orchestration. The key decision was keeping everything on-premise with Llama 3 to maintain data sovereignty. It delivers context-aware answers in under 1 second with 92% retrieval accuracy. Started as a prototype for one team, now runs organization-wide.",
+      nl: "Het bedrijf had miljoenen interne documenten verspreid over 10+ databronnen. Medewerkers verspilden uren aan zoeken naar informatie die ergens bestond maar onvindbaar was. Ik bouwde een RAG-platform dat alles indexeert via een schaalbare ingestie-pipeline die 10k+ PDF's verwerkt, met Qdrant voor vectoropslag en LangChain voor retrieval-orkestratie. De cruciale beslissing was alles on-premise te houden met Llama 3 om datasouvereiniteit te waarborgen. Het levert contextbewuste antwoorden in onder één seconde met 92% retrieval-nauwkeurigheid. Begon als prototype voor één team, draait nu organisatiebreed.",
     },
     technologies: [
       "Llama 3",
@@ -224,7 +219,7 @@ export const projects: Project[] = [
       tone: "paper",
       icon: "Database",
       stat: {
-        value: "95%",
+        value: "92%",
         label: {
           en: "retrieval accuracy",
           nl: "retrieval-nauwkeurigheid",
@@ -232,7 +227,6 @@ export const projects: Project[] = [
       },
       flow: ["10k+ PDFs", "Qdrant", "Llama 3"],
     },
-    featured: true,
   },
   {
     id: "ai-03",
@@ -261,7 +255,6 @@ export const projects: Project[] = [
       },
       flow: ["Research", "Code", "Review"],
     },
-    featured: false,
   },
   {
     id: "ai-04",
@@ -290,7 +283,6 @@ export const projects: Project[] = [
       },
       flow: ["Inbox", "GPT-4", "Calendar"],
     },
-    featured: false,
   },
   {
     id: "ai-05",
@@ -325,7 +317,6 @@ export const projects: Project[] = [
       },
       flow: ["SerpAPI", "Gemini", "Puppeteer"],
     },
-    featured: false,
   },
   {
     id: "ai-06",
@@ -363,7 +354,6 @@ export const projects: Project[] = [
       },
       flow: ["WebRTC", "Whisper", "Action items"],
     },
-    featured: false,
   },
   {
     id: "ai-07",
@@ -392,7 +382,6 @@ export const projects: Project[] = [
       },
       flow: ["Brief", "GPT-4", "Next.js"],
     },
-    featured: false,
   },
   {
     id: "ai-08",
@@ -421,7 +410,6 @@ export const projects: Project[] = [
       },
       flow: ["Email", "Memory", "Tools"],
     },
-    featured: false,
   },
   {
     id: "ai-10",
@@ -456,7 +444,6 @@ export const projects: Project[] = [
       },
       flow: ["Anthropic API", "MCP", "Workflows"],
     },
-    featured: false,
   },
   {
     id: "ai-13",
@@ -491,7 +478,6 @@ export const projects: Project[] = [
       },
       flow: ["Topic", "Web search", "Report"],
     },
-    featured: false,
   },
   {
     id: "ai-15",
@@ -502,12 +488,11 @@ export const projects: Project[] = [
     year: 2023,
     priority: 9,
     description: {
-      en: "The company needed AI capabilities but couldn't send data to external providers. Strict compliance requirements meant everything had to stay on-premise. I designed a fully private LLM platform running local 70B Llama models via Ollama, with Qdrant for vector storage and a multi-agent architecture that routes queries to specialized agents. The key challenge was getting acceptable inference speeds on standard enterprise hardware. After optimizing the pipeline, we hit <2s response times. The platform now serves around 400 employees across the organization with zero data leaving the premises.",
-      nl: "Het bedrijf had AI-capaciteiten nodig maar mocht geen data naar externe providers sturen. Strikte compliance-eisen betekenden dat alles on-premise moest blijven. Ik ontwierp een volledig privaat LLM-platform dat lokale 70B Llama-modellen draait via Ollama, met Qdrant voor vectoropslag en een multi-agent architectuur die queries doorstuurt naar gespecialiseerde agents. De grootste uitdaging was acceptabele inferentiesnelheden halen op standaard bedrijfshardware. Na optimalisatie van de pipeline kwamen we op minder dan 2 seconden responstijd. Het platform bedient nu zo'n 400 medewerkers in de organisatie zonder dat er ook maar één byte het pand verlaat.",
+      en: "The company needed AI capabilities but couldn't send data to external providers. Strict compliance requirements meant everything had to stay on-premise. I designed a fully private LLM platform running open models on the company’s own hardware, with Qdrant for vector storage and a multi-agent architecture that routes queries to specialized agents. The key challenge was getting acceptable inference speeds on standard enterprise hardware. After optimizing the pipeline, we hit <2s response times. The platform now serves around 400 employees across the organization with zero data leaving the premises.",
+      nl: "Het bedrijf had AI-capaciteiten nodig maar mocht geen data naar externe providers sturen. Strikte compliance-eisen betekenden dat alles on-premise moest blijven. Ik ontwierp een volledig privaat LLM-platform dat open modellen draait op de eigen hardware van het bedrijf, met Qdrant voor vectoropslag en een multi-agent architectuur die queries doorstuurt naar gespecialiseerde agents. De grootste uitdaging was acceptabele inferentiesnelheden halen op standaard bedrijfshardware. Na optimalisatie van de pipeline kwamen we op minder dan 2 seconden responstijd. Het platform bedient nu zo'n 400 medewerkers in de organisatie zonder dat er ook maar één byte het pand verlaat.",
     },
     technologies: [
-      "Llama 3 70B",
-      "Ollama",
+      "Local LLM",
       "On-premise AI",
       "Multi-agent",
       "RAG",
@@ -528,9 +513,8 @@ export const projects: Project[] = [
           nl: "medewerkers, geen data naar buiten",
         },
       },
-      flow: ["Ollama", "Llama 3 70B", "Qdrant"],
+      flow: ["Router", "Local LLM", "Qdrant"],
     },
-    featured: true,
   },
 
   // --- Professional Projects ---
@@ -565,7 +549,6 @@ export const projects: Project[] = [
       subject: "Car sharing",
       flow: ["Admin", "Laravel APIs", "AI"],
     },
-    featured: false,
   },
   {
     id: "qa-agents",
@@ -600,7 +583,6 @@ export const projects: Project[] = [
       },
       flow: ["Agents", "Verifier", "Rulings"],
     },
-    featured: true,
     showcase: {
       client: "Vloto",
       summary: {
@@ -645,7 +627,6 @@ export const projects: Project[] = [
       subject: "Risk scoring",
       flow: ["Transactions", "Risk score", "Micro-invoices"],
     },
-    featured: true,
     showcase: {
       client: "Vloto",
       summary: {
@@ -668,8 +649,8 @@ export const projects: Project[] = [
     year: 2023,
     priority: 13,
     description: {
-      en: "A Spanish parking company needed to automate their vehicle access control. I built a computer vision system using C++ and OpenCV that reads license plates from real-time video feeds at 30 FPS. It handles various lighting conditions and weather, achieving 97.3% accuracy across European plate formats. Integrated with their existing parking management software, reducing manual oversight by 85% and eliminating unauthorized access.",
-      nl: "Een Spaans parkeerbedrijf moest hun voertuigtoegang automatiseren. Ik bouwde een computer vision-systeem met C++ en OpenCV dat kentekenplaten leest uit real-time videofeeds op 30 FPS. Het verwerkt uiteenlopende licht- en weersomstandigheden en bereikt 97,3% nauwkeurigheid over Europese kentekenformaten. Geïntegreerd met hun bestaande parkeerbeheer-software, wat handmatig toezicht met 85% verminderde en ongeoorloofde toegang elimineerde.",
+      en: "A Spanish parking company needed to automate their vehicle access control. I built a computer vision system using C++ and OpenCV that reads license plates from real-time video feeds at 30 FPS. It handles various lighting conditions and weather, achieving 96% accuracy across European plate formats. Integrated with their existing parking management software, reducing manual oversight by 85% and eliminating unauthorized access.",
+      nl: "Een Spaans parkeerbedrijf moest hun voertuigtoegang automatiseren. Ik bouwde een computer vision-systeem met C++ en OpenCV dat kentekenplaten leest uit real-time videofeeds op 30 FPS. Het verwerkt uiteenlopende licht- en weersomstandigheden en bereikt 96% nauwkeurigheid over Europese kentekenformaten. Geïntegreerd met hun bestaande parkeerbeheer-software, wat handmatig toezicht met 85% verminderde en ongeoorloofde toegang elimineerde.",
     },
     technologies: [
       "C++",
@@ -688,7 +669,7 @@ export const projects: Project[] = [
       tone: "signal",
       icon: "Scan",
       stat: {
-        value: "97.3%",
+        value: "96%",
         label: {
           en: "plate accuracy at 30 FPS",
           nl: "nauwkeurigheid op 30 FPS",
@@ -696,7 +677,6 @@ export const projects: Project[] = [
       },
       flow: ["Camera", "OpenCV", "OCR"],
     },
-    featured: false,
   },
   {
     id: "03",
@@ -735,7 +715,6 @@ export const projects: Project[] = [
       },
       flow: ["Funda", "Scraper", "Email"],
     },
-    featured: false,
   },
   {
     id: "04",
@@ -766,7 +745,6 @@ export const projects: Project[] = [
       subject: "Segment",
       flow: ["Dataset", "Keras", "Masks"],
     },
-    featured: false,
   },
   {
     id: "15",
@@ -777,17 +755,17 @@ export const projects: Project[] = [
     year: 2025,
     priority: 3,
     description: {
-      en: "Medical device companies spend months compiling technical dossiers for regulatory approval: FDA, CE marking, ISO standards. A client asked if AI could speed this up. I built a platform using NLP models trained on medical regulations that automatically extracts documentation requirements, generates compliance templates, and cross-references regulatory changes. What used to take 3 months now takes about a week. The system handles the tedious research and formatting while the compliance team focuses on review and sign-off.",
-      nl: "Fabrikanten van medische hulpmiddelen besteden maanden aan het samenstellen van technische dossiers voor regelgevingsgoedkeuring: FDA, CE-markering, ISO-normen. Een klant vroeg of AI dit kon versnellen. Ik bouwde een platform met NLP-modellen getraind op medische regelgeving dat automatisch documentatievereisten extraheert, compliance-sjablonen genereert en regelgevingswijzigingen kruisverwijst. Wat vroeger 3 maanden kostte, duurt nu ongeveer een week. Het systeem neemt het saaie onderzoek en de opmaak voor zijn rekening terwijl het compliance-team zich richt op review en aftekening.",
+      en: "Medical device companies spend months compiling technical dossiers for regulatory approval: FDA, CE marking, ISO standards. A client asked if AI could speed this up. I built an on-premise RAG system with Llama 3 that runs on the client's own hardware, so no document leaves the building. It extracts the documentation requirements, drafts the compliance templates, and cross-references regulatory changes. By the client's estimate, a file that took about 3 months now takes about a week. The system handles the tedious research and formatting while the compliance team focuses on review and sign-off.",
+      nl: "Fabrikanten van medische hulpmiddelen besteden maanden aan het samenstellen van technische dossiers voor regelgevingsgoedkeuring: FDA, CE-markering, ISO-normen. Een klant vroeg of AI dit kon versnellen. Ik bouwde een on-premise RAG-systeem met Llama 3 dat op de eigen hardware van de klant draait, zodat er geen document het pand verlaat. Het haalt de eisen uit de regelgeving, zet de sjablonen klaar en houdt bij wat een wijziging in de regels raakt. Volgens de klant kost een dossier nu ongeveer een week, waar dat eerst zo’n 3 maanden was. Het systeem neemt het saaie onderzoek en de opmaak voor zijn rekening terwijl het compliance-team zich richt op review en aftekening.",
     },
     technologies: [
+      "Llama 3",
+      "RAG",
+      "On-premise AI",
       "Python",
-      "TensorFlow",
-      "Natural Language Processing",
       "FastAPI",
       "PostgreSQL",
       "Docker",
-      "AWS",
       "Regulatory AI",
       "Document Processing",
       "Compliance Automation",
@@ -798,14 +776,13 @@ export const projects: Project[] = [
       tone: "paper",
       icon: "FileText",
       subject: "Regulatory AI",
-      flow: ["Regulations", "NLP", "Tech file"],
+      flow: ["Regulations", "Llama 3 RAG", "Tech file"],
     },
-    featured: true,
     showcase: {
       client: "Virelio client",
       summary: {
-        en: "NLP trained on medical regulation that drafts the technical files behind FDA, CE and ISO approval.",
-        nl: "NLP getraind op medische regelgeving die de technische dossiers opstelt voor FDA-, CE- en ISO-goedkeuring.",
+        en: "On-premise RAG with Llama 3 that drafts the technical files behind FDA, CE and ISO approval.",
+        nl: "On-premise RAG met Llama 3 die de technische dossiers opstelt voor FDA-, CE- en ISO-goedkeuring.",
       },
       metrics: [
         { value: "1 week", label: { en: "Per dossier, down from 3 months", nl: "Per dossier, was 3 maanden" } },
@@ -844,7 +821,6 @@ export const projects: Project[] = [
       subject: "Voice + chat",
       flow: ["Caller", "OpenAI", "n8n"],
     },
-    featured: true,
     showcase: {
       client: "Virelio",
       summary: {
@@ -883,31 +859,13 @@ export const projects: Project[] = [
       subject: "GraphQL",
       flow: ["React", "GraphQL", "Ant Design"],
     },
-    featured: false,
   },
 ];
-
-// Slug-based IDs for the featured projects shown on the homepage
-const FEATURED_SLUGS = new Set([
-  "ai-qa-agents",
-  "invoice-fraud-prevention-platform",
-  "self-improving-support-agent",
-  "whatsapp-ai-business-agent",
-  "medical-technical-file-builder",
-  "ai-customer-support",
-]);
-
-// Apply featured flag (already set inline above, this ensures consistency)
-projects.forEach((p) => {
-  p.featured = FEATURED_SLUGS.has(p.slug);
-});
 
 export const categoryLabels: Record<Project["category"], { en: string; nl: string }> = {
   "ai/ml": { en: "AI & ML", nl: "AI & ML" },
   professional: { en: "Web & app", nl: "Web & app" },
 };
-
-export const featuredProjects: Project[] = projects.filter((p) => p.featured);
 
 export function getProjectBySlug(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);

@@ -2,7 +2,7 @@
 
 /**
  * Enterprise AI platform: a sealed machine room. Employee queries ride belts to a
- * router, past the agent gantry and the Qdrant cabinet, into the on-premise Llama
+ * router, past the agent gantry and the Qdrant cabinet, into the on-premise model
  * rack and come back as answers. A packet that tries to leave bounces off the
  * locked gate in the perimeter wall: nothing leaves the building.
  */
@@ -109,7 +109,7 @@ export default function EnterpriseAIPlatformScene({ project, className }: { proj
   const beltBg = 'repeating-linear-gradient(90deg,#2a2a27 0 14px,#3a3a35 14px 16px)';
   return (
     <Stage w={640} d={360} tone={project.cover.tone} className={className} zoom={0.8} offset={[0, 0]} stillAt={4.6}
-      label="An isometric sealed machine room: employee queries ride belts to a router, past an agent gantry and a Qdrant cabinet into an on-premise Llama 70B rack, and answers return. A packet that tries to leave bounces off the locked perimeter gate."
+      label="An isometric sealed machine room: employee queries ride belts to a router, past an agent gantry and a Qdrant cabinet into an on-premise model rack, and answers return. A packet that tries to leave bounces off the locked perimeter gate."
       subject={project.cover.subject} flow={project.cover.flow}>
       {/* base plate */}
       <Box x={0} y={0} w={640} d={360} h={8} r={18} c={{ top: P.ink2, s: '#0c0c0b', w: '#121211' }}
@@ -173,7 +173,7 @@ export default function EnterpriseAIPlatformScene({ project, className }: { proj
         } />
       <Slab x={368} y={136} w={4} d={26} z={8.5} bg={P.steelDark} />
 
-      {/* Llama rack */}
+      {/* model rack */}
       <Box x={450} y={140} w={92} d={74} h={78} z={8} c={P.ink3} r={3}
         top={<div style={{ position: 'absolute', inset: 6, background: 'repeating-linear-gradient(90deg,#1a1a18 0 6px,#26261f 6px 8px)', borderRadius: 2 }} />}
         front={
@@ -213,7 +213,7 @@ export default function EnterpriseAIPlatformScene({ project, className }: { proj
       {Array.from({ length: N }, (_, i) => <Packet key={i} i={i} />)}
 
       <Bill x={60} y={92} z={20}><Chip tone="dark">~400 employees</Chip></Bill>
-      <Bill x={470} y={190} z={100}><Chip tone="signal">Llama 3 70B</Chip></Bill>
+      <Bill x={470} y={190} z={100}><Chip tone="signal">Local LLM</Chip></Bill>
       <Bill x={470} y={304} z={20}><Chip tone="light">&lt;2s</Chip></Bill>
       <Bill x={540} y={340} z={6}><Chip tone="light">0 data out</Chip></Bill>
     </Stage>

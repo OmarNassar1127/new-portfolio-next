@@ -204,7 +204,7 @@ export default function LicensePlateScene({ project, className }: { project: Pro
       <Car i={1} onScan={onScan} />
 
       <Bill x={300} y={152} z={112}><Chip tone="dark"><span style={{ color: P.signal }}>30</span> FPS</Chip></Bill>
-      <Bill x={485} y={236} z={30}><Chip tone="light"><span style={{ color: P.signalDark }}>97.3%</span> accuracy</Chip></Bill>
+      <Bill x={485} y={236} z={30}><Chip tone="light"><span style={{ color: P.signalDark }}>96%</span> accuracy</Chip></Bill>
       <Bill x={110} y={50} z={78}><Chip tone="dark"><span style={{ color: P.signal }}>85%</span> less manual oversight</Chip></Bill>
     </Stage>
   );

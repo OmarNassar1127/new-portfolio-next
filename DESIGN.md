@@ -1,11 +1,11 @@
 ---
 version: 3
 name: omardev-signal
-description: Portfolio design system for omardev.xyz. Ink on a cool off-white canvas, one vermilion signal colour, poster-scale Mona Sans, and motion that only moves when it explains something. Combines the DESIGN.md format (VoltAgent/awesome-design-md), tasteskill's anti-slop rules (Leonxlnx/taste-skill), Vercel's Web Interface Guidelines, and the craft bar of vibrant.design.
+description: Portfolio design system for omardev.xyz. Ink on a cool off-white canvas, one vermilion signal colour, poster-scale Mona Sans, a quiet serif for the results in the work section, and motion that only moves when it explains something. Combines the DESIGN.md format (VoltAgent/awesome-design-md), tasteskill's anti-slop rules (Leonxlnx/taste-skill), Vercel's Web Interface Guidelines, and the craft bar of vibrant.design.
 
 dials:
   DESIGN_VARIANCE: 8   # asymmetric, poster type, large negative space
-  MOTION_INTENSITY: 7  # load choreography, sticky stack, scrubbed text, magnetic CTAs
+  MOTION_INTENSITY: 6  # load choreography, one-time replays, scrubbed text, magnetic CTAs
   VISUAL_DENSITY: 3    # gallery spacing, py-28 to py-40 sections
 
 colors:
@@ -39,6 +39,7 @@ typography:
   display-xl:    { fontFamily: Mona Sans, fontWeight: 700, fontSize: "clamp(2.5rem, 6vw, 5.5rem)", lineHeight: 0.95, letterSpacing: -0.04em }
   display-lg:    { fontFamily: Mona Sans, fontWeight: 650, fontSize: "clamp(1.75rem, 3.2vw, 3rem)", lineHeight: 1.0, letterSpacing: -0.03em }
   display-md:    { fontFamily: Mona Sans, fontWeight: 600, fontSize: 1.5rem, lineHeight: 1.15, letterSpacing: -0.02em }
+  serif:         { fontFamily: Newsreader, fontWeight: 400, fontSize: "clamp(1.8125rem, 2.55vw, 2.375rem) card result, up to 5.875rem section heading", lineHeight: 1.1, letterSpacing: -0.02em }
   metric:        { fontFamily: Mona Sans, fontWeight: 700, fontStretch: 110%, fontSize: "clamp(2.5rem, 5vw, 4rem)", letterSpacing: -0.04em, fontVariantNumeric: tabular-nums }
   body-lg:       { fontFamily: Mona Sans, fontWeight: 400, fontSize: 1.25rem, lineHeight: 1.5 }
   body:          { fontFamily: Mona Sans, fontWeight: 400, fontSize: 1.0625rem, lineHeight: 1.65 }
@@ -63,7 +64,6 @@ motion:
   spring: { stiffness: 150, damping: 18 }   # magnetic + cursor follow
 
 z-index:
-  panel: 10       # sticky work cards, cursor preview
   header: 50      # floating nav
   overlay: 60     # mobile menu sheet (carries its own close button)
   skip-link: 70
@@ -71,7 +71,7 @@ z-index:
 
 ## Overview
 
-The site is a portfolio for an AI engineer and full-stack developer. The audience is a hiring manager or founder who will give it 30 seconds before deciding to read on. Everything serves that: the name and what he builds hit first, then four production systems with real numbers, then depth for anyone who keeps scrolling.
+The site is a portfolio for an AI engineer and full-stack developer. The audience is a hiring manager or founder who will give it 30 seconds before deciding to read on. Everything serves that: the name and what he builds hit first, then five projects that each lead with the result and show the product working, then depth for anyone who keeps scrolling.
 
 Design read: *developer portfolio for hiring managers and prospective clients, with a kinetic-type, signal-on-ink language, built on native CSS + Tailwind v4 + Motion, no design-system package.*
 
@@ -80,16 +80,17 @@ Mode: **redesign, overhaul.** Content, section IDs, nav labels, routes, metadata
 ## Colors
 
 - **Ink and canvas carry 95% of the page.** Light mode is the default (owner preference). Dark mode is fully designed, not inverted.
-- **Signal (`#F2541A`) is the only accent.** It appears on: the availability dot, the primary CTA fill, the italic emphasis word in a headline, link underlines on hover, the active nav state, and one bento cell. Nowhere else. It carries forward the warm accent of v2 and drops the violet.
+- **Signal (`#F2541A`) is the only accent.** It appears on: the hero dot, the primary CTA fill, the italic emphasis word in a headline, link underlines on hover, the active nav state, one bento cell, and in the work section on the invoice card and the marks inside the screens. Nowhere else. It carries forward the warm accent of v2 and drops the violet.
 - Signal passes 3:1 on canvas, so it is allowed on large text (24px+) such as the italic headline emphasis. Small text in the accent uses `signal-ink`, which passes 4.5:1 in both modes. `#FF5A1F` looked marginally hotter but measured 2.83:1, so it was dropped.
 - Text on a signal fill is always `on-signal` (ink). White on orange fails contrast.
 - No pure `#000` or `#fff` anywhere. One fixed exception: `#050505` behind the memoji, matching the black baked into those PNGs.
 
 ## Typography
 
-- **Mona Sans** (variable: weight 200 to 900, width 75 to 125) for everything readable. The hero name is set at weight 800 and 112% width so it reads as a poster.
+- **Mona Sans** (variable: weight 200 to 900, width 75 to 125) for everything readable, except the headings of the work section. The hero name is set at weight 800 and 112% width so it reads as a poster.
+- **Newsreader** (`type-serif`, weight 400) in the work section only: its headings, the result sentence on each card and the names in the list. A result reads as a sentence, not as a slogan. Self-hosted in `assets/fonts`, 37 KB, Latin-1.
 - **Geist Mono** for metadata only: years, versions, install commands. Sentence case, no wide tracking.
-- Emphasis inside a headline uses the *italic of the same family* in signal. Never a second typeface.
+- Emphasis inside a headline uses the *italic of the same family* in signal. Never a second typeface inside one line.
 - Headings use `text-wrap: balance`, body uses `text-wrap: pretty`, numbers use `tabular-nums`.
 - Italic display words with descenders get `leading-[1.1]` minimum and bottom padding.
 
@@ -103,8 +104,7 @@ Mode: **redesign, overhaul.** Content, section IDs, nav labels, routes, metadata
 | Section | ID | Family |
 |---|---|---|
 | Hero | `about` | Kinetic-type poster, inline portrait chip |
-| Capabilities | - | Marquee (the only one on the page) |
-| Selected work | `portfolio` | Sticky card stack, then a hover-preview index |
+| Selected work | `portfolio` | Five working product screens on a 12, 5 + 7, 7 + 5 grid, then a list |
 | About | `about-me` | Manifesto statement with scrubbed word reveal + stat strip |
 | Teaching | `teaching` | Sticky split |
 | Journey | `journey` | Accordion ledger |
@@ -115,18 +115,19 @@ Mode: **redesign, overhaul.** Content, section IDs, nav labels, routes, metadata
 
 ## Elevation & Depth
 
-Flat by default. Hierarchy comes from scale, weight and the ink/mute split. Containers get a 1px hairline. The floating nav is the only element with a shadow, tinted to ink. The work stack creates depth through overlap and scale, not shadows.
+Flat by default. Hierarchy comes from scale, weight and the ink/mute split. Containers get a 1px hairline. The floating nav is the only element with a shadow, tinted to ink. Inside the QA card, the dashboard window has a soft shadow on the sand.
 
 ## Shapes
 
-One documented rule: **pill for things you press or scan inline** (buttons, nav, chips, toggles, the hero portrait chip) and **16px for things that contain** (cards, panels, images, inputs, code). Nothing else.
+One documented rule: **pill for things you press or scan inline** (buttons, nav, chips, toggles, the hero portrait chip) and **16px for things that contain** (cards, panels, images, inputs, code). Inside a product screen, parts use 10px, and WhatsApp and the phone keep their own shapes. Nothing else.
 
 ## Components
 
 - **Nav:** floating pill, 56px tall, one line on desktop, hides on scroll down and returns on scroll up. Active section tracked with IntersectionObserver. Mobile opens a full-screen sheet with `overscroll-behavior: contain`, Escape to close, scroll locked.
 - **Buttons:** primary = signal fill + ink label; secondary = hairline outline. Both pills, `active:scale-[0.98]`. Primary CTAs are magnetic on fine pointers only.
-- **Work panel:** surface card, project cover on the right, metrics in `metric` type.
-- **Project cover** (`components/ui/ProjectCover.tsx`): the only project imagery on the site. One of three tones (ink, signal, paper), a Phosphor icon in `light` weight (the single exception to the bold icon rule, because it is illustration-sized), one real number from the project description or a short subject, and a three-step system flow. Sized in container-query units so one cover scales from the 280px hover preview to the full-width case-study banner. Tones rotate through the archive so every row of three gets ink, signal and paper. Featured projects use a subject instead of a number because their card already shows the metrics.
+- **Work card** (`components/work/WorkCard.tsx`): name and client, the result as one serif sentence, one working screen, how it was measured, links. Cards in one row share subgrid rows, so their parts line up.
+- **Product screens** (`components/work/*`): each card has its own colour world (sand, WhatsApp, signal, paper, terminal) and one thing to do. Styles are CSS modules, because a screen keeps the look of its own product. Rules: it must work, it must be complete before anyone touches it, its data is sample data and the card says so, and it repeats no real customer, name or message.
+- **Project cover** (`components/ui/ProjectCover.tsx`): the project imagery of the archive. One of three tones (ink, signal, paper), a Phosphor icon in `light` weight (the single exception to the bold icon rule, because it is illustration-sized), one real number from the project description or a short subject, and a three-step system flow. Sized in container-query units so one cover scales with its card. Tones rotate through the archive so every row of three gets ink, signal and paper. Projects with a `showcase` use a subject instead of a number because their case study already shows the metrics.
 - **Share images** (`app/covers/[slug]/cover.png/route.tsx`): the same cover rendered to a 1200x630 PNG at build time for og:image and twitter:image.
 - **Chips:** pill, `surface-2` fill, body-sm, not interactive unless they look pressed.
 - **Install command:** mono, 16px container, copy button with `aria-live` confirmation.
@@ -140,20 +141,22 @@ Every animation answers "what does this explain?" If it can't, it goes.
 | Project cover scales slightly on card hover | Feedback: this card is the link |
 | Name letters rise on load | Hierarchy: this is who |
 | Hero drifts up and fades on scroll | Hand-off from intro to work |
-| Work cards stack and the previous one recedes | One case at a time, in order |
-| Hover index preview follows the cursor | Feedback: which project you're on |
+| QA card replays the agent's three steps, once | What the agent did to find the bug |
+| Squares turn from wrong to right, once | What the rewrite changed |
+| Cuts open over the invoice | Higher risk, smaller payments |
+| Terminal types and prints | What the command does |
 | About statement words light up as you scroll | Reading pace |
 | Section headings unmask on entry | Where a new chapter starts |
 | Theme toggle wipes from the button | State change, and where it came from |
 | Magnetic primary CTA | Feedback: this is the thing to press |
 
-Rules: animate `transform` and `opacity` only. No `window.addEventListener('scroll')`; use Motion `useScroll`, IntersectionObserver or CSS. Everything collapses to static under `prefers-reduced-motion`, including Lenis smooth scrolling and the marquee. The marquee has a pause button.
+Rules: animate `transform` and `opacity` only. No `window.addEventListener('scroll')`; use Motion `useScroll`, IntersectionObserver or CSS. Everything collapses to static under `prefers-reduced-motion`, including Lenis smooth scrolling. A replay runs once, stops at the first touch and lasts under 5 seconds. Without it the card already shows the end state.
 
 ## Do's and Don'ts
 
 ### Do
 - Use real numbers from `data/` and nothing invented.
-- Keep the hero to four text elements: availability, name, one sentence, two CTAs.
+- Keep the hero to four text elements: languages, name, one sentence, CTAs.
 - Give every icon-only button an `aria-label` and every decorative icon `aria-hidden`.
 - Use `…` and curly quotes in copy. Loading states end in `…`.
 - Keep one CTA label per intent: "See the work", "Email me".
@@ -162,15 +165,15 @@ Rules: animate `transform` and `opacity` only. No `window.addEventListener('scro
 ### Don't
 - No em-dashes or en-dashes in visible copy. Hyphens only.
 - No numbered eyebrows (`03 / Work`), no "Edition No. 01" strips, no locale or weather strips, no scroll cues.
-- No uppercase wide-tracked eyebrow above every section. Budget: 1 per 3 sections. The hero availability flag is the only one.
-- No serif, no Inter, no purple, no gradient text, no neon glow, no custom cursor.
-- No three equal cards in a row. No div-based fake screenshots.
+- No uppercase wide-tracked eyebrow above every section. Budget: 1 per 3 sections. The hero line with the dot is the only one.
+- No serif outside the work section, no Inter, no purple, no gradient text, no neon glow, no custom cursor.
+- No three equal cards in a row. No fake screenshots: a product screen works when you touch it, or it is not there.
 - No `transition: all`, no `outline: none` without a focus-visible replacement.
 
 ## Responsive Behavior
 
 - Breakpoints: 640 / 768 / 1024 / 1280.
-- Below 768: every grid is one column, the work stack becomes a plain vertical list (no sticky), the index hover preview is off, cards are 1 per row.
+- Below 768: every grid is one column and cards are 1 per row. The work screens switch at 1024: below it each one shows only its key step.
 - Archive grid: 1 / 2 / 3 columns.
 - Touch targets 44px minimum. `touch-action: manipulation` on interactive elements.
 - Full-bleed areas respect `env(safe-area-inset-*)`.

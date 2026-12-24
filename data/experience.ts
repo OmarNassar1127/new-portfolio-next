@@ -142,8 +142,8 @@ export const experienceData: ExperienceEntry[] = [
       "Azure",
     ],
     description: {
-      en: "Founded an AI agency delivering production-grade solutions for enterprises. Built Microsoft ecosystem integrations with Teams, SharePoint, and Outlook automation. Developed multi-agent workflows orchestrating complex business processes, enterprise RAG platforms achieving 95% accuracy on domain-specific queries, and a platform that drafts medical certification files. Shipped custom LLM integrations, intelligent document processing pipelines, and AI-powered analytics dashboards.",
-      nl: "AI-bureau opgericht dat productie-klare oplossingen levert voor enterprises. Microsoft ecosystem integraties gebouwd met Teams, SharePoint en Outlook automatisering. Multi-agent workflows ontwikkeld die complexe bedrijfsprocessen orkestreren, enterprise RAG-platformen met 95% accuracy op domein-specifieke queries, en een platform dat medische certificeringsdossiers opstelt. Custom LLM-integraties, intelligente documentverwerkingspipelines en AI-aangedreven analytics dashboards opgeleverd.",
+      en: "Founded an AI agency delivering production-grade solutions for enterprises. Built Microsoft ecosystem integrations with Teams, SharePoint, and Outlook automation. Developed multi-agent workflows orchestrating complex business processes, enterprise RAG platforms achieving 92% accuracy on domain-specific queries, and a platform that drafts medical certification files. Shipped custom LLM integrations, intelligent document processing pipelines, and AI-powered analytics dashboards.",
+      nl: "AI-bureau opgericht dat productie-klare oplossingen levert voor enterprises. Microsoft ecosystem integraties gebouwd met Teams, SharePoint en Outlook automatisering. Multi-agent workflows ontwikkeld die complexe bedrijfsprocessen orkestreren, enterprise RAG-platformen met 92% accuracy op domein-specifieke queries, en een platform dat medische certificeringsdossiers opstelt. Custom LLM-integraties, intelligente documentverwerkingspipelines en AI-aangedreven analytics dashboards opgeleverd.",
     },
     current: true,
   },

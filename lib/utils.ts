@@ -72,6 +72,15 @@ export function categorizeTechs(
 /** Expo-out, the site's one easing curve (DESIGN.md motion.ease-out). */
 export const ease = [0.16, 1, 0.3, 1] as [number, number, number, number];
 
+/** €35.60 in English, € 35,60 in Dutch. */
+export function euro(amount: number, language: "EN" | "NL", cents = true): string {
+  return new Intl.NumberFormat(language === "NL" ? "nl-NL" : "en-IE", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: cents ? 2 : 0,
+  }).format(amount);
+}
+
 export function slugify(text: string): string {
   return text
     .toLowerCase()

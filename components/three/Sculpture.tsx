@@ -43,7 +43,8 @@ export default function Sculpture({ className = '' }: { className?: string }) {
       live.current = s;
       let frame = 0, last = performance.now();
       const loop = (now: number) => {
-        s.render(Math.min(0.05, (now - last) / 1000));
+        // A frame's timestamp can lie before `last` on the first frame. Time never runs backwards.
+        s.render(Math.max(0, Math.min(0.05, (now - last) / 1000)));
         last = now;
         frame = requestAnimationFrame(loop);
       };

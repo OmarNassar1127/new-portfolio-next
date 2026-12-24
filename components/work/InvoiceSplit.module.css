@@ -1,0 +1,53 @@
+/* The one signal-coloured card. The sheet never changes size: four cuts open over it. */
+.stage { display: flex; flex: 1; flex-direction: column; gap: 20px; padding: 20px 16px 18px; background: var(--signal); color: var(--on-signal); font-size: 15px; }
+.stage :focus-visible { outline-color: var(--on-signal); }
+.question { font-weight: 600; }
+.signals { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.signals button { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 11px 0 8px; border: 1.5px solid rgba(15, 15, 14, 0.45); border-radius: 10px; font-size: 14px; font-weight: 550; transition: background-color 160ms, color 160ms; }
+.signals button:hover { border-color: var(--on-signal); }
+.box { display: grid; place-items: center; width: 20px; height: 20px; border: 1.5px solid currentColor; border-radius: 5px; }
+.box svg { width: 13px; height: 13px; opacity: 0; }
+.signals button[aria-pressed='true'] { border-color: var(--on-signal); background: var(--on-signal); color: #fff6f1; }
+.signals button[aria-pressed='true'] .box { border-color: var(--signal); background: var(--signal); color: var(--on-signal); }
+.signals button[aria-pressed='true'] .box svg { opacity: 1; }
+.score { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; margin-top: 18px; }
+.score b { min-width: 36px; font-size: 28px; font-stretch: 110%; font-weight: 700; letter-spacing: -0.03em; line-height: 1; text-align: right; }
+.track { height: 6px; overflow: hidden; border-radius: 6px; background: rgba(15, 15, 14, 0.22); }
+.track i { display: block; height: 100%; background: var(--on-signal); transform-origin: left; transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+.paper { --cut: 7px; position: relative; flex: 1 1 220px; min-height: 220px; background: #fffdfa; }
+.payments { position: absolute; inset: 0; display: grid; gap: var(--cut); }
+.payments div { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 12px; animation: appear 400ms 120ms both; }
+@keyframes appear { from { opacity: 0; } }
+.payments b { font-stretch: 108%; font-weight: 700; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; }
+.payments span { color: #3b3b38; font-size: 15px; line-height: 1.25; }
+.paper[data-count='1'] b { font-size: clamp(3.5rem, 9vw, 6.5rem); }
+.paper[data-count='2'] .payments { grid-template-columns: repeat(2, 1fr); }
+.paper[data-count='2'] b { font-size: clamp(2.25rem, 5.2vw, 4.25rem); }
+.paper[data-count='4'] .payments { grid-template: repeat(2, 1fr) / repeat(2, 1fr); }
+.paper[data-count='4'] b { font-size: clamp(2.25rem, 4.4vw, 3.5rem); }
+.paper[data-count='8'] .payments { grid-template: repeat(2, 1fr) / repeat(4, 1fr); }
+.paper[data-count='8'] b { font-size: clamp(1.25rem, 2.6vw, 2.25rem); }
+.paper[data-count='8'] .payments div { padding-inline: 9px; }
+.paper[data-count='8'] span { font-size: 14px; }
+
+/* A cut is a line in the stage colour that runs over the sheet. */
+.paper > i { position: absolute; background: var(--signal); transition: transform 550ms cubic-bezier(0.16, 1, 0.3, 1); }
+.half, .quarter, .threeQuarter { inset-block: 0; width: var(--cut); transform: scaleY(0); transform-origin: top; }
+.half { left: calc(50% - var(--cut) / 2); }
+.quarter { left: calc(25% - var(--cut) * 0.75); }
+.threeQuarter { left: calc(75% - var(--cut) * 0.25); }
+.across { inset-inline: 0; top: calc(50% - var(--cut) / 2); height: var(--cut); transform: scaleX(0); transform-origin: left; }
+.paper:not([data-count='1']) .half, .paper[data-count='4'] .across, .paper[data-count='8'] > i { transform: none; }
+
+.outcome { max-width: 34ch; font-size: 17px; line-height: 1.35; }
+.outcome b { font-weight: 700; }
+
+@media (width >= 1024px) {
+  .stage { gap: 28px; padding: 32px; }
+  .signals button { gap: 9px; padding: 0 13px 0 10px; font-size: 15px; }
+  .paper { --cut: 9px; flex-basis: 300px; }
+  .payments div { padding: 18px; }
+  .paper[data-count='8'] .payments div { padding-inline: 14px; }
+  .outcome { max-width: none; font-size: 20px; }
+}

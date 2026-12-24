@@ -194,7 +194,7 @@ function Machine() {
         <Box x={540} y={198} w={44} d={30} h={3} z={13.5} c={SHEET}
           top={<div style={{ position: 'absolute', inset: '5px 6px', background: `linear-gradient(90deg,${P.signal} 0 10px,transparent 10px) 0 0/100% 4px no-repeat,${lines}` }} />} />
       </Group>
-      <Bill x={560} y={252} z={12} ref={answerChip} style={{ opacity: 0 }}><Chip tone="light"><span style={{ color: P.signalDark }}>95%</span> retrieval accuracy</Chip></Bill>
+      <Bill x={560} y={252} z={12} ref={answerChip} style={{ opacity: 0 }}><Chip tone="light"><span style={{ color: P.signalDark }}>92%</span> retrieval accuracy</Chip></Bill>
 
       {/* ingest documents */}
       {Array.from({ length: DOCS }, (_, i) => (

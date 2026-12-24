@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Hero from '@/components/sections/Hero';
-import Capabilities from '@/components/sections/Capabilities';
 import Work from '@/components/sections/Work';
 import About from '@/components/sections/About';
 import Teaching from '@/components/sections/Teaching';
@@ -16,7 +15,6 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <Capabilities />
       <Work />
       <About />
       <Teaching />

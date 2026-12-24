@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Mona_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import Script from "next/script";
 import "lenis/dist/lenis.css";
 import "./globals.css";
@@ -33,6 +34,16 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
+// Headings of the work section. A small cut of Newsreader (SIL OFL): one weight, display sizes, Latin-1.
+// The hero does not use it, so it is not preloaded.
+const newsreader = localFont({
+  src: "../assets/fonts/Newsreader-latin.woff2",
+  variable: "--font-newsreader",
+  weight: "400",
+  display: "swap",
+  preload: false,
+});
+
 export const viewport: Viewport = {
   themeColor: THEME_COLORS.light,
 };
@@ -48,7 +59,7 @@ export const metadata: Metadata = {
     template: "%s | Omar Nassar",
   },
   description:
-    "Omar Nassar, full-stack developer and AI engineer in Amsterdam. Seven years building production systems across React, Next.js, Laravel, Node, and Python, plus LangChain, CrewAI, RAG and on-premise LLMs. Built fraud-prevention systems recovering €2M+, an in-app support agent resolving over 70% of conversations, voice AI assistants, AI customer support platforms, medical compliance automation, and enterprise multi-agent workflows. 50+ systems shipped, 200+ automations, 10,000+ active users. AI & Backend Engineer at Vloto, founder of Virelio. Available for full-time engineering and AI roles.",
+    "Omar Nassar, full-stack developer and AI engineer in Amsterdam. Seven years building production systems across React, Next.js, Laravel, Node, and Python, plus LangChain, CrewAI, RAG and on-premise LLMs. Built fraud-prevention systems recovering €2M+, an in-app support agent resolving over 70% of conversations, voice AI assistants, AI customer support platforms, medical compliance automation, and enterprise multi-agent workflows. 50+ systems shipped, 200+ automations, 10,000+ active users. AI & Backend Engineer at Vloto, founder of Virelio.",
   keywords: [
     // Identity
     "Omar Nassar",
@@ -181,7 +192,7 @@ export const metadata: Metadata = {
     url: "https://omardev.xyz/",
     title: "Omar Nassar | Full-Stack Engineer & AI Systems Builder, Amsterdam",
     description:
-      "Full-stack developer and AI engineer in Amsterdam. Builds production AI agents, multi-agent workflows, RAG platforms, on-premise LLMs, fraud-prevention systems (€2M+ recovered), WhatsApp AI agents, voice AI, and the React, Next.js, Laravel, Node, Python stack underneath. 50+ systems shipped, 200+ automations, 10,000+ active users. AI & Backend Engineer at Vloto, founder of Virelio. Available for full-time roles.",
+      "Full-stack developer and AI engineer in Amsterdam. Builds production AI agents, multi-agent workflows, RAG platforms, on-premise LLMs, fraud-prevention systems (€2M+ recovered), WhatsApp AI agents, voice AI, and the React, Next.js, Laravel, Node, Python stack underneath. 50+ systems shipped, 200+ automations, 10,000+ active users. AI & Backend Engineer at Vloto, founder of Virelio.",
     images: [
       {
         url: "/og-image.png",
@@ -220,7 +231,7 @@ const jsonLd = {
       image: "https://omardev.xyz/images/me2.png",
       jobTitle: "Full-Stack Engineer & AI Systems Builder",
       description:
-        "Full-stack developer and AI engineer based in Amsterdam. Seven years of production engineering across React, Next.js, TypeScript, Laravel, Node, FastAPI, and Python, plus the infrastructure to run it in production. Specializes in building autonomous AI agents and the systems they run on. AI & Backend Engineer at Vloto B.V., where he owns the AI surface and ships support agents (WhatsApp at 55%, the in-app agent that followed at over 70% of conversations solved without a human), voice AI assistants, on-premise LLM workflows, fraud-prevention systems that have recovered €2M+, and the booking algorithms, internal dashboards, and APIs underneath. Founder of Virelio, an Amsterdam AI agency delivering custom AI agent teams, RAG platforms, AI customer support systems, and medical compliance automation to other companies. Has shipped 50+ production systems serving 10,000+ active users, built 200+ automation workflows, architected on-premise LLM platforms with multi-agent orchestration using CrewAI, LangGraph, Anthropic Claude, OpenAI, and Google Gemini, and runs AI lessons and webinars teaching practical agent engineering. Available for full-time engineering and AI roles.",
+        "Full-stack developer and AI engineer based in Amsterdam. Seven years of production engineering across React, Next.js, TypeScript, Laravel, Node, FastAPI, and Python, plus the infrastructure to run it in production. Specializes in building autonomous AI agents and the systems they run on. AI & Backend Engineer at Vloto B.V., where he owns the AI surface and ships support agents (WhatsApp at 55%, the in-app agent that followed at over 70% of conversations solved without a human), voice AI assistants, on-premise LLM workflows, fraud-prevention systems that have recovered €2M+, and the booking algorithms, internal dashboards, and APIs underneath. Founder of Virelio, an Amsterdam AI agency delivering custom AI agent teams, RAG platforms, AI customer support systems, and medical compliance automation to other companies. Has shipped 50+ production systems serving 10,000+ active users, built 200+ automation workflows, architected on-premise LLM platforms with multi-agent orchestration using CrewAI, LangGraph, Anthropic Claude, OpenAI, and Google Gemini, and runs AI lessons and webinars teaching practical agent engineering.",
       email: "mailto:omarnassar1127@gmail.com",
       address: {
         "@type": "PostalAddress",
@@ -425,7 +436,7 @@ const jsonLd = {
           position: 6,
           name: "Contact",
           description:
-            "Available for full-time AI engineering and full-stack roles. Email omarnassar1127@gmail.com.",
+            "Email omarnassar1127@gmail.com.",
           url: "https://omardev.xyz/#contact",
         },
       ],
@@ -438,7 +449,7 @@ const jsonLd = {
       description:
         "Amsterdam-based AI agency building custom autonomous AI agent teams for businesses. Founded by Omar Nassar.",
       founder: { "@id": "https://omardev.xyz/#person" },
-      foundingDate: "2023",
+      foundingDate: "2024",
       areaServed: "Europe",
       sameAs: ["https://virelio.nl"],
     },
@@ -453,7 +464,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${monaSans.variable} ${monaSansItalic.variable} ${geistMono.variable}`}
+      className={`${monaSans.variable} ${monaSansItalic.variable} ${geistMono.variable} ${newsreader.variable}`}
       suppressHydrationWarning
     >
       <head>
