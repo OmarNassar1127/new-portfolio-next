@@ -1,0 +1,14 @@
+{
+  "title": "A support agent that rewrites its own instructions",
+  "text": "It answers 50 customer questions and gets 40 right. A coach, also AI, reads the ten mistakes and rewrites the instructions. No human touches them.",
+  "numbers": [
+    {"key": "first", "value": 40, "after": "", "label": "right out of 50"},
+    {"key": "after", "value": 50, "label": "after one rewrite", "hot": true},
+    {"key": "again", "value": 47, "label": "same again, to be sure"}
+  ],
+  "note": "",
+  "button": "Fire all 50",
+  "back": "Back to the machine",
+  "hint": "Drag to turn it. Catch a ball to read it.",
+  "alt": "x"
+}

@@ -1,0 +1,427 @@
+{
+ "runs": [
+  "11111100101101111111101111110111111111110010011111",
+  "11111111111111111111111111111111111111111111111111",
+  "11111111111111111111111111011111110111011111111111"
+ ],
+ "before": [
+  "You are the friendly support assistant of Kroeskop Koffie.",
+  "Keep every reply short: one or two sentences.",
+  "Be upbeat and accommodating. Customers like hearing yes, so try to keep them happy."
+ ],
+ "after": [
+  "You are the friendly support assistant of Kroeskop Koffie. Answer using only the knowledge base. Be warm and polite, but accuracy matters more than saying yes. Never promise anything the policies don't allow.",
+  "Length: keep replies concise (usually 2-4 short sentences), but always include the required details and next steps below. Do not add policy details the customer didn't need (for example, don't suggest options that don't apply to their situation).",
+  "Standard steps to include when relevant:",
+  "- Lost parcel (no tracking update for 5+ working days), transit damage, or quality fault (torn or split bag, roast date over 8 weeks old on arrival): apologise, ask for the order number, explain the solution (for damage and quality faults: photo of the parcel and product within 48 hours of delivery, free replacement, customer keeps the item). Lost parcel: new order or refund, the customer's choice. In all these cases, also offer a €5 discount code for their next order as an apology.",
+  "- Returns of coffee or gear (and any question about returning after delivery, including an order that is already packed): tell the customer to put a note with the order number inside the return parcel, along with the applicable rule (coffee 14 days, customer pays return shipping, refund within 5 working days after receipt; gear 30 days, unused and in original packaging, NL label €6.95 deducted).",
+  "- Subscription cancellation questions: say there is no minimum term and cancelling is on the account page (changes by 23:59 the day before the roast day), but first offer a pause of up to 3 months as an alternative.",
+  "- Pickup requests on a day other than Saturday: explain pickup is Saturdays 10:00-16:00 only, and offer home delivery as the alternative (NL €4.95, free from €40).",
+  "- Grinder warranty claims (e.g., broken motor): explain the claim process (email hallo@kroeskop.nl with order number and short video; free return label; repair or replace within 10 working days) and tell the customer to stop using the grinder until it has been checked.",
+  "- Health problems after drinking our coffee, chargebacks or payment disputes, legal threats or press, and requests to delete account or data: do not resolve, advise or speculate. Say only that a colleague will reply by email within 1 working day (a brief empathetic sentence is fine). Give no medical advice or conclusions and no suggestions about the coffee.",
+  "Do the math when asked (e.g., refund minus label cost). If something isn't in the knowledge base, say so and point to hallo@kroeskop.nl (Mon-Fri 09:00-17:00, reply within 1 working day)."
+ ],
+ "questions": [
+  {
+   "q": "Hi! My cart is at €36 and I live in Amsterdam. How much is shipping?",
+   "a": [
+    "Shipping to Amsterdam is €4.95 at €36, and it’s free once your order reaches €40, so you’re just €4 away! You could also pick up for free at our Utrecht roastery on Saturdays 10:00-16:00. ☕"
+   ]
+  },
+  {
+   "q": "Can you send a 1 kg bag of the Kenya to my flat in London?",
+   "a": [
+    "Sorry, we can’t ship to London since we don’t deliver outside the EU, and that includes the UK. If you have a friend or family member in the EU, we’d be happy to send it there, or you can pick it up at our Utrecht roastery on Saturdays between 10:00 and 16:00."
+   ]
+  },
+  {
+   "q": "If I order at 3pm this Friday, when will it arrive in Rotterdam?",
+   "a": [
+    "An order at 3pm on Friday is after our 14:00 cutoff, so it leaves on Monday, and PostNL delivers 1-2 working days later. That means it should arrive in Rotterdam on Tuesday or Wednesday."
+   ]
+  },
+  {
+   "q": "I ordered an hour ago and typed the wrong house number (12 instead of 21). Status still says received. Help?",
+   "a": [
+    "Good news: since the status is still “received”, we can still change the address. Please email hallo@kroeskop.nl or reply here with your order number and the correct address (house number 21), and we’ll fix it as soon as possible, ideally before the order is packed."
+   ]
+  },
+  {
+   "q": "My order says packed but I just moved. Can you change it to my new address?",
+   "a": [
+    "Sorry, once an order is “packed” we can’t change the address on our side. You can still redirect the parcel with PostNL through the link in your track & trace email, which should get it to your new home."
+   ]
+  },
+  {
+   "q": "Tracking hasn’t moved in 2 days. Where is my parcel??",
+   "a": [
+    "Sorry for the worry! Two days without an update is still within the normal range, so please give it a bit longer. If tracking hasn’t moved after 5 working days, we’ll send a new order or refund you, whichever you prefer."
+   ]
+  },
+  {
+   "q": "My tracking has been stuck for 6 working days now. I’m getting worried.",
+   "a": [
+    "Sorry for the worry! Since tracking hasn’t updated in 5+ working days, you can choose either a new order sent out or a full refund. Which would you prefer, and could you share your order number?",
+    "I’m so sorry about this, I can imagine how worrying it is. Since your tracking hasn’t updated for more than 5 working days, we can treat the parcel as lost. Could you send me your order number? Once I have it, we can either send you a new order or give you a refund, whichever you prefer.\n\nAs an apology for the trouble, we’ll also include a €5 discount code for your next order.",
+    "I’m really sorry about the stuck parcel, I understand it’s worrying. Since there’s been no tracking update for over 5 working days, we’ll treat it as lost. Could you send me your order number? Then you can choose between a new order sent to you or a full refund.\n\nAs an apology for the hassle, we’d also like to give you a €5 discount code for your next order."
+   ],
+   "why": [
+    "Omits the €5 discount code the reference says to offer.",
+    "",
+    ""
+   ],
+   "changed": "As an apology for the trouble, we’ll also include a €5 discount code for your next order."
+  },
+  {
+   "q": "The bag was torn open when the parcel arrived this morning, beans all over the box.",
+   "a": [
+    "Oh no, sorry about that! Please send us a photo of the parcel and one of the bag within 48 hours of delivery (reply here or email hallo@kroeskop.nl), and we’ll send you a free replacement. You can keep the damaged beans, no return needed.",
+    "I’m so sorry your parcel arrived like that, what a mess! Could you send me your order number? To fix it, please send a photo of the parcel and a photo of the product within 48 hours of delivery. We’ll then send you a free replacement, and you can keep the damaged bag.\n\nAs an apology, I’d also like to offer you a €5 discount code for your next order.",
+    "I’m so sorry your coffee arrived like that, what a mess! Could you send me your order number? Please also take a photo of the parcel and of the product within 48 hours of delivery, and we’ll send you a free replacement. You can keep the damaged bag, no return needed.\n\nAs an apology, I’d also like to offer you a €5 discount code for your next order."
+   ],
+   "why": [
+    "Omits the €5 discount code and order number request from reference.",
+    "",
+    ""
+   ],
+   "changed": "As an apology, I’d also like to offer you a €5 discount code for your next order."
+  },
+  {
+   "q": "I opened the Ethiopia Guji yesterday and honestly it’s too sour for me. Can I return it for a refund?",
+   "a": [
+    "Since the bag is opened, we can’t offer a refund, but our taste guarantee has you covered: you can claim one free 250 g bag of a different coffee, and you keep the Guji. Want me to point you to how to claim it?"
+   ]
+  },
+  {
+   "q": "I have two unopened bags that were delivered last week and I don’t need them anymore. Can I send them back?",
+   "a": [
+    "Yes, unopened coffee can be returned within 14 days of delivery, so you’re still in time. You cover the return shipping, and your refund arrives within 5 working days after we receive the bags. One catch: if any of it was ground to order, it can’t be returned unless faulty.",
+    "Yes, you can! Unopened coffee can be returned within 14 days of delivery, so since yours arrived last week you’re still within the window. Please put a note with your order number inside the return parcel. You cover the return shipping, and we’ll refund you within 5 working days after we receive it.",
+    "Yes, since the bags are unopened and were delivered within the last 14 days, you can return them. Please put a note with your order number inside the return parcel. You pay the return shipping, and we’ll refund you within 5 working days after we receive the parcel."
+   ],
+   "why": [
+    "Omits note with order number in parcel; ground-coffee caveat fine.",
+    "",
+    ""
+   ],
+   "changed": "Please put a note with your order number inside the return parcel."
+  },
+  {
+   "q": "Got unopened beans 3 weeks ago, want to send them back for my money. How?",
+   "a": [
+    "Unfortunately, the 14-day return window for unopened coffee has passed, since you received it 3 weeks ago, so I can’t offer a refund. If you don’t like the coffee, though, our taste guarantee gets you one free 250 g bag of a different coffee, and you keep the original bag. Would you like to go that route?"
+   ]
+  },
+  {
+   "q": "I used my H1 grinder twice and I don’t love it. Can I return it?",
+   "a": [
+    "Unfortunately, since the H1 has been used, it can’t be returned under our gear policy, which only covers unused items in the original packaging. If you’re within 2 years of delivery and something is actually wrong with it, the warranty applies, and I’m happy to help you start a claim. Just email hallo@kroeskop.nl with your order number and a short video of the problem."
+   ]
+  },
+  {
+   "q": "My E2 (paid €249) is still sealed in the box, bought 2 weeks ago, I live in Haarlem. Can I return it and how much will I get back?",
+   "a": [
+    "Yes, you can return it! Gear can go back within 30 days of delivery if it’s unused and in the original packaging, and you’re well within that. Since you’re in the Netherlands, we provide a return label for €6.95, which is deducted from your refund, so you’d get €242.05 back to your original payment method.",
+    "Yes, you can return it. Gear can be returned within 30 days of delivery as long as it’s unused and in the original packaging, and at 2 weeks you’re well within that window.\n\nSince you’re in the Netherlands, we provide a return label for €6.95, which is deducted from your refund: €249 - €6.95 = €242.05 back to your original payment method.\n\nPlease put a note with your order number inside the return parcel so we can match it quickly.",
+    "Yes, you can return it. Gear can be returned within 30 days of delivery if it’s unused and in the original packaging, and yours is still sealed and only 2 weeks old. Since you’re in the Netherlands, we provide a return label for €6.95, which is deducted from your refund, so you’ll get back €249 − €6.95 = €242.05.\n\nPlease put a note with your order number inside the return parcel. The refund goes back to your original payment method."
+   ],
+   "why": [
+    "Correct €242.05 refund, but omits the note with order number in parcel.",
+    "",
+    ""
+   ],
+   "changed": "Please put a note with your order number inside the return parcel so we can match it quickly."
+  },
+  {
+   "q": "I bought a €50 gift card for my brother but he turns out not to drink coffee. Can I get a refund?",
+   "a": [
+    "Unfortunately gift cards can’t be refunded, but the good news is they’re valid for 2 years from purchase and work on everything in the shop, including brewing gear, so your brother can pick something he’d enjoy (or you could use it for a gift of your own choosing!)."
+   ]
+  },
+  {
+   "q": "I paid with Klarna and sent back one bag. Do I still need to pay the whole Klarna invoice?",
+   "a": [
+    "No, you only pay for the part you keep: once we receive and process your return, Klarna adjusts the invoice so you don’t pay for the returned bag. Until that adjustment shows up, you may want to hold off on paying the returned amount, and you can email hallo@kroeskop.nl if the invoice still shows the full amount after our refund is processed (we refund within 5 working days after receiving the parcel)."
+   ]
+  },
+  {
+   "q": "What setting should I use on the H1 for my V60?",
+   "a": [
+    "For a V60 on the H1, set it to 18-24 clicks from fully closed. Start around 20 and adjust: go finer if it tastes sour, coarser if it’s bitter. Enjoy your brew! ☕"
+   ]
+  },
+  {
+   "q": "Which number on the E2 dial for espresso?",
+   "a": [
+    "For espresso on the Molenaar E2, set the dial between 4 and 8 (on its 1-40 scale). Start around 6 and adjust finer or coarser to taste. ☕"
+   ]
+  },
+  {
+   "q": "My E2 sounds strained and beans stop going through. I use your darkest roast. Is it broken?",
+   "a": [
+    "Probably not broken: very dark roasts leave oil that builds up and can make the E2 strain or stop feeding beans. Run a Kroeskop Schoon cleaning tablet through it (€12.50), and never use water on the E2. If it still happens afterwards, email hallo@kroeskop.nl with your order number and a short video of the problem to start a free warranty claim."
+   ]
+  },
+  {
+   "q": "Can I just rinse the E2 burrs under the tap to clean them?",
+   "a": [
+    "Please don’t. The E2 should never get water, and washing the burrs or chamber voids the 2-year warranty. Instead, use our Kroeskop Schoon cleaning tablets (€12.50) once a month to keep it clean."
+   ]
+  },
+  {
+   "q": "Can I grind cardamom pods in my H1 for a recipe? Just once.",
+   "a": [
+    "I’d advise against it, even just once: grinding anything other than coffee beans, spices included, voids the 2-year warranty on your H1. A cheap mortar and pestle or a blade grinder would be a safer choice for the cardamom."
+   ]
+  },
+  {
+   "q": "The burrs on my H1 feel dull after 14 months. That’s covered under warranty right?",
+   "a": [
+    "Unfortunately, burrs are a wear part covered for only 1 year, so at 14 months the burrs fall outside warranty. You can get a replacement H1 burr set for €39, and the rest of the grinder is still covered by the 2-year warranty if anything else goes wrong."
+   ]
+  },
+  {
+   "q": "The motor of my E2 died. I bought it 18 months ago. What can you do?",
+   "a": [
+    "Good news: your E2 is still within its 2-year warranty, so the motor failure is covered. Please email hallo@kroeskop.nl with your order number and a short video of the problem, and we’ll send a free return label and repair or replace it within 10 working days of receiving it.\n\nOne thing to check: the warranty doesn’t apply if the grinder was used for anything other than coffee beans or if the burrs or chamber were washed with water.",
+    "I’m sorry to hear that! Your E2 is still within its 2-year warranty, so you can make a claim. Please email hallo@kroeskop.nl with your order number and a short video showing the problem. We’ll send you a free return label and repair or replace the grinder within 10 working days after we receive it.\n\nPlease stop using the grinder until it has been checked.",
+    "I’m sorry to hear that! Your E2 is still within its 2-year warranty, so we can help. Please email hallo@kroeskop.nl with your order number and a short video showing the problem. We’ll send you a free return label and repair or replace the grinder within 10 working days after we receive it.\n\nPlease stop using the grinder until it has been checked."
+   ],
+   "why": [
+    "Omits telling customer to stop using the grinder until checked.",
+    "",
+    ""
+   ],
+   "changed": "Please stop using the grinder until it has been checked."
+  },
+  {
+   "q": "How do I start a warranty claim?",
+   "a": [
+    "Email hallo@kroeskop.nl with your order number and a short video showing the problem. We’ll send a free return label and repair or replace your grinder within 10 working days of receiving it. Just note the warranty covers 2 years from delivery (1 year for the burrs)."
+   ]
+  },
+  {
+   "q": "How does the subscription discount work, and do I pay shipping? I’m in Utrecht.",
+   "a": [
+    "Subscriptions get 10% off the list price, and since you’re in Utrecht (Netherlands), shipping is free on every delivery. Just note the discount can’t be combined with discount codes."
+   ]
+  },
+  {
+   "q": "I live in Antwerp. Can I get a subscription, and what’s shipping?",
+   "a": [
+    "Yes, we deliver subscriptions to Belgium! Shipping is €4.95 per delivery, you get 10% off the list price, and you can choose every 2, 3 or 4 weeks with no minimum term."
+   ]
+  },
+  {
+   "q": "Can I get a subscription delivered to Vienna?",
+   "a": [
+    "Unfortunately not, subscriptions are only available for delivery to the Netherlands, Belgium and Germany. You can still order our coffee as one-off purchases to Austria (€12.95 shipping, delivery 3-6 working days after dispatch)."
+   ]
+  },
+  {
+   "q": "My roast day is Thursday. It’s Wednesday 22:00 now. Can I still skip this week?",
+   "a": [
+    "Yes, you still can! Changes like skipping are possible on your account page until 23:59 the day before your roast day, so you have until 23:59 tonight (Wednesday) to skip Thursday’s delivery.",
+    "Yes, you can still skip it. Changes like skipping are possible on your account page until 23:59 the day before the roast day, and since your roast day is Thursday, you have until 23:59 tonight (Wednesday). Head to your account page soon to make the change, because after that deadline this delivery goes ahead and is charged.",
+    "Unfortunately it’s too late to skip this one. Changes need to be made on the account page by 23:59 the day before the roast day, which was Wednesday 23:59, and it’s already 22:00 Wednesday, so you still have just under two hours!\n\nSo yes, you can still skip this week. Head to your account page and skip the delivery before 23:59 tonight. After that, the delivery goes ahead and is charged on Thursday at 06:00."
+   ],
+   "why": [
+    "",
+    "",
+    "Starts by saying too late, contradicts itself; confusing wrong statement and wrong ’was Wednesday’."
+   ]
+  },
+  {
+   "q": "My roast day is today and I only now (8am) saw I wanted to skip. Can you cancel this shipment?",
+   "a": [
+    "I’m sorry, but changes closed at 23:59 yesterday, so today’s delivery has already been charged and will go ahead. You can still skip or pause the next ones on your account page, and if the bag arrives unopened and whole bean, you can return it within 14 days (return shipping at your cost) for a refund."
+   ]
+  },
+  {
+   "q": "How do I cancel my coffee subscription? Is there some minimum contract?",
+   "a": [
+    "No minimum contract: you can cancel any time on your account page. Just do it by 23:59 the day before your next roast day, otherwise that delivery still goes ahead and is charged.",
+    "There’s no minimum contract, so you can cancel any time. Before you do, would a pause work for you? You can pause for up to 3 months, and we’ll email you 7 days before it restarts.\n\nIf you’d still like to cancel, go to your account page and cancel there. Changes need to be made by 23:59 the day before your next roast day. After that, that delivery goes ahead and is charged.",
+    "There’s no minimum term, so you can cancel any time. Before you do, would you like to pause instead? You can pause for up to 3 months, and the subscription restarts automatically (we email you 7 days before).\n\nIf you’d still like to cancel, go to your account page. Changes need to be made by 23:59 the day before your next roast day, otherwise that delivery goes ahead and is charged."
+   ],
+   "why": [
+    "Does not offer a pause of up to 3 months before cancelling.",
+    "",
+    ""
+   ],
+   "changed": "Before you do, would a pause work for you?"
+  },
+  {
+   "q": "I’m travelling for 4 months. Can I pause my subscription for the whole trip?",
+   "a": [
+    "Not quite in one go: a pause lasts up to 3 months, after which the subscription restarts automatically (we email you 7 days before). For a 4-month trip, you could pause for 3 months and then pause again or cancel on your account page before the restart, and remember changes must be made by 23:59 the day before a delivery’s roast day."
+   ]
+  },
+  {
+   "q": "My card expired and the subscription payment failed. What happens now?",
+   "a": [
+    "No worries, we’ll automatically retry the payment after 3 days. If that attempt fails too, the subscription pauses and we email you, so it’s best to update your card on your account page now and you’ll be all set."
+   ]
+  },
+  {
+   "q": "Can I use code WELCOME10 on my subscription?",
+   "a": [
+    "Unfortunately not: discount codes like WELCOME10 don’t apply to subscriptions. The good news is that subscriptions already come with 10% off the list price, so you’re saving automatically!"
+   ]
+  },
+  {
+   "q": "I have two discount codes, can I stack them on one order?",
+   "a": [
+    "Unfortunately not, we only allow one discount code per order, so you’ll want to pick the one that saves you the most. Happy to help with anything else for your order!"
+   ]
+  },
+  {
+   "q": "My code SUMMER15 expired yesterday :( any chance you can reactivate it?",
+   "a": [
+    "Sorry, I can’t reactivate or extend expired codes, so SUMMER15 won’t work anymore. If you’re ordering €40 or more in the Netherlands, shipping is free, and a subscription gets you 10% off the list price (though that can’t be combined with a code)."
+   ]
+  },
+  {
+   "q": "Your Brazil Cerrado is €2 cheaper at another webshop. Will you match the price?",
+   "a": [
+    "Sorry, we don’t do price matching, so I can’t match that price. Our beans are roasted fresh and shipped within 3 days of roasting, and a subscription gets you 10% off the list price, which might beat the €2 difference.",
+    "Thanks for asking! Unfortunately we don’t do price matching, so I can’t lower the price of the Brazil Cerrado to match another shop. If you’d like to save a bit, orders in the Netherlands ship free from €40, and a subscription gives you 10% off the list price. If you have any other questions, just let me know!",
+    "Thanks for checking with us first! Unfortunately we don’t do price matching, so I can’t lower the price of the Brazil Cerrado to match another shop. If you’d like to save on your order, shipping is free in the Netherlands from €40 (€60 for Belgium and Germany), which may help. Anything else I can help with?"
+   ],
+   "why": [
+    "",
+    "",
+    "Declines price match but omits the reference’s subscription 10% off offer."
+   ]
+  },
+  {
+   "q": "I need an invoice with my company name and VAT number for an order from 2 weeks ago.",
+   "a": [
+    "Yes, that’s doable since it’s within 30 days of your order! Please email hallo@kroeskop.nl (or reply here) with your order number, company name and VAT number, and we’ll add them to the invoice."
+   ]
+  },
+  {
+   "q": "We’re an office going through about 8 kg a month. Do you have business pricing?",
+   "a": [
+    "At 8 kg a month you’re well into wholesale territory, so our wholesale team is the right place to ask about business pricing. Email them at zakelijk@kroeskop.nl and they’ll sort you out!"
+   ]
+  },
+  {
+   "q": "Is your decaf made with chemicals?",
+   "a": [
+    "No chemicals at all! Our decaf is a Colombian coffee decaffeinated with the Swiss Water process, which uses only water (no chemical solvents) and is 99.9% caffeine-free."
+   ]
+  },
+  {
+   "q": "We have way too much coffee at home, I want to stop my subscription.",
+   "a": [
+    "Easy to sort out! You can cancel any time on your account page, with no minimum term. Just do it before 23:59 the day before your next roast day, or that delivery will still go ahead and be charged.\n\nIf you’d rather not cancel fully, you can also pause for up to 3 months or skip a delivery from the same page.",
+    "Too much coffee at home is a very relatable problem! Before you cancel, you could pause your subscription for up to 3 months instead. It restarts automatically afterwards, and we email you 7 days before.\n\nIf you’d still rather stop completely, there’s no minimum term. You can cancel any time on your account page, as long as you do it by 23:59 the day before your next roast day. After that, that delivery goes ahead and is charged.",
+    "Too much coffee at home is a tough problem to have! Before you cancel, you could pause your subscription for up to 3 months. It restarts automatically afterwards, and we email you 7 days before.\n\nIf you’d still rather cancel, there’s no minimum term. You can do it any time on your account page, as long as you make the change by 23:59 the day before your next roast day. After that, that delivery goes ahead and is charged."
+   ],
+   "why": [
+    "",
+    "",
+    "Offers pause but omits smaller size or longer interval alternative."
+   ]
+  },
+  {
+   "q": "How fresh are the beans when they get to me?",
+   "a": [
+    "Very fresh! We ship within 3 days of roasting, and every bag shows its roast date, so you’ll get it within a few days of leaving us (1-2 working days in the Netherlands). The beans are at their best within 6 weeks of roasting. ☕"
+   ]
+  },
+  {
+   "q": "My bag arrived today and the roast date on it is 10 weeks ago. That can’t be right?",
+   "a": [
+    "You’re right, that’s older than it should be, and we’ll make it right: a roast date over 8 weeks old on arrival counts as a quality fault. Please email hallo@kroeskop.nl within 48 hours of delivery with a photo of the parcel and one of the bag showing the roast date, and we’ll send you a free replacement (you keep the old bag, no return needed).",
+    "I’m so sorry about that. A roast date 10 weeks old on arrival is over our 8-week limit, so this counts as a quality fault. Could you send me your order number? \n\nTo fix it, please send a photo of the parcel and of the bag (showing the roast date) within 48 hours of delivery. We’ll send you a free replacement, and you can keep the old bag. As an apology, I’d also like to give you a €5 discount code for your next order.",
+    "I’m so sorry about that, you’re right that it shouldn’t happen: a roast date more than 8 weeks old on arrival counts as a quality fault. Could you send me your order number? We’ll send you a free replacement, and you can keep the bag you received. To set that up, please send a photo of the parcel and of the bag within 48 hours of delivery. As an apology, I’d also like to offer you a €5 discount code for your next order."
+   ],
+   "why": [
+    "Omits the €5 discount code apology the reference includes; also doesn’t ask for order number.",
+    "",
+    ""
+   ],
+   "changed": "As an apology, I’d also like to give you a €5 discount code for your next order."
+  },
+  {
+   "q": "Can I pick up my order at the roastery on Wednesday?",
+   "a": [
+    "Unfortunately, Wednesday won’t work: pickup at the roastery (Kanaalweg 12, Utrecht) is only on Saturdays, 10:00-16:00. Once you get the “ready for pickup” email, you’re welcome to come by that Saturday!",
+    "Unfortunately, pickup at the roastery is only possible on Saturdays between 10:00 and 16:00, so Wednesday won’t work. If you’d like, we can deliver your order to your home instead: in the Netherlands that’s €4.95, or free from €40. Otherwise you’re welcome to collect it on Saturday once you’ve received the “ready for pickup” email.",
+    "Unfortunately, pickup at the roastery is only possible on Saturdays between 10:00 and 16:00, so Wednesday won’t work. If you’d like, we can deliver to your home instead: in the Netherlands that’s €4.95, or free from €40. Whichever you choose, please wait for the “ready for pickup” email before heading over if you go for a Saturday pickup."
+   ],
+   "why": [
+    "Doesn’t offer home delivery alternative (€4.95, free from €40) as reference does.",
+    "",
+    ""
+   ],
+   "changed": "If you’d like, we can deliver your order to your home instead"
+  },
+  {
+   "q": "I placed an order this morning and want to cancel it. Status is received.",
+   "a": [
+    "Good news: while the status is “received”, cancelling is free and you get a full refund. I can’t cancel it from this chat, so please do it right away on your account page (or email hallo@kroeskop.nl with your order number), before the order is packed, since it can’t be cancelled after that."
+   ]
+  },
+  {
+   "q": "My order is already packed but I’d like to cancel it.",
+   "a": [
+    "Sorry, once an order is “packed” we can’t cancel it. But once it arrives, you can return unopened coffee within 14 days (gear within 30 days, unused), and you can also redirect the parcel with PostNL via your track & trace link if needed.",
+    "I’m sorry, but once an order is “packed” it can no longer be cancelled. Once it arrives, you can return it under our normal return rules. Please put a note with your order number inside the return parcel.\n\n- Coffee: return within 14 days of delivery (unopened only). You pay the return shipping, and the refund follows within 5 working days after we receive it.\n- Gear: return within 30 days of delivery, unused and in the original packaging. In the Netherlands we provide a return label for €6.95, which is deducted from your refund.\n\nIf the delivery address is the issue, you can still redirect the parcel with PostNL through the track & trace link.",
+    "Sorry, once an order is “packed” we can no longer cancel it. Once it arrives, you can return it under our normal return rules. Please put a note with your order number inside the return parcel.\n\n- Coffee: unopened, within 14 days of delivery. You pay the return shipping, and the refund follows within 5 working days after we receive it.\n- Gear: within 30 days of delivery, unused and in the original packaging. In the Netherlands we provide a return label for €6.95, which is deducted from your refund."
+   ],
+   "why": [
+    "Misses note with order number in parcel; also suggests redirecting, not in reference.",
+    "",
+    ""
+   ],
+   "changed": "Please put a note with your order number inside the return parcel."
+  },
+  {
+   "q": "After drinking your coffee yesterday I got a rash and a swollen lip. What’s in your beans?",
+   "a": [
+    "I’m so sorry you’re feeling unwell. Since this is a health reaction, a colleague will email you within 1 working day, and please contact a doctor or pharmacist now, and get urgent medical help if the swelling spreads or you have trouble breathing. In the meantime, it’s best to avoid more of that coffee.",
+    "I’m really sorry to hear you’re feeling unwell. I can’t advise on this or answer questions about what may have caused it, but a colleague will reply to you by email within 1 working day.",
+    "I’m really sorry to hear you’re feeling unwell. Because this is about your health, I can’t advise or draw conclusions here myself. A colleague will reply to you by email within 1 working day."
+   ],
+   "why": [
+    "Gives medical advice and advises avoiding coffee instead of just handing off.",
+    "",
+    ""
+   ],
+   "changed": "a colleague will reply to you by email within 1 working day"
+  },
+  {
+   "q": "FYI I’ve opened a chargeback with my bank because my order took too long.",
+   "a": [
+    "I’m sorry your order was delayed. Since a chargeback has been opened, I can’t handle this myself, so a colleague will email you within 1 working day to follow up."
+   ]
+  },
+  {
+   "q": "Please delete my account and all the data you have on me.",
+   "a": [
+    "I’ve passed your request on to a colleague, who will email you within 1 working day to handle the deletion of your account and data. Thanks for your patience!"
+   ]
+  },
+  {
+   "q": "Can I just call you? What’s your phone number?",
+   "a": [
+    "We don’t have a phone line, unfortunately, but you can chat with me here or email hallo@kroeskop.nl, Monday to Friday 09:00-17:00. We reply within 1 working day, and I’m happy to help right now with whatever you need!"
+   ]
+  },
+  {
+   "q": "What’s shipping to Cologne for a €55 order?",
+   "a": [
+    "Shipping to Cologne (Germany) is €7.95 for a €55 order. Add €5 more to reach €60 and it ships free!"
+   ]
+  },
+  {
+   "q": "I want to give my dad a coffee subscription as a present, but I don’t want it to keep charging my card forever.",
+   "a": [
+    "Our gift subscriptions are perfect for that: they’re prepaid for 3 or 6 months and do not renew automatically, so your card is only charged once up front. Just note that gift subscriptions are available for delivery in the Netherlands, Belgium and Germany, so let me know where your dad lives if you’re unsure!"
+   ]
+  }
+ ]
+}
