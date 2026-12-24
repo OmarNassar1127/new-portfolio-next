@@ -13,13 +13,10 @@ const roof = curve([[-0.485, 0.236], [-0.445, 0.29], [-0.375, 0.336], [-0.25, 0.
 const plan = (x) => { const u = Math.abs(x) / 0.5, n = x > 0 ? 4.2 : 6; return (CAR.w / 2) * Math.max(0, 1 - u ** n) ** (1 / (x > 0 ? 2.6 : 3.4)); };
 /** Half the width of the car at a place on its side. */
 function side(x, y) {
-  const b = hood(x);
-  if (y <= b - 0.012 || x > 0.24 || x < -0.48) {
-    const c = (LOW + b) / 2, h = (b - LOW) / 2, v = clamp((y - c) / h, -1, 1), n = 4.2;
-    return plan(x) * (1 - Math.abs(v) ** n) ** (1 / n) * (1 - 0.05 * smooth(0.12, 0.05, y)) + 0;
-  }
-  const r = roof(x), u = clamp((y - b + 0.02) / Math.max(0.001, r - b + 0.02));
-  return glass(x, u);
+  const b = hood(x), c = (LOW + b) / 2, h = (b - LOW) / 2, v = (y - c) / h, n = 4.2, low = Math.abs(v) < 1 ? plan(x) * (1 - Math.abs(v) ** n) ** (1 / n) : 0;
+  if (y < b - 0.02 || x > 0.24 || x < -0.48) return low;
+  const r = roof(x);
+  return Math.max(low, glass(x, clamp((y - b + 0.02) / Math.max(0.001, r - b + 0.02)))); // the outer one of body and glasshouse
 }
 const glass = (x, u) => { const e = clamp(1 - Math.abs((x + 0.12) / 0.372) ** 9) ** (1 / 5), wide = mix(0.196, 0.152, u) * (1 - 0.1 * smooth(0, 0.25, x)); return wide * e * (1 - u ** 7) ** (1 / 7); };
 
@@ -56,14 +53,14 @@ export function carGeometry(fine = false) {
     const rim = new THREE.LatheGeometry([[0.058, 0.025], [0.053, 0.016], [0.03, 0.02], [0, 0.023]].map(([a, b]) => new THREE.Vector2(a, b)), fine ? 40 : 22);
     for (const [g, p] of [[tyre, 2], [rim, 3]]) { g.rotateX((s * Math.PI) / 2); g.translate(x, WHEEL, s * 0.186); if (s < 0) { /* the lathe is closed on the outside both ways */ } wheels.push(tag(g, p)); }
   }
-  const mirror = (s) => { const g = new THREE.SphereGeometry(1, 10, 8); g.scale(0.016, 0.017, 0.024); g.translate(0.135, 0.252, s * 0.222); return tag(g, 4); };
+  const mirror = (s) => { const g = new THREE.SphereGeometry(1, 10, 8); g.scale(0.014, 0.016, 0.026); g.translate(0.128, 0.256, s * 0.212); return tag(g, 4); };
   return mergeGeometries([body, house, ...wheels, mirror(1), mirror(-1)].map((g) => (g.index ? g : g)));
 }
 
 export const DOOR = {front: 0.158, back: -0.1};
 /** The front door, on the -z side, where the street sees it; it turns round its front edge, at x = DOOR.front. */
 export function doorGeometry() {
-  const nx = 12, ny = 22, pos = [], idx = [], at = [];
+  const nx = 14, ny = 40, pos = [], idx = [], at = [];
   const top = (x) => Math.min(roof(x) - 0.014, 0.344, 0.256 + (0.162 - x) * 0.87), // under the roof and behind the front pillar
      P = (i, j, k) => { const x = mix(DOOR.back, DOOR.front, i / nx), y = mix(0.075, top(x), j / ny); return [x, y, -side(x, y) + (k ? 0.02 : -0.0035)]; };
   for (let k = 0; k < 2; k++) for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const p = P(i, j, k); at.push(...p); pos.push(p[0] - DOOR.front, p[1], p[2] + side(DOOR.front, 0.15)); }

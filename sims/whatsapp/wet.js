@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {PLATE} from './town.js';
 
 export function createWet(studio, plate, coarse) {
-  const target = new THREE.WebGLRenderTarget(2, 2, {samples: coarse ? 0 : 2, type: THREE.HalfFloatType}), eye = new THREE.PerspectiveCamera(), matrix = new THREE.Matrix4(), mat = plate.material, first = mat.onBeforeCompile;
+  const target = new THREE.WebGLRenderTarget(2, 2, {type: THREE.HalfFloatType}), eye = new THREE.PerspectiveCamera(), matrix = new THREE.Matrix4(), mat = plate.material, first = mat.onBeforeCompile;
   target.texture.generateMipmaps = true;
   target.texture.minFilter = THREE.LinearMipmapLinearFilter;
   const u = {mirror: {value: target.texture}, mirrorAt: {value: matrix}, rain: {value: 0}, clock: {value: 0}, wet: {value: 1}};
@@ -34,7 +34,7 @@ export function createWet(studio, plate, coarse) {
   const n = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), t = new THREE.Vector3(), up = new THREE.Vector3(), clearColor = new THREE.Color();
   let w = 0;
   return {
-    size(width, height, ratio) { w = Math.round(width * ratio * (coarse ? 0.4 : 0.5)); target.setSize(w, Math.round((w * height) / width)); },
+    size(width, height, ratio) { w = Math.round(width * ratio * (coarse ? 0.36 : 0.4)); target.setSize(w, Math.round((w * height) / width)); },
     /** Takes the picture; hide: things that must not be in it. */
     look(hide, rain, clock) {
       const {renderer, scene, camera} = studio;

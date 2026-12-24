@@ -8,7 +8,7 @@ import {DESK, PLATE, TURN, place} from './town.js';
 
 export const FLIGHT = 1.4, FIELDS = 16, DROPS = 300, NUMBER_Z = 4.55, BRAKE = 0.13;
 export const SEND = T.stop - 2.1, STAY = 2.1; // a message from the visitor leaves; how long the camera stays when it is done
-const P = PLATE.h, Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0), E = new THREE.Euler(0, 0, 0, 'YXZ');
+const P = PLATE.h, Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), E = new THREE.Euler(0, 0, 0, 'YXZ');
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), qd = new THREE.Quaternion();
 const yaw = (q, a) => q.setFromAxisAngle(Y, a);
 /** How far something with speed 1 still slides after the brake at 0. */
@@ -20,13 +20,38 @@ export const lane = new THREE.CatmullRomCurve3([[-2.9, 2.5, 1.0], [-1.7, 2.95, 0
 /** Where card k lies on the table. */
 export const pile = (k) => { const p = k % 3, [x, z] = place(DESK.x + [-0.27, 0.2, 0.36][p], DESK.z + [0.17, 0.2, 0.12][p]); return [x, P + 0.06 + 0.253 + Math.floor(k / 3) * 0.0135, z, [0.12, -0.1, 0.3][p] + (((k * 0.618) % 1) - 0.5) * 0.24]; };
 
-export function createStory(model, widths, big) {
+/** Order out of the rain: when the messages turn to you they also glide into rows, so that every one can be read. */
+function rows(list, widths, big, narrow) {
+  const wide = (m) => 2 * Math.max(...widths[m.i]) * big + 0.075 * big, pitch = 0.425 * big, all = list.filter((m) => m.i), n = narrow ? 19 : 9, share = all.reduce((a, m) => a + wide(m), 0) / n, r = rng(12);
+  const up = [...all].sort((a, b) => a.hang[1] - b.hang[1]), out = [];
+  for (let j = 0; up.length; j++) {
+    const line = [];
+    for (let w = 0; up.length && (w < share - 0.3 || j === n - 1);) { const m = up.shift(); line.push(m); w += wide(m); }
+    line.sort((a, b) => a.hang[0] - b.hang[0]);
+    let x = -line.reduce((a, m) => a + wide(m), 0) / 2;
+    for (const m of line) { const w = wide(m), c = x + w / 2; x += w; m.spot = [c, (narrow ? 1.35 : 1.42) + j * pitch, 0.5 + 0.035 * c * c + (r() - 0.5) * 0.12]; out.push(m); }
+  }
+  for (const m of all) if (m.solved) m.go = m.land - 0.42 - 0.06 * m.spot[1] - 0.1 * m.r3; // from higher up it takes longer
+  return {width: Math.max(...out.map((m) => 2 * Math.abs(m.spot[0]) + wide(m))), top: Math.max(...out.map((m) => m.spot[1]))};
+}
+
+export function createStory(model, widths, big, narrow = false) {
+  const wall = rows(model.list, widths, big, narrow);
   const {list} = model, last = list[0], u = new THREE.Vector3(), w = new THREE.Vector3();
   const R = rng(300), drops = Array.from({length: DROPS}, (_, k) => { const a = R() * 6.283, r = 3.5 * Math.sqrt(R()); return {x: r * Math.cos(a), z: r * Math.sin(a), v: 4.6 + 2.2 * R(), f: R(), s: 0.7 + 0.6 * R(), r: R(), m: Math.floor(k / 3), k: k % 3}; });
 
+  /** Where a message hangs: first where the rain left it, then in its row. */
+  function hangs(m, t, out) {
+    const k = m.spot ? easeInOut((t - T.face - 0.5 * m.r2) / 1.05) : 0;
+    for (let i = 0; i < 3; i++) out[i] = k ? mix(m.hang[i], m.spot[i], k) : m.hang[i];
+    if (k > 0 && k < 1) out[2] += 0.5 * (m.r3 - 0.4) * Math.sin(Math.PI * k); // they pass in front of each other, not through
+    return out;
+  }
+  const H = [0, 0, 0];
+
   /** Fills out[o..o+15]; see bubbles.set for the order. */
   function message(m, t, az, tip, mine, out, o) {
-    const [hx, hy, hz] = m.hang, W = widths[m.i], own = mine === m && m !== last, first = m === last;
+    const [hx, hy, hz] = hangs(m, t, H), W = widths[m.i], own = mine === m && m !== last, first = m === last;
     // the last block of the number is the visitor's, if the agent solved it; it changes places with the one of the opening
     const closer = mine?.solved ? mine : last, final = m === closer, {cell, end} = final ? last : first ? closer : m;
     if (first && t > T.loop - 1.1) t -= T.loop;
@@ -34,10 +59,10 @@ export function createStory(model, widths, big) {
     let x = hx, y = hy, z = hz, size = 1, done = 0, letters = 1, tail = 1, glow = 0;
     // in the rain, and hanging
     if (own && m.sent && t < T.stop) { // from the button, past the camera, up into the rain
-      const k = clamp((t - SEND) / (T.stop - SEND - 0.25)), go = easeOut(k), near = big > 1 ? 2.9 : 2.2;
-      x = hx + Math.sin(az) * near * (1 - go); z = hz + Math.cos(az) * near * (1 - go); y = hy - 0.85 * (1 - go) ** 1.6 + 0.12 * Math.sin(Math.PI * go) * (1 - k); size = clamp((t - SEND) * 9);
+      const k = clamp((t - SEND) / (T.stop - SEND - 0.35)), go = easeInOut(k * 0.5 + 0.5) * 2 - 1, [fx, fy, fz] = m.from;
+      x = mix(fx, hx, go); y = mix(fy, hy, go) + 0.35 * Math.sin(Math.PI * go) * (1 - go); z = mix(fz, hz, go); size = mix(0.35, 1, clamp((t - SEND) * 3.5));
     }
-    else { y = hy - m.speed * (slide(s) - BRAKE); if (y > (first ? 3.2 : 7.4)) size = 0; }
+    else { y = hy - m.speed * (slide(s) - BRAKE); if (s < 0 && y > (first ? 3.2 : 7.4)) size = 0; }
     if (!first && t < T.rain) size = 0;
     const bob = s > 0 ? 0.014 * Math.sin(t * 1.7 + m.r * 6) * smooth(0, 1.2, s) : 0;
     y += bob;
@@ -59,7 +84,7 @@ export function createStory(model, widths, big) {
         if (g.what === 'answer') yaw(qc, g.yaw + Math.PI); else yaw(qc, TURN + g.turn).multiply(qd.setFromAxisAngle(X, Math.PI / 2));
         qa.slerp(qc, fold);
         bx = mix(bx, g.box[0], fold); by = mix(by, g.box[1], fold); bz = mix(bz, g.box[2], fold); corner = mix(corner, 0.012, fold);
-        letters = 1 - smooth(0.25, 0.6, fold); tail = letters;
+        letters = 1 - smooth(0.04, 0.28, fold); tail = letters;
         if (after > 0) { const hit = Math.exp(-9 * after) * Math.cos(22 * after); size = 1 + 0.3 * hit; if (g.what === 'answer') letters = -smooth(0, 0.12, after); glow = g.what === 'answer' ? 2.2 : 1.2 * Math.exp(-2 * after); }
       }
       // up again and into the number
@@ -69,7 +94,7 @@ export function createStory(model, widths, big) {
         const top = Math.max(y, cy) + (final ? 0.8 : 0.9 + 0.5 * m.r3), arc = 4 * lift * (1 - lift);
         x = mix(x, cx, go); z = mix(z, cz, go);
         if (final) y = n < 0.5 ? mix(y, cy + 0.74, easeInOut(n / 0.5)) : mix(cy + 0.74, cy, lastFall((n - 0.5) / 0.5)); else { y = mix(y, cy, go) + (top - Math.max(y, cy)) * arc * (1 - 0.35 * go); }
-        yaw(qc, Math.PI + cell.turn); qa.slerp(qc, smooth(0, 0.7, lift));
+        yaw(qc, Math.PI + cell.turn); if (cell.roll) qc.multiply(qd.setFromAxisAngle(Z, -cell.roll)); qa.slerp(qc, smooth(0, 0.7, lift));
         const b = smooth(0.05, 0.6, lift); bx = mix(bx, CUBE / 2, b); by = mix(by, CUBE / 2, b); bz = mix(bz, CUBE / 2, b); corner = mix(corner, 0.024, b); glow *= 1 - b; if (letters < 0) letters *= 1 - b;
         if (n >= 1) { const c = t - end; size = 1 + 0.32 * Math.exp(-8 * c) * Math.cos(20 * c); y = cy + jump(t - T.done, cell.y); }
         // and back into the sky, as the next rain
@@ -113,7 +138,7 @@ export function createStory(model, widths, big) {
     v = s < 0 ? 1 : Math.exp(-s / BRAKE);
     const wobble = s > 0 ? 0.35 * Math.exp(-5 * s) * Math.sin(26 * s) : 0;
     let size = r * mix(1.45, 1, v), stretch = mix(1 + wobble, 6.5, v), hot = 0;
-    const g = easeInOut((t - dots) / 0.8);
+    const g = easeInOut((t - dots) / 0.9);
     if (g > 0) {
       const o = d.m * FIELDS, tb = t - dots - 0.62 - d.k * 0.13, beat = tb > 0 && t < m.flip ? Math.max(0, Math.sin(tb * 8.6)) ** 1.5 : 0, inn = easeInOut((t - m.flip + 0.16) / 0.26);
       q.set(at[o + 3], at[o + 4], at[o + 5], at[o + 6]); if (t > m.flip) q.setFromEuler(E.set(-tip * 0.75, az, 0));
@@ -125,5 +150,5 @@ export function createStory(model, widths, big) {
     }
     out[0] = x; out[1] = y; out[2] = z; out[3] = size; out[4] = stretch; out[5] = hot;
   }
-  return {message, drop, drops};
+  return {message, drop, drops, hangs, wall};
 }

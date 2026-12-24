@@ -90,7 +90,7 @@ export function createBubbles(studio, list, {coarse, big = 1}) {
   mesh.customDepthMaterial.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${HEAD}`).replace('#include <begin_vertex>', BODY); };
 
   const tones = {raw: new THREE.Color(), solved: new THREE.Color(), person: new THREE.Color()}, col = new THREE.Color();
-  studio.onLook((look) => { tones.raw.set(look.dark ? '#f4f3eb' : look.piece.raw); tones.solved.set(look.piece.real); tones.person.set(look.dark ? '#77766f' : '#d3d2cb'); u.heat.value = look.dark ? 0.55 : 0.16; });
+  studio.onLook((look) => { tones.raw.set(look.dark ? '#f4f3eb' : look.piece.raw); tones.solved.set(look.piece.real); tones.person.set(look.dark ? '#8d8c84' : '#d3d2cb'); u.heat.value = look.dark ? 0.55 : 0.16; });
   const v = new THREE.Vector3(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), m4 = new THREE.Matrix4();
   return {
     mesh, widths, big,

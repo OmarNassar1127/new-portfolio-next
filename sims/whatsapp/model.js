@@ -20,8 +20,8 @@ export const T = {
   dots: 9.55,
   flipAll: 11.0,
   flipped: 12.3,
-  part: 12.35, // what the agent cannot solve steps aside
-  go: 13.3, // the rain falls on
+  part: 12.6, // what the agent cannot solve steps aside
+  go: 13.5, // the rain falls on
   landed: 16.2,
   desk: 15.2, // the first one reaches the person
   desked: 18.4,
@@ -32,15 +32,16 @@ export const T = {
   loop: 26.6,
 };
 
-/** 55% out of exactly 55 blocks, one deep: 20 + 20 + 15. The % is drawn for this number: every solved conversation has a place. */
-const PERCENT = ['##...', '##..#', '...#.', '...#.', '..#..', '.#...', '.#.##', '#..##'];
+/** 55% out of exactly 55 blocks, one deep: 20 + 20 for the fives, and 15 for the %: two dots of four and a stroke of seven. */
 export function cells55() {
-  const cells = numberCells('55 ', {deep: 1}), left = Math.min(...cells.map((c) => c.x)), r = rng(15);
-  PERCENT.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') cells.push({x: left + 12 + i, y: 7 - j, z: 0, k: r(), tone: r() * 2 - 1, turn: (r() - 0.5) * 0.045}); }));
-  for (const c of cells) c.x -= left + 8; // seventeen wide, the middle at 0
+  const cells = numberCells('55 ', {deep: 1}), left = Math.min(...cells.map((c) => c.x)), r = rng(15), lean = 0.46;
+  const add = (x, y, roll = 0) => cells.push({x: left + 12 + x, y, z: 0, k: r(), tone: r() * 2 - 1, turn: (r() - 0.5) * 0.045, roll});
+  for (const [x, y] of [[0, 6], [4.3, 0]]) for (const i of [0, 1]) for (const j of [0, 1]) add(x + i, y + j);
+  for (let i = 0; i < 7; i++) add(2.65 + (i - 3) * 1.09 * Math.sin(lean), 3.45 + (i - 3) * 1.09 * Math.cos(lean), -lean);
+  for (const c of cells) c.x -= left + 8.65; // the middle at 0
   cells.sort((a, b) => a.y - b.y || a.k - b.k);
   // the last one to fall: the top corner of the second 5, in the middle of the picture
-  cells.push(...cells.splice(cells.findIndex((c) => c.y === 7 && c.x === 2), 1));
+  cells.push(...cells.splice(cells.findIndex((c) => c.y === 7 && Math.abs(c.x - 1.35) < 0.01), 1));
   return cells;
 }
 

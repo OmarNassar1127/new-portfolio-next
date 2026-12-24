@@ -9,7 +9,7 @@ export function createCars(studio, coarse) {
   for (const [fine, count] of [[true, 1], [false, n - 1]]) {
     const g = carGeometry(fine), d = doorGeometry(), state = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3), color = () => new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3);
     g.setAttribute('state', state); d.setAttribute('state', state);
-    const body = studio.many(g, mat, count), flap = studio.many(d, door, count);
+    const body = studio.many(g, mat, count, {take: false}), flap = studio.many(d, door, count, {take: false}); // their own shade is too fine for the shade map: it would crawl over the paint
     body.instanceColor = color(); flap.instanceColor = body.instanceColor;
     one.push({body, flap, state, hinge: d.hinge});
   }

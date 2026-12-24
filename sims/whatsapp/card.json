@@ -6,21 +6,21 @@
       "key": "solved",
       "value": 55,
       "after": "%",
-      "label": "solved without a person",
+      "label": "solved alone",
       "hot": true
     },
     {
       "key": "person",
       "value": 45,
       "after": "%",
-      "label": "go to a person"
+      "label": "to a person"
     },
     {
       "value": "70%+",
-      "label": "by the in-app agent that came next"
+      "label": "in-app agent"
     }
   ],
-  "note": "The film shows 100 conversations: 55 orange, 45 for a person. The messages are made up, the numbers are real.",
+  "note": "Of every 100 conversations the agent solves 55 alone. The in-app agent that came next solves over 70%. The messages are made up, the numbers are real.",
   "button": "Send a message",
   "hint": "Drag to turn it. Tap a message to follow it.",
   "alt": "An animation. Rain falls on a small Dutch square with rental cars, and with the rain fall 100 messages from customers. In mid air the rain stops, all messages turn to you, and three dots under each show that the agent is typing. Then every message flips to its answer. The 55 orange ones fall and become an extra day on a booking, a free car or a lit window. The other 45 fly in a line to a person at a desk. At the end the 55 orange pieces build 55%."

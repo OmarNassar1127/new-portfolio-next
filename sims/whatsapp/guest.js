@@ -10,10 +10,11 @@ import {CARS, DESK, PLATE, TURN, place} from './town.js';
 const TURNS = ['Is there a car free/this weekend?', 'I left my bag/in the car', 'One extra day/please', 'Can I drive it/to Belgium?', 'Can I talk to/a human?', 'Mag ik de auto een/dag langer houden?', 'Can we bring it back/tomorrow instead?', 'Er brandt een/rood lampje', 'Mag de hond mee?'];
 const DONE = {extend: 'It checked the car, then changed the booking.', free: 'It looked, and found a car that is free.', answer: 'Answered. Nobody had to pick up a phone.', person: 'This one needs a person. It goes to the desk.'};
 
-export function createGuest({list}, narrow) {
+export function createGuest({list}, story, narrow) {
   const was = list.map((m) => ({go: m.go, land: m.land, queue: m.queue})), desk = place(DESK.x, DESK.z), q = new THREE.Quaternion(), o = new THREE.Vector3(), d = new THREE.Vector3();
+  const hide = new Float32Array(list.length);
   let mine = null, next = 0;
-  const back = () => { list.forEach((m, i) => Object.assign(m, was[i], {sent: false})); mine = null; };
+  const back = () => { list.forEach((m, i) => Object.assign(m, was[i], {sent: false, from: [0, 1, 6]})); mine = null; };
   /** m comes up first among its kind; the one that was first takes its place. */
   function choose(m, sent) {
     back();
@@ -30,7 +31,7 @@ export function createGuest({list}, narrow) {
     get until() { return mine ? mine.land + STAY : 0; },
     /** Where the camera stands at t: in front of the message, then in front of what it does. */
     camera(t, at) {
-      const [x, y, z] = mine.hang, g = mine.goal, k = easeInOut((t - mine.go + 0.1) / (mine.land - mine.go + 0.5)), a = -0.2 + 0.3 * smooth(SEND, T.flipped, t);
+      const [x, y, z] = story.hangs(mine, t, [0, 0, 0]), g = mine.goal, k = easeInOut((t - mine.go + 0.1) / (mine.land - mine.go + 0.5)), a = -0.2 + 0.3 * smooth(SEND, T.flipped, t);
       const up = narrow ? [1.35, 1.72] : [2.7, 1.26];
       let to;
       if (!mine.solved) { // along with the card, all the way to the table
@@ -48,17 +49,18 @@ export function createGuest({list}, narrow) {
       if (t > T.stop) return 'The rain stops. The agent reads them all.';
       return mine.sent ? 'There goes your message.' : 'You follow this one.';
     },
-    /** Makes room: a message between the camera and the visitor's one gets small. */
-    clear(at, camera, k) {
+    /** Makes room: a message between the camera and the visitor's one shrinks away, and comes back later. */
+    clear(at, camera, on, dt) {
+      if (!mine) { hide.fill(0); return; }
       const j = mine.i * FIELDS, c = camera.position;
       d.set(at[j] - c.x, at[j + 1] - c.y, at[j + 2] - c.z);
       const far = d.length(); d.divideScalar(far);
       for (let i = 0; i < list.length; i++) {
-        if (i === mine.i) continue;
         const p = i * FIELDS, x = at[p] - c.x, y = at[p + 1] - c.y, z = at[p + 2] - c.z, s = x * d.x + y * d.y + z * d.z;
-        if (s > far + 0.35 || s < 0) continue;
-        const aside = Math.hypot(x - d.x * s, y - d.y * s, z - d.z * s) / Math.max(0.3, s), gone = k * (1 - smooth(0.16, 0.34, aside) * smooth(far * 0.35, far * 0.6, s));
-        const left = smooth(0.2, 1, 1 - gone); at[p + 14] *= left; at[p + 13] *= left;
+        const aside = Math.hypot(x - d.x * s, y - d.y * s, z - d.z * s) / Math.max(0.3, s), want = on && i !== mine.i && s < far + 0.35 && s > 0 && (aside < 0.27 || s < far * 0.45) ? 1 : 0;
+        hide[i] += (want - hide[i]) * Math.min(1, dt * 9);
+        if (Math.abs(want - hide[i]) < 0.03) hide[i] = want;
+        at[p + 14] *= 1 - hide[i]; at[p + 13] *= 1 - hide[i];
       }
     },
     /** The message under a line of sight, or null. */

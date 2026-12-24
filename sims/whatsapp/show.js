@@ -31,13 +31,13 @@ const SEEK = 0.7; // seconds things take to get somewhere else after a jump in t
 
 export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
   const studio = createStudio(canvas, {dark, coarse}), city = buildCity(studio, coarse), cars = createCars(studio, coarse), desk = createDesk(studio), bookings = createBookings(studio);
-  const model = createMessages(narrow), {list} = model, N = list.length, big = narrow ? 1.04 : 0.9, bubbles = createBubbles(studio, list, {coarse, big}), story = createStory(model, bubbles.widths, big);
+  const model = createMessages(narrow), {list} = model, N = list.length, big = narrow ? 1.04 : 0.9, bubbles = createBubbles(studio, list, {coarse, big}), story = createStory(model, bubbles.widths, big, narrow);
   const wet = createWet(studio, city.plate, coarse), floor = studio.scene.children.filter((o) => o.geometry?.type === 'PlaneGeometry'), hidden = [city.plate, ...floor];
-  const width = 17 * CELL, home = place(DESK.x, DESK.z), view = createView(studio, {keys: cameraKeys(list[0].hang, home, width, narrow), loop: T.loop});
+  const width = 18.3 * CELL, home = place(DESK.x, DESK.z), view = createView(studio, {keys: cameraKeys(list[0].hang, home, width, narrow, story.wall), loop: T.loop});
   const at = new Float32Array(N * FIELDS), old = new Float32Array(N * FIELDS), rain = new Float32Array(DROPS * 6), oldRain = new Float32Array(DROPS * 6), D = new Float32Array(6);
-  const guest = createGuest(model, narrow), ofCar = CARS.map((c) => list.find((m) => m.goal.car === c.i)), land = [], leave = [], lift = new Float32Array(N), mouse = {x: 0, y: 0, on: false, k: 0};
+  const guest = createGuest(model, story, narrow), ofCar = CARS.map((c) => list.find((m) => m.goal.car === c.i)), land = [], leave = [], lift = new Float32Array(N), mouse = {x: 0, y: 0, on: false, k: 0};
   const times = () => ofCar.forEach((m, i) => { land[i] = m.land; const closer = guest.mine?.solved ? guest.mine : list[0]; leave[i] = (m === closer ? list[0].end - 1.7 : m === list[0] ? closer.end - FLIGHT : m.end - FLIGHT) + 0.05; });
-  let t = 0, sought = SEEK, along = false, near = 0; // along: the camera goes with the visitor's message
+  let t = 0, sought = SEEK, along = false, step = 1; // step: seconds since the last picture; along: the camera goes with the visitor's message
   times();
 
   // the drops: dark steel in the rain, orange as the three dots of somebody who types
@@ -54,6 +54,9 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     for (const h of [...hands, dial]) h.instanceMatrix.needsUpdate = true;
   }
 
+  // a town full of surfaces: a little less fine shade on each keeps it smooth (light.js asks for 20 looks per point)
+  if (!coarse) studio.scene.traverse((o) => { for (const m of [o.material].flat()) if (m?.defines?.SHADOW_TAPS) m.defines.SHADOW_TAPS = 13; });
+
   const seek = (to) => { old.set(at); oldRain.set(rain); sought = 0; t = to; };
   /** The seconds that count for things that only move while time runs: they stop with the rain. */
   const lived = () => (t < T.stop ? t : t < T.go ? T.stop + 0.12 * (1 - Math.exp(-(t - T.stop) / 0.12)) : t - T.go + T.stop + 0.12);
@@ -67,11 +70,11 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
   function pose() {
     const e = clamp(sought / SEEK), k = easeInOut(e), az = view.azimuth, tip = view.now[4], s = lived();
     for (let i = 0; i < N; i++) story.message(list[i], t, az, tip, guest.mine, at, i * FIELDS);
-    if (near > 0.01 && guest.mine) guest.clear(at, studio.camera, near * (1 - smooth(guest.mine.go, guest.mine.land, t)));
+    guest.clear(at, studio.camera, along && t < guest.mine.land - 0.2, step);
     for (let i = 0; i < N; i++) if (lift[i] > 0.01) at[i * FIELDS + 14] *= 1 + 0.13 * lift[i];
     for (let i = 0; i < DROPS; i++) { story.drop(i, t, az, tip, at, D); rain.set(D, i * 6); }
     if (e < 1) {
-      for (let i = 0; i < N; i++) { const o = i * FIELDS, a = old[o + 14] < 0.01, b = at[o + 14] < 0.01; let dot = 0; for (let j = 3; j < 7; j++) dot += old[o + j] * at[o + j]; for (let j = 0; j < FIELDS; j++) { if (j === 14) at[o + j] = mix(old[o + j], at[o + j], k); else if (a) continue; else if (b) at[o + j] = old[o + j]; else at[o + j] = mix(j > 2 && j < 7 && dot < 0 ? -old[o + j] : old[o + j], at[o + j], k); } }
+      for (let i = 0; i < N; i++) { if (guest.mine?.sent && guest.mine.i === i && t < T.stop) continue; const o = i * FIELDS, a = old[o + 14] < 0.01, b = at[o + 14] < 0.01; let dot = 0; for (let j = 3; j < 7; j++) dot += old[o + j] * at[o + j]; for (let j = 0; j < FIELDS; j++) { if (j === 14) at[o + j] = mix(old[o + j], at[o + j], k); else if (a) continue; else if (b) at[o + j] = old[o + j]; else at[o + j] = mix(j > 2 && j < 7 && dot < 0 ? -old[o + j] : old[o + j], at[o + j], k); } }
       for (let i = 0; i < DROPS; i++) { const o = i * 6, a = oldRain[o + 3] < 1e-4; for (let j = 0; j < 6; j++) rain[o + j] = a && j !== 3 ? rain[o + j] : mix(oldRain[o + j], rain[o + j], k); }
     }
     if (mouse.k > 0.01) part();
@@ -112,8 +115,12 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
   }
 
   function depart(m, sent) {
-    view.cut();
     if (m) guest.pick(m, sent); else guest.send();
+    if (sent) { // it leaves from the button: right below, on a phone in the middle
+      const {origin: o, direction: d} = view.ray(narrow ? 0.5 : 0.89, 0.92), far = Math.min(2.3, view.distance * 0.6);
+      guest.mine.from = [o.x + d.x * far, o.y + d.y * far, o.z + d.z * far];
+    }
+    view.cut();
     times();
     along = true;
     seek(sent ? SEND : t);
@@ -133,7 +140,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
       t += dt * (along && t > T.stop + 0.4 && t < T.flipAll ? 1.35 : 1);
       if (t >= T.loop) { t -= T.loop; guest.back(); times(); along = false; }
       if (along && t > guest.until) leave2();
-      near += ((along ? 1 : 0) - near) * Math.min(1, dt * 4);
+      step = dt;
       sought += dt;
       view.play(dt);
       mouse.k += ((mouse.on && !view.held ? 1 : 0) - mouse.k) * Math.min(1, dt * 7);
@@ -142,7 +149,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
       draw();
     },
     /** Jumps to one moment and draws it (stills, tests). */
-    at(time) { t = time; sought = SEEK; if (!along || t < SEND) { along = false; near = 0; guest.back(); times(); } view.settle(); draw(); },
+    at(time) { t = time; sought = SEEK; if (!along || t < SEND) { along = false; guest.back(); times(); } step = 1; view.settle(); draw(); },
     get time() { return t; },
     /** The totals stand until the answers start to land; then they are counted again. */
     get counts() { return t < T.go ? TOTAL : countsAt(list, t); },
@@ -156,7 +163,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     /** For looking around while building: any camera, any moment. */
     look(k) { along = false; const keep = view.place; view.place = (a, b, j) => keep(a, k ?? b, j); view.settle(); draw(); view.place = keep; },
     /** For tests: the visitor's message at a moment. */
-    ride(n, time) { for (let i = 0; i < n; i++) guest.send(); times(); along = true; near = 1; t = time; sought = SEEK; view.settle(); draw(); draw(); },
+    ride(n, time) { for (let i = 0; i < n; i++) guest.send(); guest.mine.from ??= [0, 1, 6]; times(); along = true; step = 1; t = time; sought = SEEK; view.settle(); draw(); draw(); },
     grab: view.grab, drag: view.drag, release: view.release,
     setDark: studio.setDark, warm: studio.warm,
     size(w, h, ratio) { studio.size(w, h, ratio, narrow ? 0.055 : 0); wet.size(w, h, ratio); },

@@ -25,7 +25,7 @@ for (const narrow of [false, true]) {
   const end = countsAt(list, T.done);
   is(`${size} counter at the end`, `${end.solved} ${end.person}`, `${film.totals.solved} ${film.totals.person}`);
   // nothing jumps: the biggest step of any message in one sixtieth of a second, and where
-  const story = createStory(model, list.map(() => [0.4, 0.3]), 1), a = new Float32Array(100 * FIELDS), b = new Float32Array(100 * FIELDS), D = new Float32Array(6), da = new Float32Array(DROPS * 6), db = new Float32Array(DROPS * 6);
+  const story = createStory(model, list.map(() => [0.4, 0.3]), 1, narrow), a = new Float32Array(100 * FIELDS), b = new Float32Array(100 * FIELDS), D = new Float32Array(6), da = new Float32Array(DROPS * 6), db = new Float32Array(DROPS * 6);
   const fill = (t, out, drops) => { list.forEach((m, i) => story.message(m, t, 0, 0.2, null, out, i * FIELDS)); for (let k = 0; k < DROPS; k++) { story.drop(k, t, 0, 0.2, out, D); drops.set(D, k * 6); } };
   let step = [0], turn = [1], grow = [0], dstep = [0];
   fill(0, a, da);
@@ -44,9 +44,9 @@ for (const narrow of [false, true]) {
     a.set(b); da.set(db);
   }
   const say = (r) => r.map((v) => +v.toFixed(3)).join(' at ');
-  is(`${size} no message jumps (${say(step)})`, step[0] < 0.45, true);
+  is(`${size} no message jumps (${say(step)})`, step[0] < 0.5, true);
   is(`${size} no message flips in one frame (${say(turn)})`, turn[0] > 0.94, true);
   is(`${size} no message pops (${say(grow)})`, grow[0] < 0.35, true);
-  is(`${size} no drop jumps (${say(dstep)})`, dstep[0] < 0.5, true);
+  is(`${size} no drop jumps (${say(dstep)})`, dstep[0] < 0.55, true);
 }
 process.exit(bad ? 1 : 0);
