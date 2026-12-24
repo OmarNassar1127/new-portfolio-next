@@ -1,5 +1,5 @@
 // The show: puts the machine, the number, the balls and the camera on the stage, and lets the visitor in. The film is a
-// pure function of its time, so "fire all 50" can simply wind it back. A caught ball is laid over it, in slow motion.
+// pure function of its time, so "ask all 50" can simply wind it back. A caught ball is laid over it, in slow motion.
 import * as THREE from 'three';
 import {createBalls, volleyAt, wheelAt} from './balls.js';
 import {cameraKeys, opening} from './camera.js';
@@ -163,6 +163,8 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     get caption() { const o = caught.open; return o && !o.shut ? (narrow ? '' : o.story.say) : wind ? '' : CAPTIONS.find(([s]) => t >= s)[1]; },
     get inside() { return !!caught.open && !caught.open.shut; },
     press: fire, tap, leave, take, edges: () => caught.edges(),
+    /** How far the first message reaches from the middle of the picture: left, right, up and down as shares of it (for the test). */
+    greeting() { const {group, size: [w, h]} = caught.first, all = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => v.set((x * w) / 2, (y * h) / 2, 0.03).applyMatrix4(group.matrixWorld).project(studio.camera).toArray()); return {left: Math.min(...all.map((q) => q[0])) / 2, right: Math.max(...all.map((q) => q[0])) / 2, down: Math.min(...all.map((q) => q[1])) / 2, up: Math.max(...all.map((q) => q[1])) / 2}; },
     over: (x, y) => !!caught.open || ballAt(x, y, 0.02) >= 0,
     grab() { view.grab(); idle = 0; }, drag(dx, dy, dt) { view.drag(dx, dy, dt); idle = 0; }, release: view.release,
     hover(x, y, on) { mouse.x = x; mouse.y = y; mouse.on = on; },

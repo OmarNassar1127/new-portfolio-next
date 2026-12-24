@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
-import {T} from './film.js';
+import {T, film} from './film.js';
 import {open} from '../shared-cards/tools/browser.mjs';
 
 const [html] = process.argv.slice(2);
@@ -22,10 +22,10 @@ for (const kind of ['laptop', 'phone']) {
   await tap(box.x + box.width * spot[0], box.y + box.height * spot[1]); await p.waitForTimeout(1600);
   let s = await st(); ok('a tap catches it', s.inside && s.press === 'Back to the machine', phone ? '' : s.caption);
   const t0 = s.t; await p.waitForTimeout(1000); s = await st(); ok('the world slows down', s.t - t0 < 0.08, `${(s.t - t0).toFixed(3)} s in 1 s`);
-  await p.locator('.press').click(); await p.waitForTimeout(900); s = await st(); ok('the button lets go', !s.inside && s.press === 'Fire all 50');
+  await p.locator('.press').click(); await p.waitForTimeout(900); s = await st(); ok('the button lets go', !s.inside && s.press === 'Ask all 50');
   await at(T.still + 0.1); await tap(box.x + box.width * spot[0], box.y + box.height * spot[1]); await p.waitForTimeout(900); await tap(box.x + box.width * 0.5, box.y + box.height * 0.6); await p.waitForTimeout(900); ok('a second tap lets go too', !(await st()).inside);
-  await at(T.back2 - 0.3); await p.waitForTimeout(200); await p.locator('.press').click(); await p.waitForTimeout(1500); s = await st(); ok('fire: the film is back at the first volley', s.t > T.fire1 - 0.2 && s.t < T.fire1 + 0.8, s.t.toFixed(2));
-  ok('fire: the first number starts at zero', s.n[0] < 5, s.n.join());
+  await at(T.back2 - 0.3); await p.waitForTimeout(200); await p.locator('.press').click(); await p.waitForTimeout(1500); s = await st(); ok('ask all 50: the film is back at the first volley', s.t > T.fire1 - 0.2 && s.t < T.fire1 + 0.8, s.t.toFixed(2));
+  ok('ask all 50: the first number starts at zero', s.n[0] < 5, s.n.join());
   await at(T.back3 - 0.4); await p.waitForTimeout(700); s = await st(); ok('end of the film: 40, 50, 47', s.n.join() === '40,50,47', s.n.join());
   ok('touch-action is pan-y', (await p.evaluate(() => getComputedStyle(document.querySelector('.film')).touchAction)) === 'pan-y');
   if (!phone) {
@@ -48,6 +48,13 @@ for (const kind of ['laptop', 'phone']) {
   await browser.close();
 }
 { const {browser, page: p} = await open(html, {quiet: true}); await p.waitForTimeout(300); const a = await p.evaluate((keys) => [CARDS[0].running, ...keys.map((k) => document.querySelector(`[data-count=${k}]`).textContent)], NUMBERS); ok('no motion wanted: one still, true totals', a.join() === 'false,40,50,47', a.join()); await p.click('.press'); await p.waitForTimeout(500); ok('and it moves when asked', await p.evaluate(() => CARDS[0].running)); await browser.close(); }
+{ // the question that opens the film can be read: on phones while it hangs there, and in the still, of which a phone shows only the middle
+  for (const [name, width, height, seen] of [['phone 361x458', 361, 458, 361], ['phone 361x528', 361, 528, 361], ['phone 288x400', 288, 400, 288], ['still on a phone', 1560, 600, 410]]) {
+    const {browser, page: p} = await open(html, {width, height, bare: true, quiet: true}), e = await p.evaluate(([from, to]) => { const h = CARDS[0].show, all = []; for (let t = from; t <= to; t += 0.1) { h.at(t); all.push(h.greeting()); } return {side: Math.max(...all.map((q) => Math.max(-q.left, q.right))), high: Math.max(...all.map((q) => Math.max(-q.down, q.up)))}; }, width > 900 ? [film.first, film.first] : [0, T.ball]);
+    ok(`${name}: the first question is whole`, e.side * width < seen / 2 - 4 && e.high < 0.5, `${(seen / 2 - e.side * width).toFixed(0)} px left at the side`);
+    await browser.close();
+  }
+}
 { // the way Mission Control shows it: a sandboxed iframe without same-origin
   const f = path.join(os.tmpdir(), 'tuning-frame.html'); fs.writeFileSync(f, `<body style="margin:0"><iframe sandbox="allow-scripts" style="border:0;width:100vw;height:100vh" srcdoc="${fs.readFileSync(html, 'utf8').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></iframe>`);
   const {webkit} = createRequire(path.join(os.homedir(), '.claude/skills/shot/shot.mjs'))('playwright');

@@ -88,8 +88,8 @@ export function createCatch(studio, narrow) {
   const camera = studio.camera, REACH = H / 2 / Math.tan((camera.fov * Math.PI) / 360), at = new THREE.Vector3(), from = new THREE.Vector3();
   const api = {
     get open() { return open; },
-    /** The slab of the first question, which opens the film. */
-    greet(place) { const [w, h, ratio] = area, unit = h / place.h; place.size = question(opening, QUESTIONS[FIRST].q, narrow ? w * 0.86 : Math.min(w * 0.5, h * 1.02), narrow ? w / 15 : clamp(h / 14.5, 20, 48), unit, ratio, 'Customer'); },
+    /** The slab of the first question, which opens the film. In a wide picture it is small enough for the middle of the still, because a phone cuts the sides off. */
+    greet(place) { const [w, h, ratio] = area, unit = h / place.h; place.size = question(opening, QUESTIONS[FIRST].q, narrow ? w * 0.86 : Math.min(w * 0.5, h * 0.632), narrow ? w / 15 : clamp(h / 19.8, 16, 38), unit, ratio, 'Customer'); },
     first: opening,
     size(w, h, ratio) { area = [w, h, Math.min(ratio, 2)]; draw(); },
     take(i) { open = {i, k: 0, story: story(i), shut: false}; draw(); return open; },

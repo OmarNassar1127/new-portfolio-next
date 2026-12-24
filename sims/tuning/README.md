@@ -17,7 +17,7 @@ Status: mockup, not on the site. The parts that all cards share are in `../share
 | `slab.js`, `catch.js` | A ball that unfolds into a message, and the words of a caught ball |
 | `camera.js`, `show.js` | The camera, the captions, and what the visitor can do |
 
-All positions are functions of the time of the film. "Fire all 50" runs the time backwards to the first volley.
+All positions are functions of the time of the film. "Ask all 50" runs the time backwards to the first volley.
 
 ```
 node sims/tuning/check.mjs                      # counts what moves, compares it with the recorded run

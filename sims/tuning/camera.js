@@ -2,10 +2,10 @@
 import {T} from './film.js';
 import {WIDTH} from './wall.js';
 
-/** Where the first message stands, and how the camera sees it. at: its place in that picture, from the middle. */
+/** Where the first message stands, and how the camera sees it. at: its place in that picture, from the middle. A wide picture has the machine on the left, the question in the middle and the number on the right: a phone shows only the middle of the still. */
 export const opening = (rig, narrow) => (narrow
   ? {p: [rig.stand[0] + 1.27, 1.62, rig.stand[2] + 1.13], yaw: rig.home - 0.35, close: [1.85, 2.1], at: [-0.12, 0.02]}
-  : {p: [rig.stand[0] + 0.72, 1.57, rig.stand[2] + 1.16], yaw: rig.home - 0.3, close: [3.5, 1.58], at: [-0.72, 0.09]});
+  : {p: [rig.stand[0] + 1.510, 1.57, rig.stand[2] + 0.550], yaw: rig.home - 0.3, close: [3.5, 1.58], at: [0, 0.07]});
 
 /** [t, x, y, z of what we look at, angle round, angle up, width, height] */
 export const cameraKeys = (rig, wallZ, ask, narrow) => {
