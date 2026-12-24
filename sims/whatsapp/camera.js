@@ -7,7 +7,7 @@ import {NUMBER_Z} from './story.js';
 export function cameraKeys(hero, desk, width, narrow, wall) {
   const [x, , z] = hero, end = ending(narrow, width), n = narrow, all = wall.width + 0.5; // on a laptop every message must fit
   return [
-    [0.3, x + (n ? 0.06 : 0.16), n ? 0.62 : 0.5, z + 0.1, 0.62, 0.13, n ? 1.02 : 1.9, n ? 1.46 : 0.9],
+    [0.3, x + (n ? 0.06 : 0.02), n ? 0.62 : 0.56, z + (n ? 0.1 : 0.02), 0.62, 0.13, n ? 1.06 : 1.9, n ? 1.46 : 1.3], // on a laptop from further back: a phone cuts its still out of the middle of this moment
     [T.check, x + (n ? 0.06 : 0.16), n ? 0.6 : 0.47, z + 0.1, 0.42, 0.2, n ? 1.06 : 1.95, n ? 1.5 : 0.94],
     [T.flip + 0.6, x + (n ? 0.06 : 0.16), n ? 0.64 : 0.61, z + 0.1, 0.24, 0.22, n ? 1.08 : 2.1, n ? 1.52 : 1.1],
     [T.drop, x + (n ? 0.08 : 0.16), n ? 0.6 : 0.58, z + 0.12, 0.2, 0.25, n ? 1.08 : 2.1, n ? 1.5 : 1.1],

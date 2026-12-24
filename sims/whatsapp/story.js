@@ -7,7 +7,7 @@ import {T} from './model.js';
 import {DESK, PLATE, TURN, place} from './town.js';
 
 export const FLIGHT = 1.4, FIELDS = 16, DROPS = 300, NUMBER_Z = 4.55, BRAKE = 0.13;
-export const SEND = T.stop - 2.1, STAY = 2.1; // a message from the visitor leaves; how long the camera stays when it is done
+export const SEND = T.stop - 2.1, STAY = 2.1, RISE = 1.5; // a message from the visitor leaves; how long the camera stays when it is done; seconds from the button to its place
 const P = PLATE.h, Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), E = new THREE.Euler(0, 0, 0, 'YXZ');
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), qd = new THREE.Quaternion();
 const yaw = (q, a) => q.setFromAxisAngle(Y, a);
@@ -59,8 +59,9 @@ export function createStory(model, widths, big, narrow = false) {
     let x = hx, y = hy, z = hz, size = 1, done = 0, letters = 1, tail = 1, glow = 0;
     // in the rain, and hanging
     if (own && m.sent && t < T.stop) { // from the button, past the camera, up into the rain
-      const k = clamp((t - SEND) / (T.stop - SEND - 0.35)), go = easeInOut(k * 0.5 + 0.5) * 2 - 1, [fx, fy, fz] = m.from;
-      x = mix(fx, hx, go); y = mix(fy, hy, go) + 0.35 * Math.sin(Math.PI * go) * (1 - go); z = mix(fz, hz, go); size = mix(0.35, 1, clamp((t - SEND) * 3.5));
+      // m.from goes up through the picture, wherever the camera flies (show.js); at the end it is the place where the message hangs
+      const go = smooth(0.5, 1, clamp((t - SEND) / RISE)), [fx, fy, fz] = m.from;
+      x = mix(fx, hx, go); y = mix(fy, hy, go); z = mix(fz, hz, go); size = mix(0.4, 1, smooth(0, 0.3, t - SEND)) * mix(m.near, 1, go);
     }
     else { y = hy - m.speed * (slide(s) - BRAKE); if (s < 0 && y > (first ? 3.2 : 7.4)) size = 0; }
     if (!first && t < T.rain) size = 0;

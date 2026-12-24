@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import {CELL, curtain, thud} from '../shared-cards/number.js';
 import {createStudio} from '../shared-cards/studio.js';
-import {clamp, dent, easeInOut, mix, smooth} from '../shared-cards/util.js';
+import {clamp, dent, easeInOut, easeOut, mix, smooth} from '../shared-cards/util.js';
 import {createView} from '../shared-cards/view.js';
 import {createBookings} from './bookings.js';
 import {createBubbles} from './bubbles.js';
@@ -13,7 +13,7 @@ import {buildCity} from './city.js';
 import {createGuest} from './guest.js';
 import {createDesk} from './desk.js';
 import {T, TOTAL, countsAt, createMessages} from './model.js';
-import {DROPS, FIELDS, FLIGHT, NUMBER_Z, SEND, createStory} from './story.js';
+import {DROPS, FIELDS, FLIGHT, NUMBER_Z, RISE, SEND, createStory} from './story.js';
 import {CARS, DESK, TURN, place} from './town.js';
 import {createWet} from './wet.js';
 
@@ -67,14 +67,24 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     for (let i = 0; i < DROPS; i++) { const j = i * 6; if (rain[j + 5] > 0.3) continue; const x = rain[j] - o.x, y = rain[j + 1] - o.y, z = rain[j + 2] - o.z, s = x * d.x + y * d.y + z * d.z, ex = x - d.x * s, ey = y - d.y * s, ez = z - d.z * s, r = Math.hypot(ex, ey, ez), g = (reach * Math.exp(-r * r / 0.12)) / (r + 0.05); rain[j] += ex * g; rain[j + 1] += ey * g * 0.4; rain[j + 2] += ez * g; }
   }
 
+  /** The visitor's message on its way: from the button (right below, on a phone in the middle) up to the middle of the picture. */
+  function rise() {
+    const m = guest.mine;
+    if (!m?.sent || t > SEND + RISE) return;
+    const k = easeOut((t - SEND) / RISE), [hx, hy, hz] = m.hang, {origin: o, direction: d} = view.ray(mix(narrow ? 0.5 : 0.82, 0.5, k), mix(0.84, 0.44, k)), end = narrow ? 3.4 : 2.7, roof = d.y < 0 ? (o.y - 0.62) / -d.y : 99, want = mix(end * 0.8, Math.hypot(hx - o.x, hy - o.y, hz - o.z), smooth(0.4, 1, k)), far = Math.min(roof, want); // always above the cars
+    m.near = far / want; // closer by, so made smaller: it looks the same
+    m.from = [o.x + d.x * far, o.y + d.y * far, o.z + d.z * far];
+  }
+
   function pose() {
+    rise();
     const e = clamp(sought / SEEK), k = easeInOut(e), az = view.azimuth, tip = view.now[4], s = lived();
     for (let i = 0; i < N; i++) story.message(list[i], t, az, tip, guest.mine, at, i * FIELDS);
     guest.clear(at, studio.camera, along && t < guest.mine.land - 0.2, step);
     for (let i = 0; i < N; i++) if (lift[i] > 0.01) at[i * FIELDS + 14] *= 1 + 0.13 * lift[i];
     for (let i = 0; i < DROPS; i++) { story.drop(i, t, az, tip, at, D); rain.set(D, i * 6); }
     if (e < 1) {
-      for (let i = 0; i < N; i++) { if (guest.mine?.sent && guest.mine.i === i && t < T.stop) continue; const o = i * FIELDS, a = old[o + 14] < 0.01, b = at[o + 14] < 0.01; let dot = 0; for (let j = 3; j < 7; j++) dot += old[o + j] * at[o + j]; for (let j = 0; j < FIELDS; j++) { if (j === 14) at[o + j] = mix(old[o + j], at[o + j], k); else if (a) continue; else if (b) at[o + j] = old[o + j]; else at[o + j] = mix(j > 2 && j < 7 && dot < 0 ? -old[o + j] : old[o + j], at[o + j], k); } }
+      for (let i = 0; i < N; i++) { if (guest.mine?.sent && guest.mine.i === i && t < T.stop) continue; const o = i * FIELDS, a = old[o + 14] < 0.01, b = at[o + 14] < 0.01; let dot = 0; for (let j = 3; j < 7; j++) dot += old[o + j] * at[o + j]; for (let j = 0; j < FIELDS; j++) { if (j === 14) at[o + j] = mix(old[o + j], at[o + j], k); else if (a) continue; else if (b) at[o + j] = old[o + j]; else at[o + j] = mix(j > 2 && j < 7 && dot < 0 ? -old[o + j] : old[o + j], at[o + j], k); } if (at[o + 12] > 0) at[o + 12] *= smooth(0.85, 1, at[o + 7] / (Math.min(...bubbles.widths[i]) * big)); } // no letters on a piece that is too small for them
       for (let i = 0; i < DROPS; i++) { const o = i * 6, a = oldRain[o + 3] < 1e-4; for (let j = 0; j < 6; j++) rain[o + j] = a && j !== 3 ? rain[o + j] : mix(oldRain[o + j], rain[o + j], k); }
     }
     if (mouse.k > 0.01) part();
@@ -116,10 +126,6 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
 
   function depart(m, sent) {
     if (m) guest.pick(m, sent); else guest.send();
-    if (sent) { // it leaves from the button: right below, on a phone in the middle
-      const {origin: o, direction: d} = view.ray(narrow ? 0.5 : 0.89, 0.92), far = Math.min(2.3, view.distance * 0.6);
-      guest.mine.from = [o.x + d.x * far, o.y + d.y * far, o.z + d.z * far];
-    }
     view.cut();
     times();
     along = true;
@@ -163,7 +169,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     /** For looking around while building: any camera, any moment. */
     look(k) { along = false; const keep = view.place; view.place = (a, b, j) => keep(a, k ?? b, j); view.settle(); draw(); view.place = keep; },
     /** For tests: the visitor's message at a moment. */
-    ride(n, time) { for (let i = 0; i < n; i++) guest.send(); guest.mine.from ??= [0, 1, 6]; times(); along = true; step = 1; t = time; sought = SEEK; view.settle(); draw(); draw(); },
+    ride(n, time) { for (let i = 0; i < n; i++) guest.send(); times(); along = true; step = 1; t = time; sought = SEEK; view.settle(); draw(); draw(); },
     grab: view.grab, drag: view.drag, release: view.release,
     setDark: studio.setDark, warm: studio.warm,
     size(w, h, ratio) { studio.size(w, h, ratio, narrow ? 0.055 : 0); wet.size(w, h, ratio); },

@@ -14,7 +14,7 @@ export function createGuest({list}, story, narrow) {
   const was = list.map((m) => ({go: m.go, land: m.land, queue: m.queue})), desk = place(DESK.x, DESK.z), q = new THREE.Quaternion(), o = new THREE.Vector3(), d = new THREE.Vector3();
   const hide = new Float32Array(list.length);
   let mine = null, next = 0;
-  const back = () => { list.forEach((m, i) => Object.assign(m, was[i], {sent: false, from: [0, 1, 6]})); mine = null; };
+  const back = () => { list.forEach((m, i) => Object.assign(m, was[i], {sent: false, from: [0, 1, 6], near: 1})); mine = null; };
   /** m comes up first among its kind; the one that was first takes its place. */
   function choose(m, sent) {
     back();
