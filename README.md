@@ -39,7 +39,14 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 - `public/cv/Omar-Nassar-CV.pdf` is the public CV, linked from the hero and the contact section (`personal.cv`). It is the current cvflow CV (`~/.claude/skills/cv`) without the phone number. Replace this file when the CV changes.
 - `scripts/generate-og.mjs` renders `scripts/generate-og.html` to `public/og-image.png`. Run it after a build.
-- The home page cards come from `FEATURED_SLUGS` at the end of `data/projects.ts`; a card also needs a `showcase`.
+- The figures of the opening of a case study come from `showcase` in `data/projects.ts`.
+
+## Project cards
+
+- The cards in "Selected work" are three.js films that a visitor can touch. Their sources are in `sims/`, one folder per film. `sims/README.md` tells how to change one.
+- `data/work-cards.ts` sets which cards are on the home page, their order and their Dutch words. A project with a card does not show in "More projects".
+- `components/ui/FilmPicture.tsx` mounts a film: still, caption, button, hint. `components/sections/Work.tsx` adds the words, the numbers and the link to the case study. The page of the in-app agent uses the same film.
+- Films load 250 px before they come into view. They are never part of the first load.
 
 ## Hero sculpture
 

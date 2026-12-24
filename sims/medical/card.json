@@ -1,0 +1,20 @@
+{
+  "title": "AI that drafts the technical file for a medical device",
+  "text": "A maker may not sell the device without that thick file. The AI finds the right pages and writes the draft, on the client's own computers. A person checks it and signs.",
+  "numbers": [
+    {
+      "value": "1 week",
+      "label": "per file, was about 3 months",
+      "hot": true
+    },
+    {
+      "value": "0",
+      "label": "pages leave the building"
+    }
+  ],
+  "note": "For FDA, CE and ISO files. Both times are the client's own estimate. The scanner and its pages are made up.",
+  "button": "Make the file",
+  "back": "Close the file",
+  "hint": "Drag to blow through the paper.",
+  "alt": "An animation. Hundreds of loose pages and scan films whirl round a small body scanner inside a closed glass room. The storm stops in the air. A frame of orange light rises and reads every page. The wrong ones fall to the floor, the right ones wind down into one pile. A person signs the last page, two plates knock the pile straight, and the edges of the pages together read: 1 WEEK."
+}

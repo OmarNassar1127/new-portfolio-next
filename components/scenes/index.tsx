@@ -3,7 +3,8 @@
 /**
  * Case-study hero scenes, one per project slug. Each scene is its own chunk,
  * so a page only loads its own. Projects without a scene keep the editorial
- * ProjectCover. The Selected work grid always uses ProjectCover.
+ * ProjectCover. The cards on the home page do not use these: they have films
+ * (components/ui/FilmPicture). The in-app agent has only its film.
  */
 import dynamic from 'next/dynamic';
 import type { ComponentType } from 'react';
@@ -13,6 +14,7 @@ import { ProjectCover } from '@/components/ui/ProjectCover';
 type SceneProps = { project: Project; className?: string };
 
 const SCENES: Record<string, ComponentType<SceneProps>> = {
+  'in-app-support-agent': dynamic(() => import('./in-app-support-agent')),
   'self-improving-support-agent': dynamic(() => import('./self-improving-support-agent'), { ssr: false }),
   'ai-qa-agents': dynamic(() => import('./ai-qa-agents'), { ssr: false }),
   'invoice-fraud-prevention-platform': dynamic(() => import('./invoice-fraud-prevention-platform'), { ssr: false }),

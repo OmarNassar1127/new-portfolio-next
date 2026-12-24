@@ -1,0 +1,20 @@
+{
+  "title": "A front desk that never closes",
+  "text": "It talks and chats with visitors, answers questions about the services and books meetings on its own. Also at three at night.",
+  "numbers": [
+    {
+      "value": "24/7",
+      "label": "also when I am offline",
+      "hot": true
+    },
+    {
+      "key": "hours",
+      "value": 168,
+      "label": "hours open this week"
+    }
+  ],
+  "note": "Built for my own agency, Virelio. Every block is one hour of the week. The questions are examples.",
+  "button": "Ring the bell",
+  "hint": "Drag to turn it. Tap any hour to ring then.",
+  "alt": "An animation. A steel reception bell stands in a round sea of steel beads. Questions fall on it as speech bubbles, and each answer runs through the beads as an orange wave and stays standing there as a word. The sun sets, the moon rises, and at three at night the answer is: always. Then a whole week passes, and its 168 hours stand up as blocks that spell 24/7."
+}

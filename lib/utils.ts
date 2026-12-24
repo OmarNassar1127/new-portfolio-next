@@ -28,7 +28,7 @@ const techCategories: Record<string, string[]> = {
     "Stable Diffusion", "ControlNet", "Vision AI", "Machine Learning",
     "Anthropic API", "MCP Servers", "Artifacts", "Client-side AI",
     "Perplexity-style", "Memory Layers", "Tools API", "Local LLM",
-    "Agents", "Multi-agent", "On-premise AI", "Regulatory AI",
+    "Agents", "Tool Use", "Multi-agent", "On-premise AI", "Regulatory AI",
     "Natural Language Processing", "Speech Synthesis", "Voice AI",
     "Customer Support AI", "Risk Analytics", "Compliance Automation",
   ],

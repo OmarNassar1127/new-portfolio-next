@@ -1,11 +1,11 @@
 ---
 version: 3
 name: omardev-signal
-description: Portfolio design system for omardev.xyz. Ink on a cool off-white canvas, one vermilion signal colour, poster-scale Mona Sans, and motion that only moves when it explains something. Combines the DESIGN.md format (VoltAgent/awesome-design-md), tasteskill's anti-slop rules (Leonxlnx/taste-skill), Vercel's Web Interface Guidelines, and the craft bar of vibrant.design.
+description: Portfolio design system for omardev.xyz. Ink on a cool off-white canvas, one vermilion signal colour, poster-scale Mona Sans, and projects shown as films that a visitor can touch. Combines the DESIGN.md format (VoltAgent/awesome-design-md), tasteskill's anti-slop rules (Leonxlnx/taste-skill), Vercel's Web Interface Guidelines, and the craft bar of vibrant.design.
 
 dials:
   DESIGN_VARIANCE: 8   # asymmetric, poster type, large negative space
-  MOTION_INTENSITY: 7  # load choreography, sticky stack, scrubbed text, magnetic CTAs
+  MOTION_INTENSITY: 9  # films in the project cards, load choreography, scrubbed text, magnetic CTAs
   VISUAL_DENSITY: 3    # gallery spacing, py-28 to py-40 sections
 
 colors:
@@ -63,7 +63,7 @@ motion:
   spring: { stiffness: 150, damping: 18 }   # magnetic + cursor follow
 
 z-index:
-  panel: 10       # sticky work cards, cursor preview
+  panel: 10       # cursor preview
   header: 50      # floating nav
   overlay: 60     # mobile menu sheet (carries its own close button)
   skip-link: 70
@@ -71,7 +71,7 @@ z-index:
 
 ## Overview
 
-The site is a portfolio for an AI engineer and full-stack developer. The audience is a hiring manager or founder who will give it 30 seconds before deciding to read on. Everything serves that: the name and what he builds hit first, then four production systems with real numbers, then depth for anyone who keeps scrolling.
+The site is a portfolio for an AI engineer and full-stack developer. The audience is a hiring manager or founder who will give it 30 seconds before deciding to read on. Everything serves that: the name and what he builds hit first, then six projects as films with real numbers, then depth for anyone who keeps scrolling.
 
 Design read: *developer portfolio for hiring managers and prospective clients, with a kinetic-type, signal-on-ink language, built on native CSS + Tailwind v4 + Motion, no design-system package.*
 
@@ -104,7 +104,7 @@ Mode: **redesign, overhaul.** Content, section IDs, nav labels, routes, metadata
 |---|---|---|
 | Hero | `about` | Kinetic-type poster, inline portrait chip |
 | Capabilities | - | Marquee (the only one on the page) |
-| Selected work | `portfolio` | Sticky card stack, then a hover-preview index |
+| Selected work | `portfolio` | Full-width films one under the other, then a hover-preview index |
 | About | `about-me` | Manifesto statement with scrubbed word reveal + stat strip |
 | Teaching | `teaching` | Sticky split |
 | Journey | `journey` | Accordion ledger |
@@ -115,7 +115,7 @@ Mode: **redesign, overhaul.** Content, section IDs, nav labels, routes, metadata
 
 ## Elevation & Depth
 
-Flat by default. Hierarchy comes from scale, weight and the ink/mute split. Containers get a 1px hairline. The floating nav is the only element with a shadow, tinted to ink. The work stack creates depth through overlap and scale, not shadows.
+Flat by default. Hierarchy comes from scale, weight and the ink/mute split. Containers get a 1px hairline. The floating nav is the only element with a shadow, tinted to ink. Depth lives inside the films.
 
 ## Shapes
 
@@ -125,29 +125,31 @@ One documented rule: **pill for things you press or scan inline** (buttons, nav,
 
 - **Nav:** floating pill, 56px tall, one line on desktop, hides on scroll down and returns on scroll up. Active section tracked with IntersectionObserver. Mobile opens a full-screen sheet with `overscroll-behavior: contain`, Escape to close, scroll locked.
 - **Buttons:** primary = signal fill + ink label; secondary = hairline outline. Both pills, `active:scale-[0.98]`. Primary CTAs are magnetic on fine pointers only.
-- **Work panel:** surface card, project cover on the right, metrics in `metric` type.
-- **Project cover** (`components/ui/ProjectCover.tsx`): the only project imagery on the site. One of three tones (ink, signal, paper), a Phosphor icon in `light` weight (the single exception to the bold icon rule, because it is illustration-sized), one real number from the project description or a short subject, and a three-step system flow. Sized in container-query units so one cover scales from the 280px hover preview to the full-width case-study banner. Tones rotate through the archive so every row of three gets ink, signal and paper. Featured projects use a subject instead of a number because their card already shows the metrics.
+- **Project card** (`components/sections/Work.tsx`, `components/ui/FilmPicture.tsx`): a three.js film on top, 62svh on a phone and 92svh minus 190px on a laptop, so picture and words fit one screen. In the picture: a caption that tells what happens now, one signal button that makes it happen, a hint. Below: title, two sentences, up to three numbers with one in signal, the link to the case study, a note about what is real. The picture is never the link. All films share one world: the floor is the canvas colour, steel and off-white, and signal only for what the film is about.
+- **Project cover** (`components/ui/ProjectCover.tsx`): the picture of a project in the archive and in the hover preview. One of three tones (ink, signal, paper), a Phosphor icon in `light` weight (the single exception to the bold icon rule, because it is illustration-sized), one real number from the project description or a short subject, and a three-step system flow. Sized in container-query units so one cover scales from the 280px hover preview to the full-width case-study banner. Tones rotate through the archive so every row of three gets ink, signal and paper. Projects with a card on the home page may use a subject instead of a number.
 - **Share images** (`app/covers/[slug]/cover.png/route.tsx`): the same cover rendered to a 1200x630 PNG at build time for og:image and twitter:image.
 - **Chips:** pill, `surface-2` fill, body-sm, not interactive unless they look pressed.
 - **Install command:** mono, 16px container, copy button with `aria-live` confirmation.
 
 ## Motion
 
-Every animation answers "what does this explain?" If it can't, it goes.
+**On this site movement is the point: never swap it for flat screens.**
+
+Outside the films, every animation answers "what does this explain?" If it can't, it goes.
 
 | Moment | What it explains |
 |---|---|
 | Project cover scales slightly on card hover | Feedback: this card is the link |
 | Name letters rise on load | Hierarchy: this is who |
 | Hero drifts up and fades on scroll | Hand-off from intro to work |
-| Work cards stack and the previous one recedes | One case at a time, in order |
+| Project films | What the project does, ending in its number |
 | Hover index preview follows the cursor | Feedback: which project you're on |
 | About statement words light up as you scroll | Reading pace |
 | Section headings unmask on entry | Where a new chapter starts |
 | Theme toggle wipes from the button | State change, and where it came from |
 | Magnetic primary CTA | Feedback: this is the thing to press |
 
-Rules: animate `transform` and `opacity` only. No `window.addEventListener('scroll')`; use Motion `useScroll`, IntersectionObserver or CSS. Everything collapses to static under `prefers-reduced-motion`, including Lenis smooth scrolling and the marquee. The marquee has a pause button.
+Rules: outside a canvas, animate `transform` and `opacity` only. A film loads near the screen, draws only in view, leaves vertical scrolling to the page, and shows one frame under `prefers-reduced-motion` until asked. No `window.addEventListener('scroll')`; use Motion `useScroll`, IntersectionObserver or CSS. Everything collapses to static under `prefers-reduced-motion`, including Lenis smooth scrolling and the marquee. The marquee has a pause button.
 
 ## Do's and Don'ts
 
@@ -170,7 +172,8 @@ Rules: animate `transform` and `opacity` only. No `window.addEventListener('scro
 ## Responsive Behavior
 
 - Breakpoints: 640 / 768 / 1024 / 1280.
-- Below 768: every grid is one column, the work stack becomes a plain vertical list (no sticky), the index hover preview is off, cards are 1 per row.
+- Below 768: every grid is one column, the index hover preview is off, cards are 1 per row.
+- Project cards change at 900: words under the picture in one column below it, words and numbers next to each other above it.
 - Archive grid: 1 / 2 / 3 columns.
 - Touch targets 44px minimum. `touch-action: manipulation` on interactive elements.
 - Full-bleed areas respect `env(safe-area-inset-*)`.

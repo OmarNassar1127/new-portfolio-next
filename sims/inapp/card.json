@@ -1,0 +1,27 @@
+{
+  "title": "A support agent that lives in the app",
+  "text": "Customers of a car-sharing company ask in Dutch and English. The agent checks first, then does it: extends the booking, changes the car, opens the invoice.",
+  "numbers": [
+    {
+      "key": "solved",
+      "value": 73,
+      "after": "%",
+      "label": "solved alone",
+      "hot": true
+    },
+    {
+      "key": "person",
+      "value": 27,
+      "after": "%",
+      "label": "to a person"
+    },
+    {
+      "value": "10K+",
+      "label": "active users"
+    }
+  ],
+  "note": "Of every 100 questions the agent solves 73 alone. The app and the questions in the film are made up, the numbers are real.",
+  "button": "Ask a question",
+  "hint": "Drag to turn it. Tap a question to follow it.",
+  "alt": "An animation. A phone lies on its back with a small Dutch square standing on its screen. In the chat of the app somebody asks: Can I keep the car one more day? The question flies to a car, the agent checks the days and adds one. Then 100 questions rain on the square. In mid air the rain stops, the questions line up, three dots under each show that the agent is typing, and all flip to their answers. The 73 orange ones fall and do their work: bookings get longer, a booking moves to another car, a free car opens its door, invoices roll down from windows, a trip can end after all. The other 27 fold into letters and fly to a person at a desk next to the phone. At the end the 73 orange pieces build 73%."
+}

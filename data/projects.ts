@@ -1,3 +1,5 @@
+import { workCards } from "@/data/work-cards";
+
 export type CoverTone = "ink" | "signal" | "paper";
 
 export type CoverIcon =
@@ -5,7 +7,7 @@ export type CoverIcon =
   | "Lightning" | "Database" | "Microphone" | "Browser" | "LockKey" | "PersonSimple"
   | "House" | "Car" | "Scan" | "CalendarCheck" | "Robot" | "LinkedinLogo" | "Books"
   | "Cube" | "SelectionAll" | "BookOpen" | "Article" | "ForkKnife" | "GameController"
-  | "GridNine" | "Ticket";
+  | "GridNine" | "Ticket" | "DeviceMobile";
 
 export interface ProjectCover {
   tone: CoverTone;
@@ -34,9 +36,9 @@ export interface Project {
   image: string;
   /** Editorial cover (components/ui/ProjectCover). Stat numbers come from the description. */
   cover: ProjectCover;
-  /** On the home page. Set by FEATURED_SLUGS below. */
+  /** Has a card in Selected work (data/work-cards.ts). */
   featured?: boolean;
-  /** Homepage work-stack content. Only the featured projects carry it. */
+  /** The opening of the case study: one sentence and the numbers. */
   showcase?: {
     client: string;
     summary: { en: string; nl: string };
@@ -45,6 +47,42 @@ export interface Project {
 }
 
 export const projects: Project[] = [
+  {
+    id: "in-app-agent",
+    slug: "in-app-support-agent",
+    title: "In-App Support Agent",
+    category: "ai/ml",
+    date: "2026",
+    year: 2026,
+    priority: 2,
+    description: {
+      en: "At Vloto, a Dutch car-sharing platform, I built the support agent inside the app, both the app side and the backend. It does more than answer: it checks first, and then it does it. It looks up which cars are free for a time slot, extends a booking, changes the car of a booking, and more. Its answers come from RAG over the product docs and the policy, plus the live account of the customer who asks. So it knows their bookings, invoices and plans, and it can explain why a booking is blocked or why a trip can't be ended. For that it runs the app's own checks. Answers carry buttons that open the right screen, map or document. What it can't solve goes to a person, with the email to support ready to send. It works in Dutch and English. It solves 73% of conversations without a human. It replaced the WhatsApp agent I built first to prove the idea, which reached 55%.",
+      nl: "Bij Vloto, een Nederlands autodeelplatform, bouwde ik de supportagent in de app, zowel de app-kant als de backend. Hij doet meer dan antwoorden: hij controleert eerst, en dan doet hij het ook. Hij zoekt op welke auto’s vrij zijn in een tijdslot, verlengt een boeking, wisselt de auto van een boeking, en meer. Zijn antwoorden komen uit RAG over de productdocumentatie en het beleid, plus het actuele account van de klant die iets vraagt. Zo kent hij de boekingen, facturen en abonnementen van die klant, en kan hij uitleggen waarom een boeking geblokkeerd is of waarom een rit niet beëindigd kan worden. Daarvoor draait hij de controles van de app zelf. Bij antwoorden zitten knoppen die het juiste scherm, de juiste kaart of het juiste document openen. Wat hij niet kan oplossen gaat naar een mens, met de e-mail aan support al klaar om te versturen. Hij werkt in het Nederlands en Engels. Hij lost 73% van de gesprekken op zonder mens. Hij verving de WhatsApp-agent die ik eerst bouwde om het idee te bewijzen en die op 55% kwam.",
+    },
+    technologies: ["AI Agents", "RAG", "Tool Use", "Laravel"],
+    siteUrl: null,
+    image: "/images/cards/inapp-en-light.webp",
+    cover: {
+      tone: "signal",
+      icon: "DeviceMobile",
+      stat: {
+        value: "73%",
+        label: { en: "of conversations solved without a human", nl: "van de gesprekken opgelost zonder mens" },
+      },
+      flow: ["Question", "Check", "Action"],
+    },
+    showcase: {
+      client: "Vloto",
+      summary: {
+        en: "A support agent in the app that knows the customer's account, checks first, and then does it.",
+        nl: "Een supportagent in de app die het account van de klant kent, eerst controleert en het dan ook doet.",
+      },
+      metrics: [
+        { value: "73%", label: { en: "Conversations solved without a human", nl: "Gesprekken opgelost zonder mens" } },
+        { value: "55%", label: { en: "By the WhatsApp agent it replaced", nl: "Door de WhatsApp-agent die hij verving" } },
+      ],
+    },
+  },
   {
     id: "hillclimb",
     slug: "self-improving-support-agent",
@@ -127,10 +165,10 @@ export const projects: Project[] = [
     category: "ai/ml",
     date: "2026-01",
     year: 2026,
-    priority: 2,
+    priority: 9,
     description: {
-      en: "At Vloto, our customer support line was getting flooded with repetitive phone calls. The same questions about pricing, car availability, and booking details over and over. I built an AI agent on the WhatsApp Business API that gives customers a faster channel to get answers, in both Dutch and English, matching Vloto's tone. Beyond answering FAQs from a trained knowledge base, the agent uses tool calling to perform actual actions on bookings (extending rentals, checking availability, updating details), all with backend validation layers to ensure security and data integrity. The result: phone calls dropped significantly, and the agent resolved 55% of all WhatsApp conversations without any human involvement. It also proved the idea: the in-app agent I built after it resolves over 70%.",
-      nl: "Bij Vloto stroomde onze klantenservicelijn vol met dezelfde telefoontjes: steeds weer dezelfde vragen over prijzen, beschikbaarheid en boekingsdetails. Ik bouwde een AI-agent op de WhatsApp Business API die klanten een sneller kanaal geeft voor antwoorden, in zowel Nederlands als Engels, in de toon van Vloto. Naast het beantwoorden van veelgestelde vragen via een getrainde kennisbank, gebruikt de agent tool calling om daadwerkelijk acties uit te voeren op boekingen (verlengingen regelen, beschikbaarheid checken, details bijwerken), allemaal met backend-validatie voor veiligheid en data-integriteit. Het resultaat: het aantal telefoontjes daalde aanzienlijk, en de agent loste 55% van alle WhatsApp-gesprekken op zonder menselijke tussenkomst. Het bewees ook het idee: de in-app agent die ik daarna bouwde lost ruim 70% op.",
+      en: "At Vloto, our customer support line was getting flooded with repetitive phone calls. The same questions about pricing, car availability, and booking details over and over. I built an AI agent on the WhatsApp Business API that gives customers a faster channel to get answers, in both Dutch and English, matching Vloto's tone. Beyond answering FAQs from a trained knowledge base, the agent uses tool calling to perform actual actions on bookings (extending rentals, checking availability, updating details), all with backend validation layers to ensure security and data integrity. The result: phone calls dropped significantly, and the agent resolved 55% of all WhatsApp conversations without any human involvement. It also proved the idea: the in-app agent I built after it resolves 73%.",
+      nl: "Bij Vloto stroomde onze klantenservicelijn vol met dezelfde telefoontjes: steeds weer dezelfde vragen over prijzen, beschikbaarheid en boekingsdetails. Ik bouwde een AI-agent op de WhatsApp Business API die klanten een sneller kanaal geeft voor antwoorden, in zowel Nederlands als Engels, in de toon van Vloto. Naast het beantwoorden van veelgestelde vragen via een getrainde kennisbank, gebruikt de agent tool calling om daadwerkelijk acties uit te voeren op boekingen (verlengingen regelen, beschikbaarheid checken, details bijwerken), allemaal met backend-validatie voor veiligheid en data-integriteit. Het resultaat: het aantal telefoontjes daalde aanzienlijk, en de agent loste 55% van alle WhatsApp-gesprekken op zonder menselijke tussenkomst. Het bewees ook het idee: de in-app agent die ik daarna bouwde lost 73% op.",
     },
     technologies: [
       "WhatsApp Business API",
@@ -158,7 +196,7 @@ export const projects: Project[] = [
       },
       metrics: [
         { value: "55%", label: { en: "Conversations resolved without a human", nl: "Gesprekken opgelost zonder mens" } },
-        { value: "70%+", label: { en: "By the in-app agent that followed", nl: "Door de in-app agent die daarna kwam" } },
+        { value: "73%", label: { en: "By the in-app agent that followed", nl: "Door de in-app agent die daarna kwam" } },
         { value: "10K+", label: { en: "Active customers", nl: "Actieve klanten" } },
       ],
     },
@@ -864,21 +902,10 @@ export const projects: Project[] = [
   },
 ];
 
-// Slug-based IDs for the featured projects shown on the homepage
-const FEATURED_SLUGS = new Set([
-  "ai-qa-agents",
-  "invoice-fraud-prevention-platform",
-  "self-improving-support-agent",
-  "whatsapp-ai-business-agent",
-  "medical-technical-file-builder",
-  "ai-customer-support",
-]);
-
+// The projects with a film card on the home page
 projects.forEach((p) => {
-  p.featured = FEATURED_SLUGS.has(p.slug);
+  p.featured = workCards.some((card) => card.slug === p.slug);
 });
-
-export const featuredProjects: Project[] = projects.filter((p) => p.featured);
 
 export const categoryLabels: Record<Project["category"], { en: string; nl: string }> = {
   "ai/ml": { en: "AI & ML", nl: "AI & ML" },

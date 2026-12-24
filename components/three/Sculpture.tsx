@@ -8,7 +8,7 @@ import { useTheme } from '@/hooks/useTheme';
 /** Most important first, in the order of ORDER in lib/sculpture-forms. Each one links to a project that shows it. */
 const FORMS = [
   { slug: 'ai-qa-agents', name: ['AI agents', 'AI-agents'], line: ['Many agents, real tools, one result', 'Meerdere agents, echte tools, één resultaat'] },
-  { slug: 'whatsapp-ai-business-agent', name: ['Voice and chat', 'Spraak en chat'], line: ['Agents on WhatsApp, phone and in the app', 'Agents op WhatsApp, telefoon en in de app'] },
+  { slug: 'in-app-support-agent', name: ['Voice and chat', 'Spraak en chat'], line: ['Agents on WhatsApp, phone and in the app', 'Agents op WhatsApp, telefoon en in de app'] },
   { slug: 'invoice-fraud-prevention-platform', name: ['Vision and risk', 'Beeld en risico'], line: ['Damage photos, number plates, fraud', 'Schadefoto’s, kentekens, fraude'] },
   { slug: 'enterprise-rag-platform', name: ['Knowledge', 'Kennis'], line: ['Search and answers over company documents', 'Zoeken en antwoorden in bedrijfsdocumenten'] },
   { slug: 'enterprise-ai-platform', name: ['Backend and servers', 'Backend en servers'], line: ['APIs, data and models on own hardware', 'API’s, data en modellen op eigen hardware'] },

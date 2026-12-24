@@ -1,0 +1,25 @@
+{
+  "title": "Late payers get small invoices",
+  "text": "The system learns how each customer pays. A risky one no longer gets one big invoice, but a row of small ones. So if a payment is missed, it is a small one.",
+  "numbers": [
+    {
+      "key": "less",
+      "value": 73,
+      "after": "%",
+      "label": "fewer payment defaults",
+      "hot": true
+    },
+    {
+      "value": "45%",
+      "label": "better cash flow"
+    },
+    {
+      "value": "€2M+",
+      "label": "unpaid bills recovered"
+    }
+  ],
+  "note": "The invoice is an example, the results are real. The number is built from 73 coins, one for each percent.",
+  "button": "Strike again",
+  "hint": "Pull the hammer back and let go.",
+  "alt": "An animation. A steel invoice of €1,200 stands on a track. Eleven of the customer's last twelve payments were late, and each late payment lifts a pendulum hammer one notch. The hammer strikes the invoice. The burst stops in the air: 24 coins of €50. One by one they leave and roll away on a rail. The last one is not paid and falls on the floor: €50 is lost, not €1,200. Then invoices of customers who pay on time pass untouched, risky ones are struck, and 73 coins stack up into the number 73%."
+}
