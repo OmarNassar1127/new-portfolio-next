@@ -34,16 +34,6 @@ const geistMono = Geist_Mono({
   display: "swap",
 });
 
-// Headings of the work section. A small cut of Newsreader (SIL OFL): one weight, display sizes, Latin-1.
-// The hero does not use it, so it is not preloaded.
-const newsreader = localFont({
-  src: "../assets/fonts/Newsreader-latin.woff2",
-  variable: "--font-newsreader",
-  weight: "400",
-  display: "swap",
-  preload: false,
-});
-
 export const viewport: Viewport = {
   themeColor: THEME_COLORS.light,
 };
@@ -464,7 +454,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${monaSans.variable} ${monaSansItalic.variable} ${geistMono.variable} ${newsreader.variable}`}
+      className={`${monaSans.variable} ${monaSansItalic.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -34,7 +34,9 @@ export interface Project {
   image: string;
   /** Editorial cover (components/ui/ProjectCover). Stat numbers come from the description. */
   cover: ProjectCover;
-  /** Client, one-sentence summary and results on the case study page. The home page cards are in data/work.ts. */
+  /** On the home page. Set by FEATURED_SLUGS below. */
+  featured?: boolean;
+  /** Homepage work-stack content. Only the featured projects carry it. */
   showcase?: {
     client: string;
     summary: { en: string; nl: string };
@@ -861,6 +863,22 @@ export const projects: Project[] = [
     },
   },
 ];
+
+// Slug-based IDs for the featured projects shown on the homepage
+const FEATURED_SLUGS = new Set([
+  "ai-qa-agents",
+  "invoice-fraud-prevention-platform",
+  "self-improving-support-agent",
+  "whatsapp-ai-business-agent",
+  "medical-technical-file-builder",
+  "ai-customer-support",
+]);
+
+projects.forEach((p) => {
+  p.featured = FEATURED_SLUGS.has(p.slug);
+});
+
+export const featuredProjects: Project[] = projects.filter((p) => p.featured);
 
 export const categoryLabels: Record<Project["category"], { en: string; nl: string }> = {
   "ai/ml": { en: "AI & ML", nl: "AI & ML" },

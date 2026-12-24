@@ -19,6 +19,15 @@ TEARDOWN_OUT=/tmp/qa node ~/.claude/skills/teardown/sims/build.mjs ./sims/qa-rig
 cp /tmp/qa/dist/qa-rig-live.html public/sims/qa-rig.html
 ```
 
+The moving picture on the homepage card is a third page, `qa-rig-card/main.js`: no panels, no controls, paused while the card cannot be seen.
+
+```
+TEARDOWN_OUT=/tmp/qa node ~/.claude/skills/teardown/sims/build.mjs ./sims/qa-rig-card
+cp /tmp/qa/dist/qa-rig-card.html public/sims/qa-rig-card.html
+```
+
+Its still, `public/images/scenes/qa-rig.webp`, shows until the page draws its first frame.
+
 Check stills of the film:
 
 ```

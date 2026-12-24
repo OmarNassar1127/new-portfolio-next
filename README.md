@@ -39,16 +39,7 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 - `public/cv/Omar-Nassar-CV.pdf` is the public CV, linked from the hero and the contact section (`personal.cv`). It is the current cvflow CV (`~/.claude/skills/cv`) without the phone number. Replace this file when the CV changes.
 - `scripts/generate-og.mjs` renders `scripts/generate-og.html` to `public/og-image.png`. Run it after a build.
-- `scripts/generate-og.html` holds the text of the share image. Change it together with the hero text.
-
-## Work section
-
-- `data/work.ts` holds all texts of the home page section, in English and Dutch: the five cards (`workCards`, strongest first) and the list below them (`alsoBuilt`).
-- `components/work/` holds the frame (`WorkCard`), the list (`AlsoBuilt`) and one screen per card. `components/sections/Work.tsx` connects a card `id` to its screen.
-- Each screen is a working rebuild with sample data. Do not put real customers, names or messages in it. The `note` of the card says what is real.
-- `data/hillclimb.ts` and `public/data/hillclimb-questions.json` are the recorded run of the self-tuning agent. The JSON file loads when the card comes near.
-- `components/work/terminal-runs.ts` is copied terminal output. When a tool gets a new version, run the commands again and change the version there and in `data/tools.ts`.
-- `showcase` in `data/projects.ts` is for the case study pages only.
+- The home page cards come from `FEATURED_SLUGS` at the end of `data/projects.ts`; a card also needs a `showcase`.
 
 ## Hero sculpture
 
