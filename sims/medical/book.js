@@ -35,15 +35,15 @@ export function createBook(studio, number) {
   const geo = new THREE.BoxGeometry(W, 1, H), line = new THREE.InstancedBufferAttribute(new Float32Array(RIGHT), 1);
   geo.setAttribute('iLine', line);
   for (let i = 0; i < RIGHT; i++) line.setX(i, i);
-  const tone = {value: new THREE.Color()};
+  const tone = {value: new THREE.Color()}, airy = {value: 0}; // airy: 1 on the light site, where paper is white
   const mat = studio.misty(new THREE.MeshPhysicalMaterial({color: '#ffffff', roughness: 0.8, clearcoat: 0}));
   const misty = mat.onBeforeCompile;
   mat.onBeforeCompile = (s) => {
     misty(s);
-    Object.assign(s.uniforms, {number: {value: number}, paperTone: tone});
+    Object.assign(s.uniforms, {number: {value: number}, paperTone: tone, airy});
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float iLine; varying vec3 vIn, vSide; varying float vLine;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvIn = position; vSide = normal; vLine = iLine;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D number; uniform vec3 paperTone; varying vec3 vIn, vSide; varying float vLine; float ink = 0.;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D number; uniform vec3 paperTone; uniform float airy; varying vec3 vIn, vSide; varying float vLine; float ink = 0.;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         float up = vIn.y + .5, grain = fract(sin(vLine * 12.9898) * 43758.5453);
         diffuseColor.rgb = paperTone * (.93 + .07 * grain);
@@ -52,11 +52,11 @@ export function createBook(studio, number) {
           diffuseColor.rgb *= mix(1., mix(.5, 1., smoothstep(0., .3, min(up, 1. - up) * 1.6 + .02)), 1. - smoothstep(.25, .9, wide));
         }
         if (vSide.z > .5) { ink = smoothstep(.35, .65, texture2D(number, vec2(vIn.x / ${W} + .5, (vLine + .5) / ${RIGHT}.)).r); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.888, .089, .010) * (.9 + .1 * grain) * diffuseColor.r / max(paperTone.r, .01), ink); }`)
-      .replace('#include <opaque_fragment>', 'outgoingLight = mix(1. - exp(-1.6 * outgoingLight), vec3(.9, .1, .012), ink * .6);\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', 'outgoingLight = 1. - exp(-1.6 * outgoingLight); outgoingLight = mix(mix(outgoingLight, pow(outgoingLight, vec3(.62)), airy * (1. - ink)), vec3(.9, .1, .012), ink * .6);\n#include <opaque_fragment>');
   };
   mat.customProgramCacheKey = () => 'leaves';
   const mesh = studio.many(geo, mat, RIGHT);
-  studio.onLook((look) => tone.value.set(look.dark ? '#dedcd4' : '#fbfaf6'));
+  studio.onLook((look) => { tone.value.set(look.dark ? '#dedcd4' : '#fbfaf6'); airy.value = look.dark ? 0 : 1; });
   const add = (g) => { const m = new THREE.Mesh(g, studio.mats.metal); m.castShadow = m.receiveShadow = true; studio.scene.add(m); return m; };
   const front = add(new RoundedBoxGeometry(W + 0.05, COVER, H + 0.05, 3, 0.008));
   const back = add(new RoundedBoxGeometry(W + 0.05, COVER, H + 0.05, 3, 0.008).translate(0, TABLE + COVER / 2, 0));

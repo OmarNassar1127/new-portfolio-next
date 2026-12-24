@@ -56,6 +56,8 @@ export function createSheets(narrow, coarse) {
     o[10] = p.p3 + s * 11;
     return o;
   }
+  /** The film opens in the eye of the storm: 1 while there is only air in front of the scanner, 0 when the storm has closed in. */
+  const eye = (t) => (t > T.open ? smooth(T.open + 0.8, T.open + 2.2, t) : 1 - smooth(2.3, 4.3, t));
   /** While you look at the scanner from close by, the wind keeps a clear way between it and you. */
   function clearWay(p, t, o) {
     const s = t > T.open ? smooth(T.open + 0.8, T.open + 2, t) : 1 - smooth(T.freeze - 1.3, T.freeze - 0.1, t); // where the storm stops they hang clear by themselves
@@ -64,7 +66,7 @@ export function createSheets(narrow, coarse) {
     const x = o[0], y = o[1] - 1.26, z = o[2], along = x * dx + y * dy + z * dz;
     if (along < 0.05) return;
     // it goes over or under your line of sight, always on its own side
-    const aside = x * dz - z * dx, side = p.y > 1.3 ? 1 : -1, R = mix(0.62, 0.5, clamp(along / 1.8)) * s * smooth(0.05, 0.6, along);
+    const aside = x * dz - z * dx, side = p.y > 1.3 ? 1 : -1, R = mix(0.62, 0.5, clamp(along / 1.8)) * s * smooth(0.05, 0.6, along) + 0.85 * eye(t) * smooth(0.1, 0.8, along);
     const need = R - (aside * aside * 1.25) / (R + 0.05), is = side * (y - dy * along), more = need - is, soft = 0.5 * (more + Math.sqrt(more * more + 0.05 * R));
     if (R > 0.001) o[1] += side * soft * min(1, R * 4);
   }
@@ -161,7 +163,7 @@ export function createSheets(narrow, coarse) {
   };
 
   // one sheet flies at the visitor and hits the glass: nothing gets out
-  const slapped = sheets[2], pane = {x: narrow ? 0.34 : 0.6, y: 1.36, z: room.z - 0.03};
+  const slapped = sheets[2], pane = {x: narrow ? 0.5 : 0.6, y: 1.36, z: room.z - 0.03};
   function slap(p, t, out) {
     const on = clamp((t - T.slap + 0.75) / 0.75), off = clamp((t - T.peel) / 0.95);
     if (on <= 0 || off >= 1) return out;
@@ -263,5 +265,5 @@ export function createSheets(narrow, coarse) {
     }
     return out;
   }
-  return {pane, inside, sheets, N, room, pose, storm, crooked, loose, leafY, lastSheet, order, inX, inZ, desk};
+  return {pane, eye, inside, sheets, N, room, pose, storm, crooked, loose, leafY, lastSheet, order, inX, inZ, desk};
 }

@@ -23,7 +23,7 @@ export function createPaper(studio, n, {coarse, number, scan, keep, sign, signed
   geo.setAttribute('iBend', bend); geo.setAttribute('iPage', page);
   const atlas = new THREE.CanvasTexture(drawAtlas(coarse ? 384 : 512));
   atlas.colorSpace = THREE.NoColorSpace; atlas.anisotropy = 8;
-  const uniforms = {atlas: {value: atlas}, number: {value: number}, scanY: scan, paperTone: {value: new THREE.Color()}, glowThrough: {value: 0.3}, keep, sign: {value: sign}, signed};
+  const uniforms = {atlas: {value: atlas}, number: {value: number}, scanY: scan, paperTone: {value: new THREE.Color()}, glowThrough: {value: 0.3}, keep, sign: {value: sign}, signed, airy: {value: 0}};
 
   const mat = studio.misty(new THREE.MeshPhysicalMaterial({color: '#ffffff', roughness: 0.86, side: THREE.DoubleSide, clearcoat: 0, envMapIntensity: 0.9, specularIntensity: 0.35}));
   const misty = mat.onBeforeCompile;
@@ -37,7 +37,7 @@ export function createPaper(studio, n, {coarse, number, scan, keep, sign, signed
       // the lit side of a sheet is not always its front: look for shade from the side the sun is on
       .replace('#include <shadowmap_vertex>', 'if (dot(inverseTransformDirection(transformedNormal, viewMatrix), vec3(-.475, .823, .311)) < 0.) transformedNormal = -transformedNormal;\n#include <shadowmap_vertex>');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        uniform sampler2D atlas, number, sign; uniform float scanY, glowThrough, keep, signed; uniform vec3 paperTone; varying vec2 vPage; varying vec4 vKind; varying float vHigh;
+        uniform sampler2D atlas, number, sign; uniform float scanY, glowThrough, keep, signed, airy; uniform vec3 paperTone; varying vec2 vPage; varying vec4 vKind; varying float vHigh;
         const vec3 HOT = vec3(.888, .089, .010);
         vec2 cell(float c, vec2 uv) { vec2 dx = dFdx(uv), dy = dFdy(uv); uv = clamp(uv, .004, .996); vec2 k = 1. / vec2(${COLS}., ${ROWS}.); return textureGrad(atlas, (vec2(mod(c, ${COLS}.), ${ROWS - 1}. - floor(c / ${COLS}.)) + uv) * k, dx * k, dy * k).rg; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -62,7 +62,12 @@ export function createPaper(studio, n, {coarse, number, scan, keep, sign, signed
         // light that comes through from the other side
         if (!film) reflectedLight.directDiffuse += directionalLights[0].color * max(0., -dot(normal, directionalLights[0].direction)) * BRDF_Lambert(diffuseColor.rgb) * glowThrough;`)
       .replace('#include <opaque_fragment>', `outgoingLight = 1. - exp(-1.6 * outgoingLight); // paper never burns out: the bends stay visible
-        if (!film) outgoingLight *= 1. - .55 * ink.r;
+        if (!film) {
+          // on the light site the shade on paper is soft and pale, and white is white; colour and ink keep their strength
+          float lit = clamp(max(outgoingLight.r, outgoingLight.b) / max(max(diffuseColor.r, diffuseColor.b), .06), .12, 1.);
+          outgoingLight *= mix(1., pow(lit, -airy), 1. - .6 * ink.r) * (1. - .55 * ink.r);
+          vec2 rim = min(vPage, 1. - vPage) * vec2(${W}, ${H}); outgoingLight *= 1. - .3 * step(.001, airy) * (1. - smoothstep(.0012, .0042, min(rim.x, rim.y))); // a fine edge, so white paper stands out on white air
+        }
         outgoingLight = mix(outgoingLight, outgoingLight * vec3(1., .5, .28) + vec3(.16, .03, .0), near * .8);
         outgoingLight = mix(outgoingLight, vec3(1., .13, .012), clamp(laser * 1.3, 0., 1.));
         #include <opaque_fragment>`);
@@ -72,7 +77,7 @@ export function createPaper(studio, n, {coarse, number, scan, keep, sign, signed
   const depth = new THREE.MeshDepthMaterial({side: THREE.DoubleSide});
   depth.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${BEND}`).replace('#include <begin_vertex>', 'vec3 bentAt, bentN; bend(position, bentAt, bentN); vec3 transformed = bentAt;'); };
   mesh.customDepthMaterial = depth;
-  studio.onLook((look) => { uniforms.paperTone.value.set(look.dark ? '#d2d0c8' : '#ffffff'); uniforms.glowThrough.value = look.dark ? 0.3 : 0.45; });
+  studio.onLook((look) => { uniforms.paperTone.value.set(look.dark ? '#d2d0c8' : '#ffffff'); uniforms.glowThrough.value = look.dark ? 0.3 : 0.45; uniforms.airy.value = look.dark ? 0 : 0.55; });
 
   const q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), m = new THREE.Matrix4();
   const poses = new Float32Array(n * 11), pages = new Float32Array(n * 4), far = new Float32Array(n), order = [];

@@ -28,7 +28,7 @@ export function createRoom(studio, room) {
   frame.add(steel, line, light);
   scene.add(frame);
 
-  // glass: long calm lights of the studio, a little smoke so white paper stands out, and rings where something hits
+  // glass: long calm lights of the studio, a breath of smoke so you feel it is there, and rings where something hits
   const hits = Array.from({length: HITS}, () => new THREE.Vector4(0, -9, 0, 9));
   const uniforms = {clearAir: clear, paper: {value: new THREE.Color()}, smoke: {value: 0.1}, shine: {value: 1}, hits: {value: hits}};
   const glass = new THREE.ShaderMaterial({uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -54,7 +54,7 @@ export function createRoom(studio, room) {
   stone.customProgramCacheKey = () => 'stone';
   add(plinth, stone).position.y = TABLE;
 
-  studio.onLook((look) => { steelMat.color.set(look.dark ? '#77766f' : '#1a1a18'); stone.color.set(look.dark ? '#2b2b28' : '#c6c4bd'); uniforms.paper.value.set(look.paper); uniforms.smoke.value = look.dark ? 0.035 : 0.1; uniforms.shine.value = look.dark ? 0.55 : 1; line.material.color.set(look.dark ? '#ff6a2c' : '#ff4d0c'); });
+  studio.onLook((look) => { steelMat.color.set(look.dark ? '#77766f' : '#1a1a18'); stone.color.set(look.dark ? '#2b2b28' : '#c6c4bd'); uniforms.paper.value.set(look.paper); uniforms.smoke.value = look.dark ? 0.035 : 0.034; uniforms.shine.value = look.dark ? 0.55 : 1; line.material.color.set(look.dark ? '#ff6a2c' : '#ff4d0c'); });
   let turnHit = 0;
   return {
     /** y: how high the frame hangs; power: how bright it reads (0 to 1). gone: how far the ending has closed. */

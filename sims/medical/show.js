@@ -112,7 +112,8 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
 
     view.place(t, reader.open ? reading(narrow) : null, thud(t - T.land) * 0.25);
     const cam = view.now, d = view.distance, wide = smooth(1.2, 3.6, cam[6]);
-    studio.mist(d + mix(1.5, -0.4, wide), d + mix(17, narrow ? 10 : 8.5, wide)); // the far side of the room is a little paler
+    const eye = model.eye(t); // the far side of the room is a little paler, and at the start only the scanner is clear
+    studio.mist(d + mix(mix(1.5, -0.4, wide), 0.25, eye), d + mix(mix(17, narrow ? 10 : 8.5, wide), 3.4, eye));
     studio.alone(end, mix(0.5, 0.8, o));
     studio.light(0, mix(cam[1], room.y * 0.42, wide), 0, mix(1.0, Math.hypot(room.x, room.y * 0.5) + 0.35, wide));
     studio.draw();
