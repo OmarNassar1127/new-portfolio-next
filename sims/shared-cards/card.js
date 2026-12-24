@@ -4,6 +4,28 @@
 
 const PIXELS = 2.6e6; // a bigger picture gets a little less sharp instead of slow
 
+// A browser allows 16 graphics contexts on a page and also counts the ones that were thrown away. Then it takes the oldest
+// one, and that can be a film that runs, or the hero. So a canvas whose film is gone waits here, empty, for the next film.
+const spare = [];
+const blank = () => { let c; while ((c = spare.pop())) if (!c.getContext('webgl2').isContextLost()) return c; return document.createElement('canvas'); };
+
+/**
+ * Making a film holds the page for a moment, so it waits until nobody scrolls. What is in view goes first, and there it
+ * waits 2.5 s at most: who scrolls slowly on and on must see it move too.
+ */
+const calm = (inView) => new Promise((go) => {
+  let timer = 0, since = 0;
+  const done = () => { removeEventListener('scroll', wait); go(); };
+  const wait = () => {
+    const now = performance.now();
+    since = inView() ? since || now : 0;
+    clearTimeout(timer);
+    timer = setTimeout(done, since && now - since > 2500 ? 0 : since ? 160 : 500);
+  };
+  addEventListener('scroll', wait, {passive: true});
+  wait();
+});
+
 /**
  * box: the element the picture fills. film: {first, still, rest, recount, totals}: where it starts; the moment of the
  * still; where a run that was asked for ends (no motion wanted); from when the numbers count along instead of standing
@@ -12,7 +34,7 @@ const PIXELS = 2.6e6; // a bigger picture gets a little less sharp instead of sl
  */
 export function mountCard(box, {film, load, dark = false, lang = 'en', on = {}}) {
   const quiet = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer: coarse)').matches;
-  let show = null, canvas = null, narrow = null, loading = false, seen = false, close = false, asked = false, frame = 0, last = 0, ratio = 1, slow = 0, fresh = false, before = 0, early = false, spoken = lang;
+  let show = null, canvas = null, narrow = null, loading = false, seen = false, close = false, asked = false, frame = 0, last = 0, ratio = 1, slow = 0, fresh = false, before = 0, early = false, spoken = lang, ears = null, losses = 0;
   let time = quiet ? film.still : film.first;
   const totals = film.totals ?? {}, shown = {...totals}, told = {};
 
@@ -65,7 +87,9 @@ export function mountCard(box, {film, load, dark = false, lang = 'en', on = {}})
   async function make() {
     const {createShow} = await load();
     await Promise.all([600, 700, 780].map((w) => document.fonts.load(`${w} 16px "Mona Sans"`))).catch(() => {}); // for text drawn inside the picture
-    const c = document.createElement('canvas');
+    await calm(() => seen);
+    if (!close) return; // it only flew by
+    const c = blank();
     c.className = 'film';
     narrow = box.clientWidth / box.clientHeight < 1;
     ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(PIXELS / (box.clientWidth * box.clientHeight)));
@@ -73,11 +97,10 @@ export function mountCard(box, {film, load, dark = false, lang = 'en', on = {}})
     const next = createShow({canvas: c, dark, coarse, narrow, lang});
     next.size(box.clientWidth, box.clientHeight, ratio);
     await next.warm();
-    if (!close) return next.dispose(); // gone again before it was ready
+    if (!close) { next.dispose(); spare.push(c); return; } // gone again before it was ready
     next.setDark(dark);
     next.at(time);
-    show?.dispose();
-    canvas?.remove();
+    clear();
     show = next;
     canvas = c;
     box.append(c);
@@ -88,21 +111,35 @@ export function mountCard(box, {film, load, dark = false, lang = 'en', on = {}})
   }
   /** Far away: the still takes over and the graphics memory goes back. The film goes on later from the same moment. */
   function drop() {
-    if (!show) return;
     cancelAnimationFrame(frame);
     frame = 0;
+    clear();
+  }
+  function clear() {
+    if (!show) return;
+    ears.abort();
     show.dispose();
     canvas.remove();
+    spare.push(canvas);
     show = canvas = null;
+  }
+  /** The browser took the context away (memory, a phone that slept): the still is back at once, and then the film. */
+  function lost() {
+    if (++losses > 3) { on.failed?.(); loading = true; }
+    drop();
+    if (close && !document.hidden) build();
   }
 
   // a sideways drag turns it, a tap goes in; an up-and-down drag on a phone belongs to the page (touch-action: pan-y)
   function listen(el) {
     let p = null;
+    ears = new AbortController();
+    const hear = (what, f) => el.addEventListener(what, f, {signal: ears.signal});
     const at = (e) => { const r = el.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
     const poke = () => { on.touched?.(); if (quiet && !frame) show.at(show.time); };
-    el.addEventListener('pointerdown', (e) => { if (e.button === 0 && !p) p = {id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, moved: false}; });
-    el.addEventListener('pointermove', (e) => {
+    hear('webglcontextlost', lost);
+    hear('pointerdown', (e) => { if (e.button === 0 && !p) p = {id: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: e.timeStamp, moved: false}; });
+    hear('pointermove', (e) => {
       const [x, y] = at(e);
       if (e.pointerType === 'mouse') { show.hover?.(x, y, true); if (!p) el.style.cursor = show.over?.(x, y) ? 'pointer' : 'grab'; }
       if (!p || e.pointerId !== p.id) return;
@@ -117,9 +154,9 @@ export function mountCard(box, {film, load, dark = false, lang = 'en', on = {}})
       p = null;
       el.style.cursor = 'grab';
     };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('pointerleave', () => show?.hover?.(0, 0, false));
+    hear('pointerup', end);
+    hear('pointercancel', end);
+    hear('pointerleave', () => show?.hover?.(0, 0, false));
   }
 
   function press() {
@@ -139,7 +176,8 @@ export function mountCard(box, {film, load, dark = false, lang = 'en', on = {}})
   ];
   eyes[3].observe(box);
   const key = (e) => { if (e.key === 'Escape') show?.leave?.(); };
-  document.addEventListener('visibilitychange', run);
+  const back = () => { if (!document.hidden && close && !show) build(); run(); };
+  document.addEventListener('visibilitychange', back);
   document.addEventListener('keydown', key);
   return {
     /** The one button: show.press() does what the card promises. */
@@ -147,7 +185,7 @@ export function mountCard(box, {film, load, dark = false, lang = 'en', on = {}})
     /** Other words in the picture: the film is made again and goes on from the same moment. */
     setLang(l) { lang = l; if (show && spoken !== lang) build(); },
     setDark(d) { dark = d; if (!show) return; show.setDark(d); if (!frame) show.at(show.time); },
-    stop() { eyes.forEach((e) => e.disconnect()); document.removeEventListener('visibilitychange', run); document.removeEventListener('keydown', key); close = false; drop(); },
+    stop() { eyes.forEach((e) => e.disconnect()); document.removeEventListener('visibilitychange', back); document.removeEventListener('keydown', key); close = false; drop(); },
     film,
     get show() { return show; },
     get running() { return frame > 0; },

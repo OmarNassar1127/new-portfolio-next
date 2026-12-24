@@ -1,6 +1,7 @@
 // The studio every card stands in: one renderer, the light of a product film (light.js), a floor that is the page itself,
 // and the materials of the hero. Light and dark of the site are two sets of colours; setDark swaps them without a rebuild.
 import * as THREE from 'three';
+import {rendererFor, rest} from './renderer.js';
 import {createLamps, photoStudio} from './light.js';
 
 export const ORANGE = '#f2500f'; // the one accent: only for what the picture is about
@@ -11,7 +12,7 @@ const LOOK = {
 
 /** coarse: a phone or tablet, which gets a smaller shadow picture. */
 export function createStudio(canvas, {dark = false, coarse = false} = {}) {
-  const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+  const renderer = rendererFor(canvas);
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.BasicShadowMap; // light.js makes this one soft
@@ -104,7 +105,7 @@ export function createStudio(canvas, {dark = false, coarse = false} = {}) {
     warm: () => renderer.compileAsync(scene, camera),
     dispose() {
       scene.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); if (o.isInstancedMesh) o.dispose(); });
-      scene.environment.dispose(); lamps.sun.shadow.map?.dispose(); lamps.sky.shadow.map?.dispose(); renderer.dispose(); renderer.forceContextLoss();
+      scene.environment.dispose(); lamps.sun.shadow.map?.dispose(); lamps.sky.shadow.map?.dispose(); rest(renderer);
     },
   };
 }

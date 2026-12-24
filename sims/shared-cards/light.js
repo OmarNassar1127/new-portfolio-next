@@ -72,7 +72,8 @@ export function photoStudio(renderer) {
   wall('#f3f7ff', 3.4, 9.4, 0.8, 0.5, 0.2, 8, 1.5); // a thinner one on the right
   wall('#fffaf2', 1.8, 0, 2.2, 9.6, 12, 3.4, 0.2); // a soft fill from behind the camera
   wall('#171614', 1, -5.4, 0, 9.5, 1.6, 12, 0.3); wall('#171614', 1, 6.4, 0, 9.5, 1.6, 12, 0.3); // black flags draw an edge on steel
-  const pm = new THREE.PMREMGenerator(renderer), map = pm.fromScene(room, 0.025).texture;
+  const pm = new THREE.PMREMGenerator(renderer), target = pm.fromScene(room, 0.025), map = target.texture;
+  map.addEventListener('dispose', () => target.dispose()); // the map is all that anybody holds
   pm.dispose();
   room.traverse((o) => o.material?.dispose());
   box.dispose();

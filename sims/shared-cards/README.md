@@ -25,6 +25,7 @@ node $B/words.mjs $OUT                      # captions without Dutch
 | `number.js` | the ending: `numberCells('73%')`, `pieceShape()`, `tint()`, `ending()`, `landed()`, `jump()`, `thud()`, `lastFall()`, `curtain()` |
 | `card.js` | `mountCard`: loads near the screen, draws only when visible, gives memory back far away, fewer pixels on a slow device, still for no motion, still for a browser without WebGL. `setLang` and `setDark` work while a film runs |
 | `captions-nl.js` | the Dutch of all captions |
+| `renderer.js` | one renderer per canvas, used again by the next film. A browser allows only 16 graphics contexts per page. So `dispose()` of a film must give back every texture, material and geometry it made |
 | `util.js` | easing, `spring`, `dent`, seeded `rng` |
 
 ## What `show.js` must return

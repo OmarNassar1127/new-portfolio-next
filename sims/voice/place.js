@@ -1,6 +1,7 @@
 // The place: like shared-cards/studio.js, but its light moves. One lamp is the sun by day and the moon by night, the
 // paper of the page turns with it, and everything is a function of the hour. Taken from studio.js: misty, many, alone.
 import * as THREE from 'three';
+import {rendererFor, rest} from '../shared-cards/renderer.js';
 import {createLamps, photoStudio} from '../shared-cards/light.js';
 import {mix, smooth} from '../shared-cards/util.js';
 import {heaven} from './model.js';
@@ -15,7 +16,7 @@ const SUN = {noon: C('#fff6e8'), low: C('#ffb066')}, MOON = C('#a9c1ff');
 const STUDIO = new THREE.Vector3(-5.2, 9, 3.4).normalize(); // the light every film of the set ends in
 
 export function createPlace(canvas, P, {dark = false, coarse = false} = {}) {
-  const renderer = new THREE.WebGLRenderer({canvas, antialias: true, powerPreference: 'high-performance'});
+  const renderer = rendererFor(canvas);
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.BasicShadowMap; // light.js makes this one soft
@@ -124,7 +125,7 @@ export function createPlace(canvas, P, {dark = false, coarse = false} = {}) {
     warm: () => renderer.compileAsync(scene, camera),
     dispose() {
       scene.traverse((o) => { o.geometry?.dispose(); (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { m?.map?.dispose(); m?.dispose(); }); o.customDepthMaterial?.dispose(); if (o.isInstancedMesh) o.dispose(); });
-      scene.environment.dispose(); sun.shadow.map?.dispose(); sky.shadow.map?.dispose(); renderer.dispose(); renderer.forceContextLoss();
+      scene.environment.dispose(); sun.shadow.map?.dispose(); sky.shadow.map?.dispose(); rest(renderer);
     },
   };
 }

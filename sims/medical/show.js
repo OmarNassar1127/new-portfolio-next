@@ -121,9 +121,10 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
 
   // ── the visitor ─────────────────────────────────────────────────────────────────────────────────────────────────
   const place = (e) => { const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; if (e.type === 'pointermove' && hand.on) { hand.dx += x - hand.x; hand.dy += y - hand.y; } hand.x = x; hand.y = y; hand.on = true; };
-  canvas.addEventListener('pointerdown', (e) => { place(e); hand.dx = hand.dy = 0; });
-  canvas.addEventListener('pointermove', place);
-  canvas.addEventListener('pointerleave', () => { hand.on = false; });
+  const ears = new AbortController(), {signal} = ears; // the canvas is used again for another film
+  canvas.addEventListener('pointerdown', (e) => { place(e); hand.dx = hand.dy = 0; }, {signal});
+  canvas.addEventListener('pointermove', place, {signal});
+  canvas.addEventListener('pointerleave', () => { hand.on = false; }, {signal});
   const closed = () => t > T.land + 0.15 && t < T.open && !reader.open;
   const onFile = (x, y) => { box.min.set(-W / 2 - 0.05, TABLE, -H / 2); box.max.set(W / 2 + 0.05, PILE + THICK + 0.42, H / 2); return !!view.ray(x, y).intersectBox(box, hitAt); };
   /** Which sheet of the pile is under the hand, or -1. */
@@ -183,6 +184,6 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     warm: studio.warm,
     size(w, h, ratio) { aspect = w / h; studio.size(w, h, ratio, narrow ? 0.055 : 0); },
     stats: () => ({'draw calls': studio.renderer.info.render.calls, triangles: studio.renderer.info.render.triangles}),
-    dispose() { sign.dispose(); paper.dispose(); book.dispose(); studio.dispose(); },
+    dispose() { ears.abort(); sign.dispose(); paper.dispose(); book.dispose(); studio.dispose(); },
   };
 }
