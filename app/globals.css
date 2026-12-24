@@ -284,9 +284,9 @@ details[open] > .detail-body {
 /* The canvas is made by card.js. An up-and-down drag on a phone always belongs to the page. */
 .film-card .film {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -1px; /* one pixel over the edge, or the still shines through on the last row */
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
   opacity: 0;
   transition: opacity 0.5s;
   touch-action: pan-y;
