@@ -34,11 +34,11 @@ function shape(arc) {
   return g;
 }
 
-const HEAD = 'attribute vec4 iBox, iInfo; attribute vec2 corner, dir; attribute vec3 cut, tail; varying vec3 vLocal; varying vec4 vInfo; varying float vSide;';
+const HEAD = 'attribute vec4 iBox, iInfo; attribute vec2 corner, dir; attribute vec3 cut, tail; varying vec3 vLocal; varying vec4 vInfo; varying float vSide; varying vec2 vHalf;';
 const BODY = `vec3 transformed;
   { float rr = iBox.w; vec2 off = dir * max(rr - cut.x, 0.); transformed = vec3(corner * (iBox.xy - rr) + off, cut.y * (iBox.z - cut.z * min(1., iBox.z / ${(BEV * 1.4).toFixed(4)})));
     if (tail.z > .5) transformed = vec3(-iBox.x + rr * .55, -iBox.y, cut.y * iBox.z * .82) + vec3(tail.xy * iInfo.w, 0.);
-    vLocal = transformed; vInfo = iInfo; vSide = cut.y; }`;
+    vLocal = transformed; vInfo = iInfo; vSide = cut.y; vHalf = iBox.xy; }`;
 
 /** list: [{q, a}], one per message; `/` in a text is a new line. */
 export function createBubbles(studio, list, {coarse, big = 1}) {
@@ -62,13 +62,13 @@ export function createBubbles(studio, list, {coarse, big = 1}) {
   const atlas = mask(sheet), near = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = coarse ? 1024 : 1792; c.height = Math.round((c.width * TYPE.cellH) / TYPE.cellW); return {c, tex: mask(c)}; });
   const u = {atlas: {value: atlas}, nearQ: {value: near[0].tex}, nearA: {value: near[1].tex}, nearId: {value: -1}, heat: {value: 0.12}, scale: {value: big}};
 
-  const mat = studio.misty(new THREE.MeshPhysicalMaterial({roughness: 0.44, clearcoat: 0.5, clearcoatRoughness: 0.2})), first = mat.onBeforeCompile;
+  const mat = studio.misty(new THREE.MeshPhysicalMaterial({roughness: 0.55, clearcoat: 0.22, clearcoatRoughness: 0.25})), first = mat.onBeforeCompile;
   mat.onBeforeCompile = (s) => {
     first(s);
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${HEAD}`).replace('#include <begin_vertex>', BODY);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D atlas, nearQ, nearA; uniform float nearId, heat, scale; varying vec3 vLocal; varying vec4 vInfo; varying float vSide;`)
+      uniform sampler2D atlas, nearQ, nearA; uniform float nearId, heat, scale; varying vec3 vLocal; varying vec4 vInfo; varying float vSide; varying vec2 vHalf;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec2 uv = vec2(vLocal.x * sign(vSide), vLocal.y) / scale / vec2(${TYPE.cellW}, ${TYPE.cellH}) + .5, gx = dFdx(uv), gy = dFdy(uv);
         float c = vInfo.x * 2. + step(vSide, 0.), ink = 0.;
@@ -76,10 +76,12 @@ export function createBubbles(studio, list, {coarse, big = 1}) {
           if (abs(vInfo.x - nearId) < .5) ink = vSide > 0. ? textureGrad(nearQ, uv, gx, gy).r : textureGrad(nearA, uv, gx, gy).r;
           else { vec2 g = vec2(${COLS}., ${rows}.); ink = textureGrad(atlas, (vec2(mod(c, g.x), g.y - 1. - floor(c / g.x)) + clamp(uv, .004, .996)) / g, gx / g, gy / g).r; }
         }
-        ink *= vInfo.z;
+        ink *= max(vInfo.z, 0.);
+        // as a window it gets the bars of a window
+        float bars = 0.; if (vInfo.z < 0. && abs(vSide) > .5) { vec2 p = abs(vLocal.xy), w = fwidth(p) * .7 + 1e-5; bars = max(smoothstep(.0035 + w.x, .0035 - w.x, p.x), smoothstep(.0035 + w.y, .0035 - w.y, p.y)) * -vInfo.z; vec2 rim = vHalf - p; bars = max(bars, smoothstep(.009 + w.x, .009 - w.x, min(rim.x, rim.y)) * -vInfo.z); }
         vec3 base = diffuseColor.rgb, letters = dot(base, vec3(.2126, .7152, .0722)) > .19 ? vec3(.008, .006, .005) : vec3(.93, .92, .89);
-        diffuseColor.rgb = mix(base, letters, ink);`)
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vInfo.y * heat * (1. - ink);');
+        diffuseColor.rgb = mix(mix(base, letters, ink), vec3(.78, .76, .7), bars);`)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vInfo.y * heat * (1. - ink) * (1. - bars);');
   };
   mat.customProgramCacheKey = () => 'bubble';
   const mesh = studio.many(geo, mat, n);
@@ -88,11 +90,11 @@ export function createBubbles(studio, list, {coarse, big = 1}) {
   mesh.customDepthMaterial.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${HEAD}`).replace('#include <begin_vertex>', BODY); };
 
   const tones = {raw: new THREE.Color(), solved: new THREE.Color(), person: new THREE.Color()}, col = new THREE.Color();
-  studio.onLook((look) => { tones.raw.set(look.piece.raw); tones.solved.set(look.piece.real); tones.person.set(look.dark ? '#77766f' : '#d3d2cb'); u.heat.value = look.dark ? 0.55 : 0.16; });
+  studio.onLook((look) => { tones.raw.set(look.dark ? '#f4f3eb' : look.piece.raw); tones.solved.set(look.piece.real); tones.person.set(look.dark ? '#77766f' : '#d3d2cb'); u.heat.value = look.dark ? 0.55 : 0.16; });
   const v = new THREE.Vector3(), q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), m4 = new THREE.Matrix4();
   return {
     mesh, widths, big,
-    /** p: x, y, z, qx, qy, qz, qw, half width, half height, half depth, corner, done (0 raw, 1 judged), letters, tail, size, glow. */
+    /** p: x, y, z, qx, qy, qz, qw, half width, half height, half depth, corner, done (0 raw, 1 judged), letters (below 0: the bars of a window), tail, size, glow. */
     set(i, p, o, solved, tone) {
       const s = p[o + 14];
       mesh.setMatrixAt(i, m4.compose(v.set(p[o], p[o + 1], p[o + 2]), q.set(p[o + 3], p[o + 4], p[o + 5], p[o + 6]).normalize(), one.setScalar(s)));

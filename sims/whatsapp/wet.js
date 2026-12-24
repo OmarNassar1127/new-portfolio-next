@@ -26,7 +26,7 @@ export function createWet(studio, plate, coarse) {
           vec2 at = vMirror.xy / vMirror.w, bump = rings(vPlace.xz) * rain * mix(.006, .012, pool) + (vec2(grit, vn(vPlace.zx * 90.)) - .5) * mix(.02, .0015, pool);
           float rough = mix(3.6, .4, pool); vec3 seen = textureLod(mirror, at + bump, rough).rgb * .5 + textureLod(mirror, at + bump * 1.4 + vec2(0., .012 * (1. - pool)), rough + .6).rgb * .5;
           vec3 E = normalize(vViewPosition); float graze = pow(1. - clamp(dot(E, normalize(vNormal)), 0., 1.), 3.);
-          outgoingLight = mix(outgoingLight, seen, up * wet * mix(.1, .3, pool) * (.45 + 1.5 * graze));
+          outgoingLight = mix(outgoingLight, seen, up * wet * mix(.07, .26, pool) * (.45 + 1.3 * graze));
         }
         #include <opaque_fragment>`);
   };

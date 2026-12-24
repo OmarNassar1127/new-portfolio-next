@@ -1,0 +1,85 @@
+// What the visitor does: sends a message of his own, or picks one out of the rain, and goes along with it. The film stays
+// the same film; only his message leaves from the button, comes up first, and the camera stays with it until it is done.
+import * as THREE from 'three';
+import {easeInOut, mix, smooth} from '../shared-cards/util.js';
+import {T} from './model.js';
+import {FIELDS, SEND, STAY} from './story.js';
+import {CARS, DESK, PLATE, TURN, place} from './town.js';
+
+// what the button sends, one after the other: every time something else happens
+const TURNS = ['Is there a car free/this weekend?', 'I left my bag/in the car', 'One extra day/please', 'Can I drive it/to Belgium?', 'Can I talk to/a human?', 'Mag ik de auto een/dag langer houden?', 'Can we bring it back/tomorrow instead?', 'Er brandt een/rood lampje', 'Mag de hond mee?'];
+const DONE = {extend: 'It checked the car, then changed the booking.', free: 'It looked, and found a car that is free.', answer: 'Answered. Nobody had to pick up a phone.', person: 'This one needs a person. It goes to the desk.'};
+
+export function createGuest({list}, narrow) {
+  const was = list.map((m) => ({go: m.go, land: m.land, queue: m.queue})), desk = place(DESK.x, DESK.z), q = new THREE.Quaternion(), o = new THREE.Vector3(), d = new THREE.Vector3();
+  let mine = null, next = 0;
+  const back = () => { list.forEach((m, i) => Object.assign(m, was[i], {sent: false})); mine = null; };
+  /** m comes up first among its kind; the one that was first takes its place. */
+  function choose(m, sent) {
+    back();
+    if (m.i) { const first = list.filter((x) => x.i && x.solved === m.solved).reduce((a, b) => (b.land < a.land ? b : a)); [m.land, first.land, m.go, first.go, m.queue, first.queue] = [first.land, m.land, first.go, m.go, first.queue, m.queue]; }
+    m.sent = sent; mine = m;
+  }
+  return {
+    get mine() { return mine; },
+    back,
+    /** The next message of the button. */
+    send() { const text = TURNS[next++ % TURNS.length]; choose(list.find((m) => m.q === text), true); },
+    pick: (m, sent) => choose(m, sent),
+    /** How long the camera stays with it. */
+    get until() { return mine ? mine.land + STAY : 0; },
+    /** Where the camera stands at t: in front of the message, then in front of what it does. */
+    camera(t, at) {
+      const [x, y, z] = mine.hang, g = mine.goal, k = easeInOut((t - mine.go + 0.1) / (mine.land - mine.go + 0.5)), a = -0.2 + 0.3 * smooth(SEND, T.flipped, t);
+      const up = narrow ? [1.35, 1.72] : [2.7, 1.26];
+      let to;
+      if (!mine.solved) { // along with the card, all the way to the table
+        const j = mine.i * FIELDS, e = easeInOut((t - mine.land + 1.3) / 1.5), near = easeInOut((t - mine.go) / 0.9), end = [desk[0] - 0.12, 0.6, desk[1] + 0.05, 0.02, 0.24, ...(narrow ? [1.35, 1.72] : [2.3, 1.1])];
+        return [mix(mix(x, at[j], near), end[0], e), mix(mix(y - 0.07, at[j + 1] - 0.05, near), end[1], e), mix(mix(z, at[j + 2], near), end[2], e), mix(a, end[3], e), mix(0.09, end[4], e), mix(up[0], end[5], e), mix(up[1], end[6], e)];
+      }
+      else if (g.what === 'answer') to = [g.x, g.y, g.z, g.yaw * 0.72, 0.14, ...(narrow ? [1.25, 1.6] : [2.2, 1.05])];
+      else to = [g.x - 0.06, 0.24, g.z - 0.02, -0.3, 0.52, ...(narrow ? [1.1, 1.4] : [1.9, 0.92])];
+      const from = [x, y - 0.07, z, a, 0.09, ...up];
+      return from.map((v, i) => (i > 4 ? Math.exp(mix(Math.log(v), Math.log(to[i]), k)) : mix(v, to[i], k)));
+    },
+    caption(t) {
+      if (t > mine.flip + 0.35) return DONE[mine.goal.what];
+      if (t > T.dots) return 'The agent is typing.';
+      if (t > T.stop) return 'The rain stops. The agent reads them all.';
+      return mine.sent ? 'There goes your message.' : 'You follow this one.';
+    },
+    /** Makes room: a message between the camera and the visitor's one gets small. */
+    clear(at, camera, k) {
+      const j = mine.i * FIELDS, c = camera.position;
+      d.set(at[j] - c.x, at[j + 1] - c.y, at[j + 2] - c.z);
+      const far = d.length(); d.divideScalar(far);
+      for (let i = 0; i < list.length; i++) {
+        if (i === mine.i) continue;
+        const p = i * FIELDS, x = at[p] - c.x, y = at[p + 1] - c.y, z = at[p + 2] - c.z, s = x * d.x + y * d.y + z * d.z;
+        if (s > far + 0.35 || s < 0) continue;
+        const aside = Math.hypot(x - d.x * s, y - d.y * s, z - d.z * s) / Math.max(0.3, s), gone = k * (1 - smooth(0.16, 0.34, aside) * smooth(far * 0.35, far * 0.6, s));
+        const left = smooth(0.2, 1, 1 - gone); at[p + 14] *= left; at[p + 13] *= left;
+      }
+    },
+    /** The message under a line of sight, or null. */
+    messageAt({origin, direction}, at, slack) {
+      let hit = null, best = 1e9;
+      for (const m of list) {
+        const p = m.i * FIELDS, s = at[p + 14];
+        if (s < 0.3) continue;
+        q.set(-at[p + 3], -at[p + 4], -at[p + 5], at[p + 6]);
+        o.set(origin.x - at[p], origin.y - at[p + 1], origin.z - at[p + 2]).applyQuaternion(q); d.copy(direction).applyQuaternion(q);
+        const k = -o.z / d.z, x = o.x + d.x * k, y = o.y + d.y * k;
+        if (k > 0 && k < best && Math.abs(x) < at[p + 7] * s + slack && Math.abs(y) < at[p + 8] * s + slack) { best = k; hit = m; }
+      }
+      return hit;
+    },
+    /** The message that belongs to the car under a line of sight, or null. */
+    carAt({origin, direction}) {
+      let hit = null, best = 1e9;
+      for (const c of CARS) { const [x, z] = place(c.x, c.z); o.set(x - origin.x, PLATE.h + 0.1 - origin.y, z - origin.z); const k = o.dot(direction); if (k > 0 && k < best && o.addScaledVector(direction, -k).length() < 0.2) { best = k; hit = c; } }
+      return hit && list.find((m) => m.goal.car === hit.i);
+    },
+    turn: TURN,
+  };
+}

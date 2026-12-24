@@ -1,5 +1,5 @@
 // One hundred conversations, Dutch and English as they come. The messages are made up; what they ask for is what the
-// agent does: answer questions, look up what is free, change and extend bookings. The split of 55 and 45 is the measured one.
+// agent does: answer questions, look up which car is free, change details and extend bookings. The split of 55 and 45 is the measured one.
 // Each: [question, answer]. `/` is a new line.
 export const EXTEND = [
   ['Can I keep the car/one more day?', 'Friday is free./It is yours.'],
@@ -19,12 +19,12 @@ export const EXTEND = [
   ['Can I add Saturday/to my booking?', 'Saturday/is added.'],
 ];
 export const FREE = [
-  ['Is there a car free/this weekend?', 'Yes, this one./Booked.'],
-  ['Is er zaterdag nog/een auto vrij?', 'Ja, deze./Staat klaar.'],
+  ['Is there a car free/this weekend?', 'Yes, this one/is free.'],
+  ['Is er zaterdag nog/een auto vrij?', 'Ja, deze/is nog vrij.'],
   ['Do you have a car/for tomorrow?', 'This one/is ready.'],
-  ['Heb je vanavond nog/iets staan?', 'Ja, deze./Gereserveerd.'],
-  ['Any car near the/church on Monday?', 'One is free./It is yours.'],
-  ['Morgen een auto/voor vijf personen?', 'Deze past./Geboekt.'],
+  ['Heb je vanavond nog/iets staan?', 'Ja, deze/staat hier.'],
+  ['Any car near the/church on Monday?', 'Yes, this one,/until Tuesday.'],
+  ['Morgen een auto/voor vijf personen?', 'Deze past/en is vrij.'],
 ];
 export const ANSWER = [
   ['What does a/day cost?', 'Here is the/price list.'],
@@ -51,8 +51,8 @@ export const ANSWER = [
   ['Wanneer krijg ik de/borg terug?', 'Na het/inleveren.'],
   ['Do you have/winter tyres?', 'All cars/have them.'],
   ['Heeft hij een/trekhaak?', 'Deze niet,/die ernaast wel.'],
-  ['Can I get the/invoice again?', 'Sent to/your mail.'],
-  ['Kan ik betalen/met iDEAL?', 'Ja, met deze/link.'],
+  ['Can I get the/invoice again?', 'It is in/your account.'],
+  ['Kan ik betalen/met iDEAL?', 'Ja, dat kan/met iDEAL.'],
   ['Are you open/on Sunday?', 'Yes, from/ten to four.'],
   ['Zijn jullie open/met Kerst?', 'Alleen op/tweede kerstdag.'],
   ['How do I open/the boot?', 'Press the logo/on the back.'],

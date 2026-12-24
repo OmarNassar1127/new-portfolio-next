@@ -1,5 +1,5 @@
 // The bookings: next to each car a strip of seven days. A raised tile is a booked day. Before a day is added, a frame
-// looks at the days: that is the check. The new day arrives as an orange tile, and stays as a white one.
+// looks at the days: that is the check. The new day arrives as an orange tile, and stays as a white one. A car that is only looked up keeps no tile.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -31,7 +31,7 @@ export function createBookings(studio) {
     pose(t, land) {
       const back = smooth(T.open, T.open + 0.8, t);
       tiles.forEach((k, i) => {
-        const [a1, b1] = place(...dayAt(k.c, k.n)), here = k.fresh ? (t >= land[k.c.i] ? 1 - back : 0) : 1;
+        const [a1, b1] = place(...dayAt(k.c, k.n)), here = k.fresh ? (k.c.days && t >= land[k.c.i] ? 1 - back : 0) : 1; // looking up a free car books nothing
         tile.setMatrixAt(i, m.compose(v.set(a1, P + DAY.high / 2 - (1 - here) * 0.05 - (k.fresh ? 0.004 : 0), b1), q.setFromAxisAngle(Y, TURN + k.c.turn), s.set(k.fresh ? 0.97 : 1, 1, k.fresh ? 0.97 : 1).multiplyScalar(here > 0 ? 1 : 0)));
       });
       CARS.forEach((c, i) => {
@@ -40,7 +40,7 @@ export function createBookings(studio) {
         const go = easeInOut((t - from - 0.12) / (reach - from - 0.12)), d = mix(c.days ? 0 : 3, to, go), [a1, b1] = place(...dayAt(c, d)), on = clamp((t - from) / 0.14) * (1 - clamp((t - l) / 0.12)), beat = hero && t > reach ? 0.05 * Math.sin((t - reach) * 9) * Math.exp(-1.6 * (t - reach)) : 0;
         frame.setMatrixAt(i, m.compose(v.set(a1, P + mix(DAY.high + 0.012, 0.012, smooth(to - 0.8, to - 0.2, d)), b1), q.setFromAxisAngle(Y, TURN + c.turn), s.setScalar(on ? mix(1.5, 1, on) + beat : 0)));
         for (let n = 0; n < 7; n++) {
-          const j = i * 7 + n, booked = n < c.days, fresh = n === to && t >= l, [a2, b2] = place(...dayAt(c, n)), lift = fresh ? (1 - back) * 1 : 0;
+          const j = i * 7 + n, booked = n < c.days, fresh = n === to && t >= l, [a2, b2] = place(...dayAt(c, n)), lift = fresh ? 1 - back : 0;
           at.setXYZW(j, a2, P + (booked ? DAY.high + 0.0008 : mix(0.0046, DAY.high + 0.0335, lift)), b2, TURN + c.turn);
           day.setXYZ(j, n, booked || fresh ? 0.07 : 0.62, booked || fresh ? 0.8 : 0.5);
         }
@@ -50,7 +50,7 @@ export function createBookings(studio) {
     /** Once the orange tile has left for the number, the letters lie on the white one. */
     mist(near, far) { ink.uniforms.fogR.value.set(near, far); },
     /** t, and when each orange tile leaves. */
-    settle(t, leave) { CARS.forEach((c, i) => { if (t < leave[i]) return; const n = c.days || 5, j = i * 7 + n, back = smooth(T.open, T.open + 0.8, t); at.setY(j, PLATE.h + mix(DAY.high - 0.0025, 0.0046, back)); }); },
+    settle(t, leave) { CARS.forEach((c, i) => { if (t < leave[i]) return; const n = c.days || 5, j = i * 7 + n, back = c.days ? smooth(T.open, T.open + 0.8, t) : 1; at.setY(j, PLATE.h + mix(DAY.high - 0.0025, 0.0046, back)); if (!c.days) day.setXYZ(j, n, 0.62, 0.5); }); },
     dispose() { tex.dispose(); },
   };
 }

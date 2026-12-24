@@ -1,13 +1,27 @@
 {
-  "title": "A WhatsApp agent that does the work, not only the talking",
-  "text": "Customers of a car rental company write in Dutch and English, all day. The agent answers, and after a check it changes the booking itself.",
+  "title": "A WhatsApp agent that changes the booking itself",
+  "text": "Customers of a car rental company write all day, in Dutch and English. The agent answers them. It checks first, then it really extends the rental.",
   "numbers": [
-    {"key": "solved", "value": 55, "after": "%", "label": "solved without a person", "hot": true},
-    {"key": "person", "value": 45, "after": "%", "label": "go to a person"},
-    {"value": "70%+", "label": "the in-app agent I built next"}
+    {
+      "key": "solved",
+      "value": 55,
+      "after": "%",
+      "label": "solved without a person",
+      "hot": true
+    },
+    {
+      "key": "person",
+      "value": 45,
+      "after": "%",
+      "label": "go to a person"
+    },
+    {
+      "value": "70%+",
+      "label": "by the in-app agent that came next"
+    }
   ],
-  "note": "One message in the film is one of every 100 conversations. The messages are made up, the numbers are real.",
+  "note": "The film shows 100 conversations: 55 orange, 45 for a person. The messages are made up, the numbers are real.",
   "button": "Send a message",
   "hint": "Drag to turn it. Tap a message to follow it.",
-  "alt": "An animation."
+  "alt": "An animation. Rain falls on a small Dutch square with rental cars, and with the rain fall 100 messages from customers. In mid air the rain stops, all messages turn to you, and three dots under each show that the agent is typing. Then every message flips to its answer. The 55 orange ones fall and become an extra day on a booking, a free car or a lit window. The other 45 fly in a line to a person at a desk. At the end the 55 orange pieces build 55%."
 }

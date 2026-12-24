@@ -32,14 +32,15 @@ export const T = {
   loop: 26.6,
 };
 
-/** 55% out of 55 blocks, one deep: the % here has 15, so every solved conversation has its own place. */
+/** 55% out of exactly 55 blocks, one deep: 20 + 20 + 15. The % is drawn for this number: every solved conversation has a place. */
+const PERCENT = ['##...', '##..#', '...#.', '...#.', '..#..', '.#...', '.#.##', '#..##'];
 export function cells55() {
-  const cells = numberCells('55%', {deep: 1}), x0 = Math.min(...cells.map((c) => c.x)) + 12;
-  // the slash starts one row lower, so the % needs one block less; the last to fall is the right shoulder of the second 5
-  const at = cells.findIndex((c) => Math.abs(c.x - (x0 + 4)) < 0.01 && c.y === 7);
-  cells.splice(at, 1);
-  const last = cells.reduce((b, c, i) => (c.y === 7 && (b < 0 || Math.abs(c.x) < Math.abs(cells[b].x)) ? i : b), -1);
-  cells.push(...cells.splice(last, 1));
+  const cells = numberCells('55 ', {deep: 1}), left = Math.min(...cells.map((c) => c.x)), r = rng(15);
+  PERCENT.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') cells.push({x: left + 12 + i, y: 7 - j, z: 0, k: r(), tone: r() * 2 - 1, turn: (r() - 0.5) * 0.045}); }));
+  for (const c of cells) c.x -= left + 8; // seventeen wide, the middle at 0
+  cells.sort((a, b) => a.y - b.y || a.k - b.k);
+  // the last one to fall: the top corner of the second 5, in the middle of the picture
+  cells.push(...cells.splice(cells.findIndex((c) => c.y === 7 && c.x === 2), 1));
   return cells;
 }
 
@@ -71,9 +72,9 @@ export function createMessages(narrow) {
   // are chosen so that, seen from the camera, the messages cover each other as little as possible.
   const el = 0.16, view = (x, y, z) => [x, y * Math.cos(el) - z * Math.sin(el)], put = [];
   const free2 = (x, y, z) => { const [a, b] = view(x, y, z); let d = 9; for (const o of put) d = Math.min(d, Math.hypot((a - o[0]) / 0.86, (b - o[1]) / 0.4)); return d; };
-  const low = narrow ? 1.25 : 1.1, high = narrow ? 5.0 : 3.55;
+  const low = narrow ? 1.25 : 1.15, high = narrow ? 5.3 : 3.85;
   for (const m of [...list].sort((a, b) => (b.solved - a.solved) || a.r - b.r)) {
-    if (m.i === 0) { const c = CARS[HERO], [x, z] = place(c.x + 0.06, c.z + 0.02); m.hang = [x, P + 0.66, z]; continue; }
+    if (m.i === 0) { const c = CARS[HERO], [x, z] = place(c.x - 0.02, c.z - 0.06); m.hang = [x, P + 0.6, z]; continue; }
     let best = -1;
     for (let k = 0; k < 40; k++) {
       let x, z;
@@ -88,13 +89,14 @@ export function createMessages(narrow) {
 
   // the wave of answers runs over the sky from the left to the right, and the landings over the town the same way
   const cells = cells55(), solved = list.filter((m) => m.solved && m.i), others = list.filter((m) => !m.solved);
-  for (const m of list) { m.speed = mix(0.95, 3.3, m.r ** 1.4); m.flip = m.i ? T.flipAll + (T.flipped - T.flipAll - 0.6) * clamp((m.hang[0] + 3.4) / 6.8) + 0.12 * m.r2 : T.flip; m.spin = [(m.r2 - 0.5) * 1.5, (m.r3 - 0.5) * 2.3, (m.r4 - 0.5) * 0.7]; }
+  for (const m of list) { m.speed = Math.max(mix(0.95, 3.3, m.r ** 1.4), (6.4 - m.hang[1]) / (T.stop - T.rain)); // each comes in from above the picture
+     m.flip = m.i ? T.flipAll + (T.flipped - T.flipAll - 0.6) * clamp((m.hang[0] + 3.4) / 6.8) + 0.12 * m.r2 : T.flip; m.spin = [(m.r2 - 0.5) * 1.5, (m.r3 - 0.5) * 2.3, (m.r4 - 0.5) * 0.7]; }
   solved.sort((a, b) => a.goal.x + 0.5 * a.r - b.goal.x - 0.5 * b.r).forEach((m, k) => { m.land = mix(T.go + 0.55, T.landed, k / (solved.length - 1)); m.go = m.land - 0.55 - 0.1 * m.r3; });
   Object.assign(list[0], {go: T.drop, land: T.set});
-  others.sort((a, b) => b.hang[0] - a.hang[0]).forEach((m, k) => { m.queue = k; m.land = mix(T.desk, T.desked, k / (others.length - 1)); });
+  others.sort((a, b) => b.hang[0] - a.hang[0]).forEach((m, k) => { m.queue = k; m.go = T.part; m.land = mix(T.desk, T.desked, k / (others.length - 1)); });
   // the number, from the floor up; the message of the opening is the last block
   const order = [...solved].sort((a, b) => a.r2 - b.r2);
-  [...order, list[0]].forEach((m, k) => { m.cell = cells[k]; m.end = k === order.length ? T.done : mix(T.rise + 1.15, T.last, k / (order.length - 1)); });
+  [...order, list[0]].forEach((m, k) => { m.cell = cells[k]; m.end = k === order.length ? T.done : mix(T.rise + 1.4, T.last, k / (order.length - 1)); });
   return {list, cells, solved: [list[0], ...solved], others};
 }
 

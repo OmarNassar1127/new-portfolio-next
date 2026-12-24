@@ -6,8 +6,8 @@ import {clamp, easeInOut, easeOut, mix, rng, smooth, spring} from '../shared-car
 import {T} from './model.js';
 import {DESK, PLATE, TURN, place} from './town.js';
 
-export const FIELDS = 16, DROPS = 300, NUMBER_Z = 4.55, BRAKE = 0.13;
-export const SEND = T.stop - 2.0; // a message from the visitor leaves
+export const FLIGHT = 1.4, FIELDS = 16, DROPS = 300, NUMBER_Z = 4.55, BRAKE = 0.13;
+export const SEND = T.stop - 2.1, STAY = 2.1; // a message from the visitor leaves; how long the camera stays when it is done
 const P = PLATE.h, Y = new THREE.Vector3(0, 1, 0), X = new THREE.Vector3(1, 0, 0), E = new THREE.Euler(0, 0, 0, 'YXZ');
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), qc = new THREE.Quaternion(), qd = new THREE.Quaternion();
 const yaw = (q, a) => q.setFromAxisAngle(Y, a);
@@ -16,7 +16,7 @@ const slide = (s) => (s < 0 ? s : BRAKE * (1 - Math.exp(-s / BRAKE)));
 
 const [DX, DZ] = place(DESK.x, DESK.z);
 /** The way to the desk, through the air: from the left over the town, round, and down to the table. */
-export const lane = new THREE.CatmullRomCurve3([[-2.9, 2.5, 1.0], [-1.7, 2.95, 0.2], [0, 3.05, -0.3], [1.7, 2.75, -0.2], [2.9, 2.1, 0.5], [2.95, 1.45, 1.35], [DX + 0.1, 0.95, DZ + 0.3], [DX, 0.66, DZ]].map((p) => new THREE.Vector3(...p)));
+export const lane = new THREE.CatmullRomCurve3([[-2.9, 2.5, 1.0], [-1.7, 2.95, 0.2], [0, 3.05, -0.3], [1.7, 2.75, -0.2], [2.9, 2.1, 0.5], [2.95, 1.45, 1.35], [DX + 0.35, 1.02, DZ + 0.72], [DX - 0.02, 0.78, DZ + 0.55]].map((p) => new THREE.Vector3(...p)));
 /** Where card k lies on the table. */
 export const pile = (k) => { const p = k % 3, [x, z] = place(DESK.x + [-0.27, 0.2, 0.36][p], DESK.z + [0.17, 0.2, 0.12][p]); return [x, P + 0.06 + 0.253 + Math.floor(k / 3) * 0.0135, z, [0.12, -0.1, 0.3][p] + (((k * 0.618) % 1) - 0.5) * 0.24]; };
 
@@ -33,12 +33,15 @@ export function createStory(model, widths, big) {
     const stop = first ? 0 : T.stop, face = first ? -0.35 : T.face + 0.35 * m.r2, s = t - stop;
     let x = hx, y = hy, z = hz, size = 1, done = 0, letters = 1, tail = 1, glow = 0;
     // in the rain, and hanging
-    if (own && t < T.stop) { const k = easeOut(clamp((t - SEND) / (T.stop - SEND))); x = mix(hx + 0.5 * Math.sin(az) , hx, k); y = mix(hy - 1.5, hy, easeOut(k)); z = mix(hz + 3.2, hz, k); size = clamp((t - SEND) * 9); }
+    if (own && m.sent && t < T.stop) { // from the button, past the camera, up into the rain
+      const k = clamp((t - SEND) / (T.stop - SEND - 0.25)), go = easeOut(k), near = big > 1 ? 2.9 : 2.2;
+      x = hx + Math.sin(az) * near * (1 - go); z = hz + Math.cos(az) * near * (1 - go); y = hy - 0.85 * (1 - go) ** 1.6 + 0.12 * Math.sin(Math.PI * go) * (1 - k); size = clamp((t - SEND) * 9);
+    }
     else { y = hy - m.speed * (slide(s) - BRAKE); if (y > (first ? 3.2 : 7.4)) size = 0; }
     if (!first && t < T.rain) size = 0;
     const bob = s > 0 ? 0.014 * Math.sin(t * 1.7 + m.r * 6) * smooth(0, 1.2, s) : 0;
     y += bob;
-    const spun = 1 - spring(t - face, 6.5, 8.5), a = m.spin, still = own || first ? 0.12 : 1, sway = still * (s < 0 ? s * 0.9 : slide(s) * 0.9);
+    const spun = 1 - spring(t - face, 6.5, 8.5), a = m.spin, still = (own && m.sent) || first ? 0.12 : 1, sway = still * (s < 0 ? s * 0.9 : slide(s) * 0.9);
     E.set((a[0] + sway * a[1] * 0.5) * spun * still - tip * 0.75, (a[1] + sway * a[0]) * spun * still + az, a[2] * spun * still);
     qa.setFromEuler(E);
     // the flip: half a turn, a little too far, back
@@ -57,17 +60,17 @@ export function createStory(model, widths, big) {
         qa.slerp(qc, fold);
         bx = mix(bx, g.box[0], fold); by = mix(by, g.box[1], fold); bz = mix(bz, g.box[2], fold); corner = mix(corner, 0.012, fold);
         letters = 1 - smooth(0.25, 0.6, fold); tail = letters;
-        if (after > 0) { const hit = Math.exp(-9 * after) * Math.cos(22 * after); size = 1 + 0.3 * hit; glow = g.what === 'answer' ? 2.2 : 1.2 * Math.exp(-2 * after); }
+        if (after > 0) { const hit = Math.exp(-9 * after) * Math.cos(22 * after); size = 1 + 0.3 * hit; if (g.what === 'answer') letters = -smooth(0, 0.12, after); glow = g.what === 'answer' ? 2.2 : 1.2 * Math.exp(-2 * after); }
       }
       // up again and into the number
-      const leave = end - (final ? 1.7 : 1.15), n = clamp((t - leave) / (end - leave));
+      const leave = end - (final ? 1.7 : FLIGHT), n = clamp((t - leave) / (end - leave));
       if (n > 0) {
         const cx = cell.x * CELL, cy = CELL / 2 + cell.y * CELL, cz = NUMBER_Z, lift = final ? clamp(n / 0.5) : n, go = easeInOut(final ? clamp(n / 0.5) : n * 1.02);
         const top = Math.max(y, cy) + (final ? 0.8 : 0.9 + 0.5 * m.r3), arc = 4 * lift * (1 - lift);
         x = mix(x, cx, go); z = mix(z, cz, go);
-        if (final) y = n < 0.5 ? mix(y, cy + 1.05, easeInOut(n / 0.5)) : mix(cy + 1.05, cy, lastFall((n - 0.5) / 0.5)); else { y = mix(y, cy, go) + (top - Math.max(y, cy)) * arc * (1 - 0.35 * go); }
+        if (final) y = n < 0.5 ? mix(y, cy + 0.74, easeInOut(n / 0.5)) : mix(cy + 0.74, cy, lastFall((n - 0.5) / 0.5)); else { y = mix(y, cy, go) + (top - Math.max(y, cy)) * arc * (1 - 0.35 * go); }
         yaw(qc, Math.PI + cell.turn); qa.slerp(qc, smooth(0, 0.7, lift));
-        const b = smooth(0.05, 0.6, lift); bx = mix(bx, CUBE / 2, b); by = mix(by, CUBE / 2, b); bz = mix(bz, CUBE / 2, b); corner = mix(corner, 0.024, b); glow *= 1 - b;
+        const b = smooth(0.05, 0.6, lift); bx = mix(bx, CUBE / 2, b); by = mix(by, CUBE / 2, b); bz = mix(bz, CUBE / 2, b); corner = mix(corner, 0.024, b); glow *= 1 - b; if (letters < 0) letters *= 1 - b;
         if (n >= 1) { const c = t - end; size = 1 + 0.32 * Math.exp(-8 * c) * Math.cos(20 * c); y = cy + jump(t - T.done, cell.y); }
         // and back into the sky, as the next rain
         const out = t - T.open - 0.35 * m.r - 0.03 * (7 - cell.y);
@@ -83,7 +86,7 @@ export function createStory(model, widths, big) {
       // cards in a line: half turned to the way they go, half to whoever looks
       let along = Math.atan2(w.x, w.z) + Math.PI; const d = Math.atan2(Math.sin(along - az - Math.PI), Math.cos(along - az - Math.PI)); along = az + Math.PI + clamp(d, -0.95, 0.95);
       yaw(qc, along).multiply(qd.setFromAxisAngle(X, tip * 0.6)); qa.slerp(qc, go);
-      const c = smooth(0.8, 0.0, left), f2 = clamp(1 - left / 0.3);
+      const c = smooth(1.2, 0.3, left), f2 = clamp(1 - left / 0.3);
       if (c > 0) { x = mix(x, px, f2 ** 0.8); z = mix(z, pz, f2 ** 0.8); y = mix(y, py, f2 ** 1.4); yaw(qc, TURN + pt).multiply(qd.setFromAxisAngle(X, Math.PI / 2)); qa.slerp(qc, easeInOut(f2)); size = mix(1, 0.27 / big, c); tail = 1 - c; bz = mix(bz, 0.024 * big, c); if (left === 0) { x = px; y = py; z = pz; } }
       const gone = smooth(T.open, T.open + 0.9, t); if (gone > 0) size *= 1 - gone;
     }
@@ -105,21 +108,20 @@ export function createStory(model, widths, big) {
       const run = d.f * span + d.v * (Math.min(t, stop) - T.rain);
       if (run < span) return;
       y = Math.max(P + 0.04, top - (run % span) - d.v * (s > 0 ? slide(s) : 0));
-      if (s > 0 && run % span > span - d.v * BRAKE) y = P + 0.04;
     }
     if (y > top + 1) return;
     v = s < 0 ? 1 : Math.exp(-s / BRAKE);
     const wobble = s > 0 ? 0.35 * Math.exp(-5 * s) * Math.sin(26 * s) : 0;
     let size = r * mix(1.45, 1, v), stretch = mix(1 + wobble, 6.5, v), hot = 0;
-    const g = easeInOut((t - dots) / 0.55);
+    const g = easeInOut((t - dots) / 0.8);
     if (g > 0) {
-      const o = d.m * FIELDS, tb = t - dots - 0.45 - d.k * 0.13, beat = tb > 0 && t < m.flip ? Math.max(0, Math.sin(tb * 8.6)) ** 1.5 : 0, inn = easeInOut((t - m.flip + 0.16) / 0.26);
+      const o = d.m * FIELDS, tb = t - dots - 0.62 - d.k * 0.13, beat = tb > 0 && t < m.flip ? Math.max(0, Math.sin(tb * 8.6)) ** 1.5 : 0, inn = easeInOut((t - m.flip + 0.16) / 0.26);
       q.set(at[o + 3], at[o + 4], at[o + 5], at[o + 6]); if (t > m.flip) q.setFromEuler(E.set(-tip * 0.75, az, 0));
       right.set(1, 0, 0).applyQuaternion(q); down.set(0, -1, 0).applyQuaternion(q);
-      const b = at[o + 13] || 1, a = (d.k - 1) * 0.088 * b * (1 - inn), h = mix(at[o + 8] + 0.072 * b - 0.052 * b * beat, 0, inn);
+      const b = at[o + 13] || 1, a = (d.k - 1) * 0.108 * b * (1 - inn), h = mix(at[o + 8] + 0.078 * b - 0.05 * b * beat, 0, inn);
       const tx = at[o] + right.x * a + down.x * h, ty = at[o + 1] + right.y * a + down.y * h, tz = at[o + 2] + right.z * a + down.z * h, up = 4 * g * (1 - g) * 0.12;
       x = mix(x, tx, g); y = mix(y, ty, g) + up; z = mix(z, tz, g);
-      hot = smooth(0.35, 0.9, g); stretch = 1; size = mix(size, 0.031 * b, g) * (1 - 0.6 * inn);
+      hot = smooth(0.35, 0.9, g); stretch = 1; size = mix(size, 0.038 * b, g) * (1 - 0.6 * inn);
     }
     out[0] = x; out[1] = y; out[2] = z; out[3] = size; out[4] = stretch; out[5] = hot;
   }

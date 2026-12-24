@@ -64,7 +64,8 @@ export const DOOR = {front: 0.158, back: -0.1};
 /** The front door, on the -z side, where the street sees it; it turns round its front edge, at x = DOOR.front. */
 export function doorGeometry() {
   const nx = 12, ny = 22, pos = [], idx = [], at = [];
-  const top = (x) => Math.min(roof(x) - 0.012, 0.35), P = (i, j, k) => { const x = mix(DOOR.back, DOOR.front, i / nx), y = mix(0.075, top(x), j / ny); return [x, y, -side(x, y) + (k ? 0.02 : -0.0035)]; };
+  const top = (x) => Math.min(roof(x) - 0.014, 0.344, 0.256 + (0.162 - x) * 0.87), // under the roof and behind the front pillar
+     P = (i, j, k) => { const x = mix(DOOR.back, DOOR.front, i / nx), y = mix(0.075, top(x), j / ny); return [x, y, -side(x, y) + (k ? 0.02 : -0.0035)]; };
   for (let k = 0; k < 2; k++) for (let i = 0; i <= nx; i++) for (let j = 0; j <= ny; j++) { const p = P(i, j, k); at.push(...p); pos.push(p[0] - DOOR.front, p[1], p[2] + side(DOOR.front, 0.15)); }
   const I = (i, j, k) => k * (nx + 1) * (ny + 1) + i * (ny + 1) + j;
   for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) { idx.push(I(i, j, 0), I(i + 1, j, 0), I(i, j + 1, 0), I(i + 1, j, 0), I(i + 1, j + 1, 0), I(i, j + 1, 0)); idx.push(I(i, j, 1), I(i, j + 1, 1), I(i + 1, j, 1), I(i + 1, j, 1), I(i, j + 1, 1), I(i + 1, j + 1, 1)); }
@@ -122,17 +123,17 @@ export function paint(studio) {
         float grille = c.x > .3 ? inside(boxy(c.zy, vec2(-.13, .078), vec2(.13, .112), .014)) : inside(boxy(c.zy, vec2(-.045, .11), vec2(.045, .138), .004)) * 0.;
         float plate = c.x < -.3 ? inside(boxy(c.zy, vec2(-.062, .15), vec2(.062, .178), .004)) : inside(boxy(c.zy, vec2(-.055, .118), vec2(.055, .142), .004));
         plate *= step(.4, abs(c.x));
-        float lampF = step(.3, c.x) * inside(boxy(vec2(abs(c.z), c.y), vec2(.112, .143), vec2(.26, .172), .012)) * step(.37, c.x);
+        float lampF = step(.424, c.x) * inside(boxy(vec2(abs(c.z), c.y), vec2(.1, .146), vec2(.26, .17), .01));
         float lampR = step(c.x, -.4) * inside(boxy(vec2(abs(c.z), c.y), vec2(.118, .168), vec2(.26, .212), .01));
         float hole = 0.;
         #ifndef DOOR
-          hole = vState.z * step(c.z, -.02) * step(.35, flank) * inside(boxy(c.xy, vec2(${DOOR.back}, .075), vec2(${DOOR.front}, .352), .01));
+          hole = vState.z * step(c.z, -.02) * step(.35, flank) * inside(max(boxy(c.xy, vec2(${DOOR.back}, .075), vec2(${DOOR.front}, .346), .01), lean - .158));
         #endif
         diffuseColor.rgb = mix(body, body * .22, seam);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.72, .7, .62), plate);
         float black = max(max(arch, sill), max(grille, pane));
         diffuseColor.rgb = mix(diffuseColor.rgb, dark, black);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.6), lampF); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.32, .02, .01), lampR);
+        { float eye = lampF * inside(length(vec2(abs(c.z) - .148, c.y - .158)) - .0085); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.03), vec3(.75), eye), lampF); } diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.32, .02, .01), lampR);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.03, .022, .018), hole);
         matte = mix(mix(.3, .7, max(max(arch, sill), max(grille, hole))), .05, pane); chrome = .25 * (1. - max(black, hole));
         lampOn = max(lampF, lampR) * vState.x; lampColor = lampF > lampR ? vec3(1., .86, .66) * 2.2 : vec3(1., .08, .02) * 1.5;

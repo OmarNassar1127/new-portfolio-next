@@ -99,7 +99,7 @@ export function buildCity(studio, coarse) {
   scene.add(glassMesh);
 
   // trees: a trunk and a crown of the beads of the hero
-  const per = coarse ? 46 : 64, crowns = studio.balls(TREES.length * per, 0.062), beads = new Float32Array(TREES.length * per * 4), metal = [];
+  const per = coarse ? 46 : 64, leaf = mats.steel.clone(), crowns = studio.balls(TREES.length * per, 0.062, studio.misty(leaf)), beads = new Float32Array(TREES.length * per * 4), metal = [];
   TREES.forEach(([x, z, k], t) => { const [a, b] = place(x, z), lean = R() * 6; for (let i = 0; i < per; i++) { const [u, v, w] = sunflower(i, per), r = k * (0.17 + 0.035 * Math.sin(5 * u + lean) + 0.03 * R()); beads.set([a + u * r, P + k * 0.52 + v * r * 1.12, b + w * r, k * (0.75 + 0.4 * R())], (t * per + i) * 4); } const g = new THREE.CylinderGeometry(0.014, 0.022, k * 0.42, 8); g.translate(0, k * 0.21, 0); metal.push(stand(plain(g, [1, 1, 1]), x, z, 0)); const c = new THREE.SphereGeometry(k * 0.16, 14, 10); c.translate(a, P + k * 0.52, b); metal.push(plain(c, [0.35, 0.35, 0.35])); });
   crowns.set(beads);
   // street lamps
@@ -108,14 +108,15 @@ export function buildCity(studio, coarse) {
   const posts = new THREE.Mesh(mergeGeometries(metal), mats.steel);
   posts.castShadow = posts.receiveShadow = true;
   scene.add(posts);
-  const bulbMat = studio.misty(new THREE.MeshStandardMaterial({color: '#fff3df', emissive: '#ffb869', roughness: 0.4})), bulb = new THREE.Mesh(mergeGeometries(bulbs), bulbMat);
+  const bulbMat = studio.misty(new THREE.MeshStandardMaterial({color: '#e8cfa8', emissive: '#ffab55', roughness: 0.4})), bulb = new THREE.Mesh(mergeGeometries(bulbs), bulbMat);
   scene.add(bulb);
 
   studio.onLook((look) => {
     stone.material.color.set(look.dark ? '#33322f' : '#dddcd6');
-    plate.material.color.set(look.dark ? '#1d1d1b' : '#3b3a37');
+    plate.material.color.set(look.dark ? '#1a1a18' : '#2b2a28');
     lit.value = look.dark ? 0.42 : 0.2;
-    bulbMat.emissiveIntensity = look.dark ? 1.6 : 0.35;
+    leaf.color.set(look.dark ? '#5a5953' : '#1b1b19');
+    bulbMat.emissiveIntensity = look.dark ? 0.8 : 0.3;
   });
   const [tx, tz] = place(cx, cz);
   return {plate, tower: {x: tx, z: tz, y: P + 1.28, r: 0.312}, stone};
