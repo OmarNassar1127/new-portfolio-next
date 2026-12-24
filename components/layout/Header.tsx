@@ -36,8 +36,14 @@ export default function Header() {
 
   // Hide while reading down, return on the first scroll up.
   const { scrollY } = useScroll();
+  const pageHeight = useRef(0);
   useMotionValueEvent(scrollY, 'change', (y) => {
     const previous = scrollY.getPrevious() ?? 0;
+    // Another language makes the page longer or shorter, and then the browser moves it, not the visitor.
+    const height = document.documentElement.scrollHeight;
+    const resized = height !== pageHeight.current;
+    pageHeight.current = height;
+    if (resized) return;
     setHidden(y > previous && y > 200);
   });
 
