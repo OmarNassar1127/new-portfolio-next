@@ -1,0 +1,12 @@
+{
+  "title": "What it does, as one plain sentence",
+  "text": "Two short sentences that say how, for somebody who reads them once.",
+  "numbers": [
+    {"key": "done", "value": 50, "label": "counted live", "hot": true},
+    {"value": "24/7", "label": "a fixed one has no key"}
+  ],
+  "note": "Where the numbers come from, and what a ball or a cube stands for.",
+  "button": "Do it again",
+  "hint": "Drag to turn it.",
+  "alt": "Describe the film for somebody who cannot see it."
+}

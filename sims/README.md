@@ -2,6 +2,14 @@
 
 Source for the three.js simulator pages in `public/sims/`. The pages are built with the teardown skill kit (`~/.claude/skills/teardown`), not by Next.js.
 
+## Project cards
+
+The films on the project cards are in one folder each. They share `shared-cards/`; its README tells how to start one.
+
+- `qa-swarm/`: a swarm of agents tests an app. `model.js` holds the numbers and the times, `swarm.js` the agents, `cubes.js` the reports and the checker, `app.js` the made-up lamp shop, `stage.js` the shapes, `show.js` the film and what the visitor can do. Status: mockup, not on the site.
+
+Check the numbers: `node sims/qa-swarm/check.mjs`.
+
 ## qa-rig
 
 The QA rig on `/projects/ai-qa-agents`.
