@@ -24,6 +24,8 @@ export const ASKS = [
   {talk: 1, hit: 5.15, gone: 17.6, wipe: 9.2, slot: 1}, // stays on its hour until that hour comes
   {talk: 2, hit: 12.35, gone: 16.6, wipe: 16.7, slot: 1},
 ];
+/** What the button rings, one after the other: each at another hour of the day. */
+export const VISITS = [{talk: 4, hour: 23.3}, {talk: 3, hour: 8.4}, {talk: 6, hour: 13}, {talk: 7, hour: 18.7}, {talk: 5, hour: 4}, {talk: 0, hour: 16.5}, {talk: 2, hour: 1}, {talk: 1, hour: 10}];
 export const REPLY = 0.62; // seconds between the bell and the first word of the answer
 export const T = {
   dark: 10.2, three: 10.9, // the moon is up; the beads show the time

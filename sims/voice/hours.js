@@ -38,28 +38,31 @@ export function createHours(place, P) {
   const geo = pieceShape(P.cube), cellOf = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2);
   list.forEach((h, i) => cellOf.setXY(i, h.hour % 24, 6 - Math.floor(h.hour / 24)));
   geo.setAttribute('cellOf', cellOf);
-  const glow = {value: 0};
+  const glow = {value: 0}, marked = {value: 0.75};
   const mat = place.misty(new THREE.MeshPhysicalMaterial({roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.18}), {
     key: 'hour', vertex: 'attribute vec2 cellOf; varying vec2 vMark;', body: 'vMark = (clamp(uv, .01, .99) + cellOf) / vec2(24., 7.);',
-    fragment: 'varying vec2 vMark; uniform sampler2D marks; uniform float glow;', color: 'diffuseColor.rgb *= mix(1., texture2D(marks, vMark).r, .75);',
+    fragment: 'varying vec2 vMark; uniform sampler2D marks; uniform float glow, marked;', color: 'diffuseColor.rgb *= mix(1., texture2D(marks, vMark).r, marked);',
     glow: 'totalEmissiveRadiance += diffuseColor.rgb * glow * smoothstep(.12, .5, diffuseColor.r - diffuseColor.b);',
-  }, {marks: {value: tex}, glow});
+  }, {marks: {value: tex}, glow, marked});
   const mesh = place.many(geo, mat, n);
   mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
 
+  const M = mesh.instanceMatrix.array, old = new Float32Array(n * 16), tones = mesh.instanceColor.array, was = new Float32Array(n * 3);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), at = new THREE.Vector3(), s3 = new THREE.Vector3(), col = new THREE.Color(), hot = new THREE.Color('#f2541a');
   return {
     list, width, cell, count: n, pass,
-    /** meet: {hour, k, s}: an hour that is booked; k: 0 to 1, s: seconds since. lift(i): how far a visitor's finger pulls hour i up. */
-    pose(t, {meets = [], lift = null, night = 0} = {}) {
-      glow.value = 0.45 * night;
+    /** Remembers where the blocks are now; the next poses travel from there while e goes from 0 to 1. */
+    keep() { old.set(M); was.set(tones); },
+    /** meets: [{hour, k, s}]: hours that are booked, k 0 to 1, s seconds since. pull: an hour somebody tapped. plain: the marks step back. */
+    pose(t, {meets, night, pull, pulled, plain}, e1) {
+      glow.value = 0.45 * night; marked.value = mix(0.75, 0.3, plain);
       for (const h of list) {
         const f = h.from, home = P.cube / 2, u = clamp((t - h.end + h.fly) / h.fly), b = easeInOut(clamp((t - h.back) / 0.95));
         const since = t - pass[h.k];
         let x = f.x, y = home, z = f.z, yaw = f.yaw + h.turn, tip = 0, big = 1, orange = clamp(since / 0.12) * (1 - smooth(0.35, 0.8, b));
         if (since > 0 && since < 0.5) y += 0.1 * P.cube / 0.2 * Math.sin((Math.PI * since) / 0.5);
         for (const o of meets) if (o.hour === h.hour) { orange = Math.max(orange, o.k); y -= P.cube * 0.42 * o.k * (o.s < 0.6 ? 1 + 0.7 * Math.exp(-7 * o.s) * Math.cos(16 * o.s) : 1) * (1 - u); }
-        if (lift && lift.hour === h.hour) { y += lift.k * P.cube * 0.7; }
+        if (pull === h.hour) { y += pulled * P.cube * 0.9; orange = Math.max(orange, pulled); }
         if (u > 0) {
           const nx = h.c.x * cell, ny = floor + h.c.y * cell, nz = h.c.z * cell, k = h.last ? smooth(0, 0.5, u) : easeInOut(Math.min(1, u * 1.12)), air = 1 - b;
           if (h.last) { const hang = lastFall(clamp((u - 0.35) / 0.65)); y = mix(mix(y, ny + 0.85, smooth(0, 0.42, u)), ny, hang); }
@@ -72,8 +75,10 @@ export function createHours(place, P) {
           if (b > 0) { x = mix(x, f.x, b); z = mix(z, f.z, b); y = mix(y, home, b) + Math.sin(Math.PI * b) * h.high * 0.8; big = mix(big, 1, b); yaw = mix(yaw, d, b); if (air <= 0) yaw = f.yaw + h.turn; }
         }
         m.compose(at.set(x, y, z), q.setFromEuler(e.set(tip, yaw, 0)), s3.setScalar(big));
-        mesh.setMatrixAt(h.k, m);
-        tint(col.copy(place.look.cube).lerp(hot, clamp(orange)), h.tone).toArray(mesh.instanceColor.array, h.k * 3);
+        m.toArray(M, h.k * 16);
+        if (e1 < 1) for (let i = h.k * 16, to = i + 16; i < to; i++) M[i] = mix(old[i], M[i], e1);
+        tint(col.copy(place.look.cube).lerp(hot, clamp(orange)), h.tone).toArray(tones, h.k * 3);
+        if (e1 < 1) for (let i = h.k * 3, to = i + 3; i < to; i++) tones[i] = mix(was[i], tones[i], e1);
       }
       mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
     },

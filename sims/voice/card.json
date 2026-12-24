@@ -2,8 +2,16 @@
   "title": "A front desk that never closes",
   "text": "It talks and chats with visitors, answers questions about the services and books meetings on its own. Also at three at night.",
   "numbers": [
-    {"key": "hours", "value": 168, "label": "hours in a week"},
-    {"value": "24/7", "label": "answering, even when I am offline", "hot": true}
+    {
+      "value": "24/7",
+      "label": "also when I am offline",
+      "hot": true
+    },
+    {
+      "key": "hours",
+      "value": 168,
+      "label": "hours open this week"
+    }
   ],
   "note": "Built for my own agency, Virelio. Every block is one hour of the week. The questions are examples.",
   "button": "Ring the bell",

@@ -8,8 +8,8 @@ import {heaven} from './model.js';
 export const ORANGE = '#f2500f';
 const C = (hex) => new THREE.Color(hex);
 const LOOK = {
-  light: {paper: C('#f4f4f2'), gold: C('#f3d3b2'), night: C('#10131b'), pool: C('#000000'), moonpool: C('#1b2230'), ball: C('#2c2b28'), cube: C('#e2e0d9'), nightCube: C('#e2e0d9'), dark: false},
-  dark: {paper: C('#0e0e0d'), gold: C('#130e0a'), night: C('#0e0e0d'), pool: C('#5a564e'), moonpool: C('#1a1f2a'), ball: C('#343330'), cube: C('#d6d4cc'), nightCube: C('#d6d4cc'), dark: true},
+  light: {paper: C('#f4f4f2'), gold: C('#f3d3b2'), night: C('#10131b'), dusk: C('#9189ab'), pool: C('#000000'), moonpool: C('#1b2230'), ball: C('#2c2b28'), cube: C('#e2e0d9'), nightCube: C('#e2e0d9'), dark: false},
+  dark: {paper: C('#0e0e0d'), gold: C('#130e0a'), night: C('#0e0e0d'), dusk: C('#0e0e0d'), pool: C('#5a564e'), moonpool: C('#1a1f2a'), ball: C('#343330'), cube: C('#d6d4cc'), nightCube: C('#d6d4cc'), dark: true},
 };
 const SUN = {noon: C('#fff6e8'), low: C('#ffb066')}, MOON = C('#a9c1ff');
 const STUDIO = new THREE.Vector3(-5.2, 9, 3.4).normalize(); // the light every film of the set ends in
@@ -46,6 +46,7 @@ export function createPlace(canvas, P, {dark = false, coarse = false} = {}) {
   }));
   const shade = new THREE.Mesh(paper.geometry, new THREE.ShadowMaterial({polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false, color: '#1d160c'}));
   for (const m of [paper, shade]) { m.rotation.x = -Math.PI / 2; scene.add(m); }
+  paper.renderOrder = -2;
   shade.receiveShadow = true;
   shade.material.defines = {SHADOW_TAPS: taps};
 
@@ -97,7 +98,7 @@ export function createPlace(canvas, P, {dark = false, coarse = false} = {}) {
     light(h, haste, studio, x, y, z, r) {
       const a = ((h - 7) / 24) * 2 * Math.PI, high = Math.sin(a), isSun = high > 0;
       const day = mix(smooth(-0.22, 0.3, high), 1, studio), soft = mix(day, 0.34 + 0.5 * day, haste), low = (1 - smooth(0.05, 0.62, Math.abs(high - 0.02))) * (high > -0.25 ? 1 : 0) * (1 - studio);
-      paperNow.copy(look.night).lerp(look.paper, soft).lerp(look.gold, low * 0.75 * smooth(-0.25, 0.12, high) * (1 - 0.5 * haste));
+      paperNow.copy(look.night).lerp(look.paper, soft).lerp(look.dusk, 2.2 * soft * (1 - soft)).lerp(look.gold, low * 0.75 * smooth(-0.25, 0.12, high) * (1 - 0.5 * haste));
       air.pool.value.copy(look.moonpool).multiplyScalar(1 - day).add(tone.copy(look.pool).multiplyScalar(soft));
       scene.background.copy(paperNow); scene.fog.color.copy(paperNow);
       heaven(h, P, at); air.sunAt.value.fromArray(at);
@@ -105,9 +106,9 @@ export function createPlace(canvas, P, {dark = false, coarse = false} = {}) {
       const from = isSun ? air.sunAt.value : air.moonAt.value;
       v.copy(from); v.y = Math.max(v.y, 0.62) + 0.25; v.normalize().lerp(STUDIO, studio).normalize();
       lampTo(sun, x, y, z, v, r); lampTo(sky, x, y, z, up, r);
-      const rise = smooth(0.0, 0.2, Math.abs(high));
+      const rise = smooth(-0.01, 0.12, Math.abs(high));
       sun.color.copy(isSun ? SUN.low : MOON); if (isSun) sun.color.lerp(SUN.noon, Math.max(studio, smooth(0.1, 0.75, high)));
-      sun.intensity = mix(isSun ? 2.3 : 1.5, 1.5, studio) * Math.max(rise, studio) * (look.dark && isSun ? 0.85 : 1);
+      sun.intensity = mix(isSun ? 2.3 + 1.2 * low : 1.5, 1.5, studio) * Math.max(rise, studio) * (look.dark && isSun ? 0.85 : 1);
       sky.color.copy(MOON).lerp(SUN.noon, day);
       sky.intensity = mix(0.1, look.dark ? 0.45 : 0.7, soft);
       scene.environmentIntensity = mix(0.1, look.dark ? 0.4 : 0.6, soft);

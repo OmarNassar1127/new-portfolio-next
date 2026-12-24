@@ -1,5 +1,6 @@
 // The sun and the moon: two real balls that rise and set behind the desk. The paper swallows them at the horizon.
 import * as THREE from 'three';
+import {smooth} from './model.js';
 
 export function createHeavens(place, P) {
   const {scene, air} = place, r = P.narrow ? 0.3 : 0.36;
@@ -21,9 +22,10 @@ export function createHeavens(place, P) {
         #include <colorspace_fragment>
       }`}));
   // the light round them, a soft disc that faces the camera
-  const halo = (color) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {color: {value: new THREE.Color(color)}, power: {value: 0}},
-    vertexShader: 'varying vec2 v; varying float y; void main(){ v = position.xy * 2.; vec4 m = modelViewMatrix * vec4(0., 0., 0., 1.); float s = length(modelMatrix[0].xyz); m.xy += position.xy * s; y = 0.; gl_Position = projectionMatrix * m; }',
-    fragmentShader: 'uniform vec3 color; uniform float power; varying vec2 v; void main(){ float a = max(0., 1. - length(v)); gl_FragColor = vec4(color, a * a * a * power);\n#include <colorspace_fragment>\n}'})); s.renderOrder = -1; scene.add(s); return s; };
+  const halo = (color) => { const s = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({blending: THREE.CustomBlending, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, depthTest: false, depthWrite: false, uniforms: {color: {value: new THREE.Color(color)}, power: {value: 0}},
+    vertexShader: 'varying vec2 v; void main(){ v = position.xy * 2.; vec4 m = modelViewMatrix * vec4(0., 0., 0., 1.); float s = length(modelMatrix[0].xyz); m.xy += position.xy * s; gl_Position = projectionMatrix * m; }',
+    fragmentShader: 'uniform vec3 color; uniform float power; varying vec2 v; void main(){ float a = max(0., 1. - length(v)); gl_FragColor = vec4(color, a * a * a * power);\n#include <colorspace_fragment>\n}'})); s.renderOrder = -1; // after the paper, before everything that stands on it: the floor does not cut it
+    scene.add(s); return s; };
   const sunGlow = halo('#ff9a3d'), moonGlow = halo('#8fb0ff');
   scene.add(sun, moon);
   return {
@@ -38,7 +40,8 @@ export function createHeavens(place, P) {
       moon.rotation.set(0.3, spin * 0.05, 0.2);
       sunGlow.position.copy(sun.position); moonGlow.position.copy(moon.position);
       sunGlow.scale.setScalar(r * 11); moonGlow.scale.setScalar(r * 9);
-      sunGlow.material.uniforms.power.value = 0.5 * (1 - fade) * (place.look.dark ? 0.7 : 1); moonGlow.material.uniforms.power.value = 0.4 * (1 - fade) * (1 - day);
+      const above = (y) => smooth(-r * 1.1, r * 0.6, y);
+      sunGlow.material.uniforms.power.value = 0.5 * above(sun.position.y) * (1 - fade) * (place.look.dark ? 0.7 : 1); moonGlow.material.uniforms.power.value = 0.4 * above(moon.position.y) * (1 - fade) * (1 - day);
     },
   };
 }

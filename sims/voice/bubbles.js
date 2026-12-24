@@ -5,7 +5,7 @@ import {easeOut} from '../shared-cards/util.js';
 import {TALK, clamp, mix, smooth} from './model.js';
 
 export const TALL = 0.42, TAIL = 0.17; // the body, and the tail under it that rings the bell
-const DEEP = 0.15, EDGE = 0.028, PX = 260; // PX: points of the text picture per unit
+const DEEP = 0.15, EDGE = 0.028, PX = 460; // PX: points of the text picture per unit
 
 function outline(w) {
   const s = new THREE.Shape(), r = TALL * 0.42, x = w / 2 - EDGE, y0 = TAIL + EDGE, y1 = TAIL + TALL - EDGE, q = r - EDGE;
@@ -44,10 +44,10 @@ export function createBubbles(place, sea, voices) {
     g.add(solid, front, back);
     g.visible = false;
     place.scene.add(g);
-    return {g, wide, tex};
+    return {g, wide, tex, solid};
   });
   return {
-    list, wide: (i) => list[i].wide,
+    solids: list.map((b) => b.solid),
     begin() { for (const b of list) b.g.visible = false; },
     /** x, y, z is where the tip of the tail is. */
     show(i, x, y, z, yaw, tilt, size = 1, nod = 0) { const {g} = list[i]; g.visible = size > 0.01; g.position.set(x, y, z); g.rotation.set(nod, yaw, tilt, 'YXZ'); g.scale.setScalar(size); },
@@ -66,8 +66,8 @@ export function flight(s, top, spot, sink, out, high = 3.2, desk = 0) {
   if (s < 0) { const fall = Math.max(0.3, HANG * Math.sqrt(high / 3.2)), u = clamp((s + fall) / fall); out[0] = 0; out[1] = top + high * (1 - u * u) + 2.2 * (1 - easeOut((s + 2.4) / 1.2)); out[2] = desk; out[3] = 0.05 * (1 - u); out[4] = 0; out[5] = -1; return out; }
   const u = clamp((s - 0.03) / HOP), k = smooth(0, 1, u) * 0.4 + u * 0.6, l = s - 0.03 - HOP;
   out[0] = spot[0] * k; out[2] = mix(desk, spot[1], k);
-  out[1] = mix(top - 0.05 * Math.exp(-30 * s), -0.02, u * u) + 4 * u * (1 - u) * 0.62;
-  out[3] = (spot[0] > 0 ? -1 : 1) * 0.3 * Math.sin(Math.PI * u) + (l > 0 ? 0.2 * Math.exp(-2.1 * l) * Math.sin(7.5 * l) * (spot[0] > 0 ? 1 : -1) : 0);
+  out[1] = mix(top - 0.05 * Math.exp(-30 * s), -0.02, u * u) + 4 * u * (1 - u) * 0.46;
+  out[3] = (spot[0] > 0 ? -1 : 1) * 0.24 * Math.sin(Math.PI * u) + (l > 0 ? 0.2 * Math.exp(-2.1 * l) * Math.sin(7.5 * l) * (spot[0] > 0 ? 1 : -1) : 0);
   out[4] = l > 0 ? 0.09 * Math.exp(-1.7 * l) * Math.sin(6.1 * l + 1) : 0;
   out[5] = l;
   if (l > 0) out[1] -= 0.16 * Math.exp(-3.4 * l) * Math.sin(Math.min(l * 9, 40)) * (l < 3 ? 1 : 0);
