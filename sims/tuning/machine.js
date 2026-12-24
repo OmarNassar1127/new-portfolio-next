@@ -103,7 +103,7 @@ export function createMachine(studio, disc, narrow) {
   const openAt = (p, t) => { const a = T.open + 0.45 + 0.55 * (1 - p.order), b = T.close + 0.75 * p.order; return t < b ? easeInOut((t - a) / 1.0) : 1 - clamp((t - b) / 0.42) ** 2.4; };
   const seated = (p) => T.close + 0.75 * p.order + 0.42;
   return {
-    root, stand, parts, order, openAt, seated,
+    root, stand, parts, order, openAt, seated, bright,
     /** All seats closed this second: how hard the machine is shaken by parts that fall into place. */
     knock: (t) => order.reduce((s, k) => s + dent(t - seated(parts[k]), 16, 40), 0),
     /** Puts every part where it is at t. turn: how many notches the wheel has turned. */

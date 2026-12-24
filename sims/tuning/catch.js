@@ -1,4 +1,4 @@
-// Catch a ball: the world slows down, the ball comes forward and unfolds into the real question, and next to it stand
+// Catch a ball: the world slows down, the ball flies up to the visitor and unfolds into the real question, and next to it stand
 // the real answers: wrong first, right after the rewrite. All words are the recorded ones; long ones are cut with dots.
 import * as THREE from 'three';
 import {FIRST, QUESTIONS, RUNS} from './model.js';
@@ -83,39 +83,32 @@ export function createCatch(studio, narrow) {
       open.spots = spots;
     }
   }
-  const right = new THREE.Vector3(), up = new THREE.Vector3(), out = new THREE.Vector3(), at = new THREE.Vector3(), from = new THREE.Vector3();
-  const face = (g, there, x, y, z, turn) => {
-    const [px, py, pz, az, el] = there;
-    right.set(Math.cos(az), 0, -Math.sin(az)); out.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)); up.crossVectors(out, right);
-    g.position.set(px, py, pz).addScaledVector(right, x).addScaledVector(up, y).addScaledVector(out, z);
-    g.rotation.set(-el, az + turn, 0, 'YXZ');
-  };
+  const camera = studio.camera, REACH = H / 2 / Math.tan((camera.fov * Math.PI) / 360), at = new THREE.Vector3(), from = new THREE.Vector3();
   const api = {
     get open() { return open; },
     /** The slab of the first question, which opens the film. */
-    greet(place) { const [w, h, ratio] = area, unit = h / place.h; place.size = question(opening, QUESTIONS[FIRST].q, narrow ? w * 0.86 : Math.min(w * 0.42, 620), narrow ? w / 15 : clamp(h / 13, 30, 50), unit, ratio, 'Customer'); },
+    greet(place) { const [w, h, ratio] = area, unit = h / place.h; place.size = question(opening, QUESTIONS[FIRST].q, narrow ? w * 0.86 : Math.min(w * 0.42, 620), narrow ? w / 15 : clamp(h / 13, 20, 50), unit, ratio, 'Customer'); },
     first: opening,
     size(w, h, ratio) { area = [w, h, Math.min(ratio, 2)]; draw(); },
-    /** there: where the camera goes, [x, y, z, round, up, w, h]. */
-    take(i, there) { open = {i, there, k: 0, story: story(i), shut: false}; draw(); return open; },
-    let() { if (open) open.shut = true; },
-    /** ball: where the ball really is now. Returns false when it is back. */
+    take(i) { open = {i, k: 0, story: story(i), shut: false}; draw(); return open; },
+    leave() { if (open) open.shut = true; },
+    /** The words hang right in front of the camera. ball: where the ball really is now. */
     pose(ball) {
-      const {k, spots, there, shut} = open;
+      const {k, spots, shut} = open;
       [ask, ...cards].forEach((s, j) => {
         if (j > open.story.cards.length) return s.hide();
         const d = 0.16 * j, go = shut ? easeInOut(k) : easeInOut((k - d * 0.6) / 0.62), fold = shut ? easeInOut(k * 1.5 - 0.5) : (k - 0.34 - d) <= 0 ? 0 : spring((k - 0.34 - d) * 0.9, 9, 9);
         if (j && go < 0.02) return s.hide();
         s.shape(Math.min(1.06, fold));
-        face(s.group, there, spots[j][0], spots[j][1], 0, 0);
-        at.copy(s.group.position); from.fromArray(ball);
+        at.set(spots[j][0], spots[j][1], -REACH).applyMatrix4(camera.matrixWorld); from.fromArray(ball);
         s.group.position.lerpVectors(from, at, go);
+        s.group.quaternion.copy(camera.quaternion);
         s.group.scale.setScalar(j ? clamp(go * 5) : 1);
       });
     },
     hide() { ask.hide(); cards.forEach((s) => s.hide()); open = null; },
     dispose() { [ask, opening, ...cards].forEach((s) => s.dispose()); },
-    face, H,
+    reach: REACH,
   };
   return api;
 }

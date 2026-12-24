@@ -1,14 +1,14 @@
 {
   "title": "A support agent that rewrites its own instructions",
-  "text": "It answers 50 customer questions and gets 40 right. A coach, also AI, reads the ten mistakes and rewrites the instructions. No human touches them.",
+  "text": "It answers 50 customer questions and gets 40 right. A coach, also AI, reads the ten mistakes and writes better instructions. No human helps.",
   "numbers": [
-    {"key": "first", "value": 40, "after": "", "label": "right out of 50"},
-    {"key": "after", "value": 50, "label": "after one rewrite", "hot": true},
-    {"key": "again", "value": 47, "label": "same again, to be sure"}
+    {"key": "first", "value": 40, "label": "right of 50"},
+    {"key": "after", "value": 50, "label": "after rewrite", "hot": true},
+    {"key": "again", "value": 47, "label": "once more"}
   ],
-  "note": "",
+  "note": "One real test on 16 December 2026, with questions to a made-up coffee shop. Every ball is one question. A ball that misses is an answer that a second AI marked as wrong. On 10 extra questions that the coach never saw, the score went from 7 to 10.",
   "button": "Fire all 50",
   "back": "Back to the machine",
-  "hint": "Drag to turn it. Catch a ball to read it.",
-  "alt": "x"
+  "hint": "Drag to turn it. Tap a ball to read it.",
+  "alt": "An animation. A customer's question folds into an orange ball. A steel machine like a giant ball bearing fires 50 of these balls at the number 50, which is made of 50 blocks with a hole. 40 go in, 10 fall on the floor. The machine takes itself apart, the ten balls hit the disc with its instructions and write new lines on it, and the machine closes again. Now all 50 go in. A third round with the same instructions gives 47."
 }

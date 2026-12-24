@@ -4,15 +4,16 @@ import * as THREE from 'three';
 import {createBalls, volleyAt, wheelAt} from './balls.js';
 import {cameraKeys, opening} from './camera.js';
 import {createCatch} from './catch.js';
+import {createChips} from './chips.js';
 import {createDisc} from './disc.js';
 import {T} from './film.js';
 import {BALL, STEP, createMachine} from './machine.js';
-import {FIRST, HITS, N, countsAt} from './model.js';
+import {FIRST, HITS, N, VOLLEYS, countsAt} from './model.js';
 import {createRig} from './rig.js';
-import {WIDTH, createWall} from './wall.js';
-import {clearRadius, curtain, jump, thud} from '../shared-cards/number.js';
+import {createWall} from './wall.js';
+import {jump, thud} from '../shared-cards/number.js';
 import {createStudio} from '../shared-cards/studio.js';
-import {clamp, easeInOut, mix, smooth, spring} from '../shared-cards/util.js';
+import {clamp, dent, easeInOut, mix, smooth, spring} from '../shared-cards/util.js';
 import {createView} from '../shared-cards/view.js';
 
 const CAPTIONS = [
@@ -23,7 +24,7 @@ const CAPTIONS = [
   [T.land, '50 of 50.'],
   [T.fire2 - 0.2, 'The same questions, with the new instructions.'],
   [T.close + 0.2, ''],
-  [T.hit + 0.5, 'It rewrites the instructions. No human touches them.'],
+  [T.hit + 0.5, 'It rewrites the instructions. No human helps.'],
   [T.open + 0.4, 'A coach, also AI, reads the ten mistakes.'],
   [T.still - 0.5, '40 right, 10 wrong.'],
   [T.fire1 - 0.3, 'An AI agent answers all 50.'],
@@ -45,13 +46,18 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
   const ownDisc = (time) => own.makeRotationZ(-wheelAt(time) * STEP).setPosition(0, 0, d.out * machine.openAt(d, time) * (narrow ? 0.86 : 1));
   const spot = (h, time, out) => { rig.discAt(time, ownDisc(time), hitTimes, there); v.fromArray(disc.spot(h)).applyMatrix4(there); out[0] = v.x; out[1] = v.y; out[2] = v.z; };
 
+  const chips = createChips(studio, machine.bright, spot);
+  /** Every shot kicks the machine a little. */
+  const kick = (now) => VOLLEYS[now.run].shots.reduce((s, x) => s + (now.t > x.at ? dent(now.t - x.at, 16, 45) : 0), 0) * 0.011;
+
   /** The message that opens the film: 1 unfolded, 0 a ball; and 1 at its place, 0 in the wheel. */
   const message = (s) => { const back = s > T.home; return back ? [spring((s - T.home - 0.5) * 0.85, 9, 9), easeInOut((s - T.home) / 0.75)] : [1 - easeInOut((s - T.ball) / 0.45), 1 - easeInOut((s - T.ball - 0.25) / (T.seat - T.ball - 0.25))]; };
   function greeting() {
     const [k, go] = message(t), s = caught.first;
     if (go <= 0) return s.hide();
     const j = FIRST * 4;
-    caught.face(s.group, [...ask.p, ask.yaw, 0.04], ask.at[0], ask.at[1] + 0.012 * Math.sin(t * 1.6) * k, 0, 0.06 * Math.sin(t * 0.9));
+    s.group.rotation.set(-0.04, ask.yaw + 0.06 * Math.sin(t * 0.9), 0, 'YXZ');
+    s.group.position.set(ask.p[0] + ask.at[0] * Math.cos(ask.yaw), ask.p[1] + ask.at[1] + 0.012 * Math.sin(t * 1.6) * k, ask.p[2] - ask.at[0] * Math.sin(ask.yaw));
     v.set(at[j], at[j + 1], at[j + 2]).lerp(s.group.position, go);
     v.y += 0.35 * 4 * go * (1 - go);
     s.group.position.copy(v);
@@ -59,45 +65,41 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     at[j] = v.x; at[j + 1] = v.y; at[j + 2] = v.z; at[j + 3] = 0;
   }
 
-  /** Balls between the visitor and the words make room. */
-  function stepAside(o) {
-    const [x, y, z, az, el, w] = o.there, k = easeInOut(o.k * 1.4);
-    for (let i = 0; i < N; i++) {
-      const j = i * 4, a = at[j] - x, b = at[j + 1] - y, c = at[j + 2] - z, ahead = a * Math.sin(az) + c * Math.cos(az);
-      if (ahead > -0.12 && Math.abs(a * Math.cos(az) - c * Math.sin(az)) < w / 2 && Math.abs(b) < 0.6) at[j + 3] *= 1 - k;
-    }
-  }
-
   function look() {
     const o = caught.open;
-    view.place(wind ? wind.to : t, o ? o.there : null, o ? 0 : thud(t - T.land) + 0.02 * machine.knock(t) - 0.05 * Math.max(0, thud(t - T.shut) * -14) * 0.4);
+    view.place(wind ? wind.to : t, null, o ? 0 : thud(t - T.land) + thud(t - T.shut) + 0.02 * machine.knock(t));
     const cam = view.now, dist = view.distance, k = o ? easeInOut(o.k * 1.2) : 0;
-    studio.mist(dist + mix(2.4, 0.06, k), dist + mix(15, 1.9, k));
-    // while the machine is apart the number and the stand step back; at the end only the number is left
-    const end = curtain(t, T.land, T.back2 - 0.6), apart = rig.loose(t);
-    if (end > 0.01) studio.alone(end * (1 - k), clearRadius(WIDTH), 0, WALL); else studio.alone(0.96 * apart * (1 - k), narrow ? 1.9 : 2.6, rig.FLOAT.p[0], rig.FLOAT.p[2] + 0.9);
-    const wide = smooth(1.7, 3.0, cam[6]), f = apart;
-    studio.light(mix(cam[0], mix(narrow ? -0.4 : -0.7, 0, f), wide), 1.0, mix(cam[2], mix(0.5, 1.4, f), wide), mix(2.4, narrow ? 4.0 : 4.6, wide));
+    studio.mist(mix(dist + 2.4, caught.reach + 0.1, k), mix(dist + 15, caught.reach + 0.1 + (dist - caught.reach) * 1.65, k)); // the world fades behind the words
+    const apart = rig.loose(t); // while the machine is apart the rest steps back
+    studio.alone(0.96 * apart * (1 - k), narrow ? 1.9 : 2.6, rig.FLOAT.p[0], rig.FLOAT.p[2] + 0.9);
+    const wide = smooth(1.7, 3.0, cam[6]);
+    studio.light(mix(cam[0], mix(narrow ? -0.4 : -0.7, 0, apart), wide), 1.0, mix(cam[2], mix(0.5, 1.4, apart), wide), mix(2.4, narrow ? 4.0 : 4.6, wide));
   }
 
   function draw() {
     const turn = wheelAt(t), now = volleyAt(t), whole = t < T.open || t >= T.shut;
     rig.frameAt(t, frame);
     frame.decompose(machine.root.position, machine.root.quaternion, machine.root.scale);
-    machine.stand.position.set(rig.stand[0], -2 * smooth(0.55, 1, rig.loose(t)), rig.stand[2]); // the floor takes the stand while the machine floats
+    machine.stand.position.set(rig.stand[0], -2 * smooth(0.55, 1, rig.loose(t)) - rig.sink(t), rig.stand[2]); // the floor takes the stand while the machine floats
     machine.stand.rotation.y = rig.home + rig.pan(t);
+    if (whole) machine.root.position.x -= kick(now);
     machine.pose(t, turn);
     rig.discAt(t, ownDisc(t), hitTimes, plate).premultiply(inv.copy(frame).invert()).decompose(d.g.position, d.g.quaternion, d.g.scale);
     disc.pose(t);
+    chips(t);
     for (let i = 0; i < N; i++) { balls.at(i, t, frame, spot, p); const j = i * 4; at[j] = p[0]; at[j + 1] = p[1]; at[j + 2] = p[2]; at[j + 3] = 1 + 0.16 * swell[i]; }
     const hop = (i) => (t < T.back2 ? jump(t - T.land, wall.rowOf(i)) : 0), sunk = (i) => (t < T.open || t > T.fire2 ? 0 : 2.6 * easeInOut((t - T.open - 0.95 - 0.5 * wall.along(i)) / 0.8) * (1 - easeInOut((t - T.close - 0.35 - 0.5 * wall.along(i)) / 0.75)));
     if (t > T.land) for (let i = 0; i < N; i++) at[i * 4 + 1] += hop(i);
     wall.pose((i) => (whole ? balls.push(now.run, i, now.t) : 0), (i) => hop(i) - sunk(i));
     greeting();
-    if (caught.open) { const o = caught.open, j = o.i * 4; caught.pose([at[j], at[j + 1], at[j + 2]]); at[j + 3] = 0; }
-    if (caught.open) stepAside(caught.open);
-    beads.set(at);
     look();
+    if (caught.open) {
+      const j = caught.open.i * 4, k = easeInOut(caught.open.k * 1.4);
+      caught.pose([at[j], at[j + 1], at[j + 2]]);
+      at[j + 3] = 0;
+      for (let i = 0; i < N; i++) if (v.fromArray(at, i * 4).applyMatrix4(studio.camera.matrixWorldInverse).z > -caught.reach - 0.2) at[i * 4 + 3] *= 1 - k; // nothing hangs in front of the words
+    }
+    beads.set(at);
     studio.draw();
   }
 
@@ -123,12 +125,10 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     if (i >= 0) take(i);
   }
   function take(i) {
-    const j = i * 4, az = view.now[3], h = caught.H, q = [at[j] + 0.75 * Math.sin(az), clamp(at[j + 1], h / 2 + 0.06, 2.3), at[j + 2] + 0.75 * Math.cos(az)];
-    view.cut();
-    caught.take(i, [...q, az, 0.05, h * aspect * 0.98, h]);
+    caught.take(i);
     idle = 0;
   }
-  function leave() { const o = caught.open; if (!o || o.shut) return; view.cut(); caught.let(); }
+  function leave() { const o = caught.open; if (o && !o.shut) caught.leave(); }
   /** Winds the film to the moment before the first volley: everything goes back the way it came. */
   function fire() {
     if (caught.open) caught.hide();

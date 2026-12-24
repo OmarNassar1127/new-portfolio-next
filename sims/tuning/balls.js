@@ -6,7 +6,7 @@ import {BALL, LET_GO, MOUTH, RING, ROW, STEP, seat} from './machine.js';
 import {FLIGHT, HITS, LOB, N, VOLLEYS, turned} from './model.js';
 import {clamp, dent, easeInOut, mix, rng, smooth} from '../shared-cards/util.js';
 
-const G = 10, RUN = 0.1, NECKLACE = 1.62; // gravity, the seconds from the cage to the mouth, and the circle where fifty balls just touch
+const G = 10, LOB_G = 1.2, RUN = 0.1, NECKLACE = 1.62; // gravity, the gravity of the last ball, which flies in slow motion, the seconds from the cage to the mouth, and the circle where fifty balls just touch
 const BACK = [null, {from: T.back2, to: T.back2 + 0.95}, {from: T.back3, to: T.back3 + 0.95}];
 export const TURN2 = 100; // the wheel stands two whole turns further after the rebuild
 
@@ -35,14 +35,14 @@ export function createBalls(wall, frameAt, narrow) {
   const lying = [];
   const flights = VOLLEYS.map((v) => v.shots.map((s) => {
     const m = frameAt(s.at), from = world(m, seat(s.i, s.i, L)), mouth = world(m, MOUTH), to = wall.place(s.i), solo = v.run === 1 && s.i === N - 1, time = (solo ? LOB : FLIGHT) - RUN;
-    const f = {from, mouth, time, right: s.right, at: s.at, land: s.land, solo};
+    const f = {g: solo ? LOB_G : G, from, mouth, time, right: s.right, at: s.at, land: s.land, solo};
     if (!s.right) { // it meets the edge of the socket
       const a = mix(0.35, 2.8, R()), e = 0.1; // on the upper side, so it jumps up
       to[0] += e * Math.cos(a); to[1] += e * Math.sin(a) * 0.8; to[2] += BALL * 0.86;
       f.bounce = bounce(to, a, lying, v.run === 0 ? 0 : 1);
     } else to[2] += 0.012;
     f.to = to;
-    f.v = [0, 1, 2].map((k) => (to[k] - mouth[k]) / time + (k === 1 ? 0.5 * G * time : 0));
+    f.v = [0, 1, 2].map((k) => (to[k] - mouth[k]) / time + (k === 1 ? 0.5 * f.g * time : 0));
     return f;
   }));
   /** From the wall to the floor, three jumps, and a roll that ends where nobody else lies. */
@@ -56,7 +56,7 @@ export function createBalls(wall, frameAt, narrow) {
       if (tries > 60 || (!inWay && !crowded && Math.abs(rest[0]) < (narrow ? 1.5 : 2.3) && rest[2] > wall.z + 0.45)) { others.push({set, p: rest}); return {legs, roll}; }
     }
   }
-  const fly = (f, s, out) => { for (let k = 0; k < 3; k++) out[k] = f.mouth[k] + f.v[k] * s - (k === 1 ? 0.5 * G * s * s : 0); };
+  const fly = (f, s, out) => { for (let k = 0; k < 3; k++) out[k] = f.mouth[k] + f.v[k] * s - (k === 1 ? 0.5 * f.g * s * s : 0); };
   function after(b, s, out) {
     const r = b.roll;
     if (s >= r.t) { const e = r.slow * (1 - Math.exp(-(s - r.t) / r.slow)); out[0] = r.p[0] + r.v[0] * e; out[1] = BALL; out[2] = r.p[2] + r.v[2] * e; return; }

@@ -68,6 +68,7 @@ export function createDisc(studio, coarse) {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1. - max(gOld, gNew);')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         totalEmissiveRadiance += gNew * vec3(.16, .018, 0.) + gHeat * vec3(1.6, .62, .16);
+        if (wipe < 1.05 && wipe > .13) { float e = rad / ${DISC.toFixed(3)} - wipe; totalEmissiveRadiance += vec3(1.5, .45, .08) * face * smoothstep(.0, .012, e) * exp(-max(e, 0.) * 26.); } // the edge that planes the old lines off
         for (int i = 0; i < ${HITS.length}; i++) { vec4 h = sinceHit[i]; if (h.w < 0. || h.w > .9) continue; float d = distance(vFlat.xy, h.xy); totalEmissiveRadiance += vec3(1., .26, .04) * (exp(-d * d / .006) * exp(-h.w * 5.) * 1.6 + smoothstep(.03, 0., abs(d - h.w * .75)) * exp(-h.w * 6.) * .55) * face; }`);
   };
   steel.customProgramCacheKey = () => 'tuning-disc';
@@ -81,7 +82,7 @@ export function createDisc(studio, coarse) {
     /** Where a mistake hits, in the frame of the disc. */
     spot: (h) => [h.r * Math.sin(h.angle), h.r * Math.cos(h.angle), FACE + 0.02],
     pose(t) {
-      uniforms.wipe.value = t > T.home + 0.3 ? 1.1 : mix(1.1, 0.1, smooth(T.hit - 1.0, T.hit - 0.1, t));
+      uniforms.wipe.value = t > T.home + 0.3 ? 1.1 : mix(1.1, 0.1, smooth(T.hit - 0.62, T.hit - 0.02, t));
       uniforms.now.value = t < T.hit || t > T.home + 0.3 ? -1 : (t - T.hit) / span;
       HITS.forEach((h, i) => { const [x, y] = this.spot(h); uniforms.sinceHit.value[i].set(x, y, 0, t - h.at); });
     },

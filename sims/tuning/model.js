@@ -59,6 +59,6 @@ export const LOB = T.land - T.last; // the last ball takes its time
 for (const v of VOLLEYS) for (const s of v.shots) s.land = s.at + (v.run === 1 && s.i === N - 1 ? LOB : FLIGHT);
 
 const tally = VOLLEYS.map((v) => v.shots.filter((s) => s.right).map((s) => s.land).sort((a, b) => a - b));
-/** Right answers per run at the moment t of the film. */
-export const countsAt = (t) => { const n = tally.map((l) => l.filter((x) => x <= t).length); return {first: n[0], after: n[1], again: n[2]}; };
+/** Right answers per run at the moment t of the film. A run that has not started yet shows its result. */
+export const countsAt = (t) => { const n = tally.map((l, run) => (t < VOLLEYS[run].fire - 0.3 ? l.length : l.filter((x) => x <= t).length)); return {first: n[0], after: n[1], again: n[2]}; };
 export const share = (a, b, t) => clamp((t - a) / (b - a));

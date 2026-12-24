@@ -26,15 +26,17 @@ export function createRig(narrow, wallZ) {
   const FLOAT = narrow ? {p: [0, 2.05, 0.6], yaw: 0.35, tip: -0.95, roll: 0.0} : {p: [0.1, 1.86, 0.7], yaw: 0.98, tip: -0.1, roll: -0.05};
   /** 0 on its stand, 1 in the air. */
   const loose = (t) => easeInOut((t - T.open) / 1.5) * (1 - clamp((t - (T.shut - 0.95)) / 0.95) ** 2.2);
+  /** For the ending the floor takes the whole machine, so the number stands alone. */
+  const sink = (t) => 3.4 * easeInOut((t - T.last - 0.3) / 1.0) * (1 - easeInOut((t - T.back2 + 0.8) / 0.75));
   function frameAt(t, m = new THREE.Matrix4()) {
     const k = loose(t);
     stood.setFromAxisAngle(Y, home + pan(t));
     if (k > 0) stood.slerp(hung.setFromEuler(e.set(FLOAT.tip + 0.02 * Math.sin(t * 1.3), FLOAT.yaw + 0.05 * Math.sin(t * 0.9), FLOAT.roll)), k);
-    return m.compose(p.set(mix(C[0], FLOAT.p[0], k), mix(C[1], FLOAT.p[1], k) + 0.03 * k * Math.sin(t * 1.7), mix(C[2], FLOAT.p[2], k)), stood, one);
+    return m.compose(p.set(mix(C[0], FLOAT.p[0], k), mix(C[1], FLOAT.p[1], k) + 0.03 * k * Math.sin(t * 1.7) - sink(t), mix(C[2], FLOAT.p[2], k)), stood, one);
   }
   // the disc comes forward to be read
   const READ = narrow ? {p: [0, 1.72, 3.6], yaw: 0.05, tip: -0.1} : {p: [0, 1.5, 3.7], yaw: 0.12, tip: -0.1};
-  const reading = (t) => easeInOut((t - T.hit + 1.5) / 1.3) * (1 - easeInOut((t - T.close + 0.45) / 1.0));
+  const reading = (t) => easeInOut((t - T.hit + 1.5) / 1.15) * (1 - easeInOut((t - T.close + 0.45) / 1.0));
   const a = new THREE.Vector3(), b = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), m1 = new THREE.Matrix4(), spin = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1), s = new THREE.Vector3();
   /** The disc in the world, when its place in the machine at t is `own` (a matrix in the frame of the machine). hits: knocks since each mistake. */
   function discAt(t, own, hits, m = new THREE.Matrix4()) {
@@ -50,5 +52,5 @@ export function createRig(narrow, wallZ) {
     a.lerp(b, k); a.y += 0.25 * high;
     return m.compose(a, qa.slerp(qb, k), one);
   }
-  return {home, stand: C, pan, frameAt, discAt, loose, reading, FLOAT, READ};
+  return {home, stand: C, pan, frameAt, discAt, loose, sink, reading, FLOAT, READ};
 }
