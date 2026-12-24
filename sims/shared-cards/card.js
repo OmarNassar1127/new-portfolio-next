@@ -2,6 +2,8 @@
 // can be seen, gives everything back when it is far away, and leaves vertical scrolling to the page. No motion wanted:
 // one still, and it moves only when asked.
 
+const PIXELS = 2.6e6; // a bigger picture gets a little less sharp instead of slow
+
 /**
  * box: the element the picture fills. film: {first, still, rest, recount, totals}: where it starts; the moment of the
  * still; where a run that was asked for ends (no motion wanted); from when the numbers count along instead of standing
@@ -59,7 +61,7 @@ export function mountCard(box, {film, load, dark = false, on = {}}) {
     const c = document.createElement('canvas');
     c.className = 'film';
     narrow = box.clientWidth / box.clientHeight < 1;
-    ratio = Math.min(devicePixelRatio || 1, 2);
+    ratio = Math.min(devicePixelRatio || 1, 2, Math.sqrt(PIXELS / (box.clientWidth * box.clientHeight)));
     const next = createShow({canvas: c, dark, coarse, narrow});
     next.size(box.clientWidth, box.clientHeight, ratio);
     await next.warm();

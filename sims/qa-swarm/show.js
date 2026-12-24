@@ -26,7 +26,7 @@ const SLOW = 0.045; // the pace of the world while you watch one agent
 
 export function createShow({canvas, dark = false, coarse = false, narrow = false}) {
   const phones = layout(narrow), swarm = createSwarm(phones), cubes = createCubes(narrow), stage = createStage(canvas, {dark, coarse});
-  const view = createView(stage.studio, {keys: cameraKeys(phones[0], narrow), loop: T.loop}), eyes = createEyes(stage, swarm, cubes);
+  const view = createView(stage.studio, {keys: cameraKeys(phones[0], narrow), loop: T.loop}), eyes = createEyes(stage, swarm);
   const N = BEADS + EYEBEADS, balls = new Float32Array(N * 4), old = new Float32Array(N * 4);
   const boxes = new Float32Array(FINDINGS.length * 4), oldBoxes = new Float32Array(FINDINGS.length * 4), heights = new Float32Array(PHONES), oldHeights = new Float32Array(PHONES);
   const flashes = phones.map((_, p) => FINDINGS.filter((f) => f.phone === p).map((f) => f.at));
@@ -97,8 +97,10 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     const cam = view.now, d = view.distance, wide = smooth(1.3, 4, cam[6]);
     const k = solo ? easeInOut(soloK) : 0;
     stage.mist(d + mix(1.5, 0.12, k), d + mix(17, 3.4, k));
-    stage.alone(curtain(t, T.done, T.fixed + 0.3) * (1 - k), clearRadius(SLOTS.width), cubes.home.x, cubes.home.z);
-    stage.light(mix(cam[0], 0, wide), mix(cam[1] - 0.2, 0.8, wide), mix(cam[2], narrow ? -1.2 : -0.9, wide), mix(1.9, narrow ? 5.4 : 6.4, wide));
+    // while the reports pour in the wall of phones steps back: look at the checking. At the end only the number is left
+    const end = curtain(t, T.done, T.fixed + 0.3), check = 0.55 * smooth(T.flood - 0.4, T.flood + 1.2, t) * (1 - smooth(T.fixed + 0.3, T.fixed + 1.2, t));
+    stage.alone(Math.max(end, check) * (1 - k), mix(1.75, clearRadius(SLOTS.width), end), cubes.home.x, cubes.home.z);
+    stage.light(mix(cam[0], 0, wide), mix(cam[1] - 0.2, 0.8, wide), mix(cam[2], narrow ? -1.2 : -0.9, wide), mix(1.9, narrow ? 5.4 : 4.7 + 1.36 * clamp(cam[6] - 3.5, 0, 1.25), wide));
   }
 
   /** The pointer parts the balls like a hand through beads, as in the hero. */
@@ -154,7 +156,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
       let flash = 0;
       for (const f of flashes[i]) if (t >= f && t < f + 0.5) flash = Math.max(flash, 1 - (t - f) / 0.5);
       const mine = solo?.phone === i, age = k ? p.now - k.t : 9, lit = k ? (i === 0 || mine ? 9 : t - swarm.taps[i][0].t) : 0;
-      stage.setScreen(i, k ? k.a : 0, k ? k.b : 0, k ? easeInOut((age - 0.1) / 0.34) : 0, k ? k.u : 0, k ? k.v : 0, age, k ? Math.min(1, k.hit) : 0, g ? g[0] : 0, g ? g[1] : 0, g ? g[2] : 0, g ? 1 : 0, Math.max(0, lit * 2.4), mine ? 0 : flash);
+      stage.setScreen(i, k ? k.a : 0, k ? k.b : 0, k ? easeInOut((age - 0.1) / 0.34) : 0, k ? k.u : 0, k ? k.v : 0, age, k ? Math.min(1, k.hit) : 0, g ? g[0] : 0, g ? g[1] : 0, g ? g[2] : 0, g ? 1 : 0, Math.max(0, lit * 2.4), mine ? 0 : flash * mix(0.9, 0.5, smooth(T.flood, T.flood + 1.5, t)));
     });
     const sharp = solo ? solo.phone : opening ? 0 : -1, c = sharp >= 0 ? swarm.P[sharp].tap : null;
     stage.closeUp(c ? sharp : -1, c?.a, c?.b);
@@ -173,8 +175,9 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     }
     look();
     stage.core.position.set(cubes.head.x, cubes.head.y, cubes.head.z);
-    stage.core.scale.setScalar(cubes.head.up > 0.02 ? cubes.head.r * 0.985 * (jump ? smooth(0.7, 1, e) : 1) + 0.0001 : 0.0001);
+    stage.core.scale.setScalar(cubes.head.up > 0.02 ? cubes.head.r * 0.87 * (jump ? smooth(0.7, 1, e) : 1) + 0.0001 : 0.0001);
     eyes(t, view.azimuth, solo, jump ? smooth(0.5, 1, e) : 1);
+    stage.lens(cubes.head, cubes.head.up > 0.02 ? (jump ? smooth(0.7, 1, e) : 1) : 0);
     stage.draw();
   }
 

@@ -1,7 +1,7 @@
 // The reports and the checker. Every flagged problem is one cube: it shoots out of a phone, circles the checker, and is
 // thrown away (211) or put in its place in the number 90 (90). Pure functions of the story time.
 import {FINDINGS, SLOTS, T, TOTAL, countsAt} from './model.js';
-import {clamp, dent, easeInOut, mix, rng, smooth, spring, sunflower} from '../shared-cards/util.js';
+import {clamp, dent, easeInOut, mix, rng, smooth, spring} from '../shared-cards/util.js';
 import {CELL, CUBE, jump, landed, lastFall} from '../shared-cards/number.js';
 
 export const EYEBEADS = 330; // the dark balls of the checker: with the 1,270 of the swarm these are the 1,600 of the hero
@@ -29,67 +29,99 @@ export function createCubes(narrow) {
     f.axis = [R() - 0.5, R() - 0.5, R() - 0.5];
     const l = Math.hypot(...f.axis);
     f.axis = f.axis.map((v) => v / l);
-    f.phi = Math.atan2(0.2, 1) + R() * 6.28;
+    // every verdict falls in front of the lens: the way round starts where it must to end there
+    f.phi = Math.PI / 2 + (f.r - 0.5) * 1.9 - 6.4 * (f.verdict - f.reach);
+    f.tone = f.real ? SLOTS[f.slot].tone : f.r3 * 2 - 1;
   }
   const slotAt = (f, out) => { const s = SLOTS[f.slot]; out[0] = home.x + s.x * CELL; out[1] = CELL / 2 + s.y * CELL; out[2] = home.z + s.z * CELL; return out; };
 
-  // ── the checker: rides on top of the number it is building ──────────────────────────────────────────────────────
-  const head = {x: 0, y: 0, z: 0, r: HEAD, yaw: 0, tilt: 0, up: 0, blink: 1};
-  const kicks = FINDINGS.map((f) => f).sort((a, b) => a.verdict - b.verdict);
+  // ── the checker: a ball of dark beads with one lens, on top of the number it is building ────────────────────────
+  const head = {x: 0, y: 0, z: 0, r: HEAD, yaw: 0, tilt: 0, up: 0, iris: 0.5};
+  const kicks = [...FINDINGS].sort((a, b) => a.verdict - b.verdict);
+  // it cannot look at 20 cubes a second: it takes one, judges it, and turns to the next it can reach in time
+  const watched = [];
+  for (const f of kicks) if (!watched.length || f.verdict > watched.at(-1).verdict + 0.42) watched.push(f);
+  const last = FINDINGS.find((f) => f.last), P = [0, 0, 0], STEP = 1 / 60;
+  const gaze = (() => { // where it looks, worked out once with weight, then only read
+    const n = Math.ceil(T.loop / STEP) + 2, out = new Float32Array(n * 2);
+    let yaw = 0, tilt = 0, vy = 0, vt = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i * STEP, f = watched.find((q) => q.verdict > t - 0.07);
+      let wy = 0, wt = 0;
+      if (t > T.flag + 0.3 && t < T.done + 0.15) {
+        if (f && t < last.verdict - 0.05) { orbit(f, Math.max(0, t - f.reach), P, 0); wy = Math.atan2(P[0], P[2]); wt = Math.atan2(P[1], Math.hypot(P[0], P[2])); }
+        else { wy = 0.52; wt = t < T.done - 0.12 ? 0.3 : -0.25; } // the last cube, over the right end of the number
+        wy = clamp(wy, -1, 1); wt = clamp(wt, -0.55, 0.45);
+      }
+      vy += ((wy - yaw) * 420 - vy * 34) * STEP; vt += ((wt - tilt) * 420 - vt * 34) * STEP;
+      yaw += vy * STEP; tilt += vt * STEP;
+      out[i * 2] = yaw; out[i * 2 + 1] = tilt;
+    }
+    return out;
+  })();
   function poseHead(t) {
     let built = 0;
     for (let k = -2; k <= 2; k++) built += countsAt(t + k * 0.16).real;
     built /= 5 * TOTAL.real;
     const up = spring(t - T.wave - 1.05, 5, 9), out = clamp((t - T.gather + 0.3) / 0.7) ** 2;
     head.up = up * (1 - out);
-    head.y = mix(-0.8, Math.max(1.45, 0.76 + 8 * CELL * Math.min(1, built * 1.04)), up) - out * 4.5 + 0.05 * Math.sin(t * 2.5);
+    head.y = mix(-0.8, Math.max(1.45, 0.76 + 8 * CELL * Math.min(1, built * 1.04)), up) - out * 4.5 + 0.03 * Math.sin(t * 2.5);
     head.x = home.x;
     head.z = home.z;
-    let kx = 0, kz = 0, ky = 0;
-    for (const f of kicks) {
+    let kx = 0, ky = 0;
+    for (const f of kicks) { // a verdict has a recoil, like a shutter
       const d = t - f.verdict;
       if (d < 0) break;
       if (d > 0.9) continue;
-      const w = dent(d, 7, 16) * (f.real ? 0.05 : 0.085);
-      if (f.real) ky -= w;
-      else { kx -= w * Math.sign(f.rest.x); ky += w * 0.4; }
+      const w = dent(d, 9, 18) * (f.real ? 0.035 : 0.05);
+      if (f.real) ky -= w; else kx -= w * Math.sign(f.rest.x);
     }
-    head.x += clamp(kx, -0.12, 0.12);
-    head.y += clamp(ky, -0.1, 0.1) + 0.3 * Math.sin(Math.PI * clamp((t - T.done - 0.06) / 0.5)) + 0.16 * Math.sin(Math.PI * clamp((t - T.done - 0.6) / 0.4));
+    head.x += clamp(kx, -0.07, 0.07);
+    head.y += clamp(ky, -0.06, 0.06) + 0.3 * Math.sin(Math.PI * clamp((t - T.done - 0.06) / 0.5)) + 0.16 * Math.sin(Math.PI * clamp((t - T.done - 0.6) / 0.4));
     // at the end it steps behind the number and looks over it
     const hide = smooth(T.done - 1.25, T.done - 0.75, t) * (1 - out);
-    head.y -= 0.4 * hide;
+    head.y -= 0.36 * hide;
     head.z -= 0.8 * hide;
-    head.z += kz;
-    // it looks at the visitor, then at the first cube, then all around
-    const busy = smooth(T.flag, T.flag + 0.5, t) * (1 - smooth(T.flagged + 0.6, T.done, t));
-    head.yaw = busy * (0.42 * Math.sin(t * 2.3) + 0.16 * Math.sin(t * 5.7));
-    head.tilt = busy * 0.16 * Math.sin(t * 3.1);
-    head.blink = 1 - Math.max(...[8.9, 13.1, 16.2, 20.4, 21.6].map((b) => Math.max(0, 1 - Math.abs(t - b) / 0.07)));
+    const i = clamp(t, 0, T.loop) / STEP, a = Math.floor(i), k = i - a;
+    head.yaw = mix(gaze[a * 2], gaze[a * 2 + 2], k);
+    head.tilt = mix(gaze[a * 2 + 1], gaze[a * 2 + 3], k);
+    // the iris: wide open for what it judges, shut on the verdict
+    let iris = 0.52;
+    for (const f of watched) {
+      const d = t - f.verdict;
+      if (d < -0.4) break;
+      if (d < 0) iris += 0.42 * smooth(-0.36, -0.08, d);
+      else if (d < 0.7) iris -= 0.46 * smooth(0, 0.05, d) * Math.exp(-7 * Math.max(0, d - 0.05));
+    }
+    for (const b of [9.0, 20.5, 21.6]) iris -= 0.4 * Math.max(0, 1 - Math.abs(t - b) / 0.11);
+    if (t > last.verdict + 0.2 && t < T.done + 0.6) iris += 0.42 * smooth(last.verdict + 0.2, last.verdict + 0.6, t) - 0.85 * smooth(T.done, T.done + 0.05, t) * Math.exp(-6 * Math.max(0, t - T.done - 0.05));
+    head.iris = clamp(iris);
     return head;
   }
-  const ball = Array.from({length: EYEBEADS}, (_, i) => sunflower(i, EYEBEADS));
+  // beads all over, except where the barrel comes out
+  const FRONT = 0.79, ball = Array.from({length: EYEBEADS}, (_, i) => { const z = FRONT - ((1 + FRONT) * (i + 0.5)) / EYEBEADS, q = Math.sqrt(1 - z * z), a = i * 2.39996; return [q * Math.cos(a), q * Math.sin(a), z]; });
   /** Writes x, y, z, size of the checker's balls after `from`. */
   function poseChecker(out, from) {
-    const {x, y, z, r, yaw, up} = head, c = Math.cos(yaw), s = Math.sin(yaw);
+    const {x, y, z, r, yaw, tilt, up} = head, c = Math.cos(yaw), s = Math.sin(yaw), ct = Math.cos(tilt), st = Math.sin(tilt);
     for (let i = 0; i < EYEBEADS; i++) {
-      const b = ball[i], k = (from + i) * 4;
-      out[k] = x + (b[0] * c + b[2] * s) * r;
-      out[k + 1] = y + b[1] * r;
-      out[k + 2] = z + (-b[0] * s + b[2] * c) * r;
-      out[k + 3] = up > 0.02 ? 1.06 : 0;
+      const b = ball[i], k = (from + i) * 4, by = b[1] * ct + b[2] * st, bz = -b[1] * st + b[2] * ct;
+      out[k] = x + (b[0] * c + bz * s) * r;
+      out[k + 1] = y + by * r;
+      out[k + 2] = z + (-b[0] * s + bz * c) * r;
+      out[k + 3] = up > 0.02 ? 1.12 : 0;
     }
   }
 
   // ── the cubes ───────────────────────────────────────────────────────────────────────────────────────────────────
   const A = [0, 0, 0], B = [0, 0, 0];
-  const orbit = (f, u, out) => {
-    const a = f.phi + 6.4 * u, r = 0.98 + 0.34 * f.r;
-    out[0] = head.x + Math.cos(a) * r;
-    out[1] = head.y - Math.sin(a) * 0.34 + 0.2 * (f.r2 - 0.5) - 0.04; // the ring hangs low in front, so its eyes stay free
-    out[2] = head.z + Math.sin(a) * r;
+  /** The way round the checker, u seconds after a cube arrived. A flat, calm ring. at = 0: seen from its middle. */
+  function orbit(f, u, out, at = 1) {
+    const a = f.phi + 6.4 * u, r = 1.04 + 0.26 * f.r2;
+    out[0] = head.x * at + Math.cos(a) * r;
+    out[1] = head.y * at - Math.sin(a) * 0.54 + 0.1 * (f.r3 - 0.5) - 0.04; // the ring hangs low in front, so the lens stays free
+    out[2] = head.z * at + Math.sin(a) * r;
     return out;
-  };
+  }
   /**
    * One cube at time t. out: x, y, z, size, turn (radians round f.axis), yaw, flip, tone.
    * tone: 0 a report, 1 thrown away, 2 a real bug, 3 fixed.
@@ -119,7 +151,7 @@ export function createCubes(narrow) {
       out[3] = 1;
       if (f.real) {
         out[7] = 1 + smooth(0, 0.12, u);
-        const x = clamp(u / (f.end - f.verdict)), w = easeInOut(x);
+        const x = clamp(u / (f.end - f.verdict)), w = 1 - (1 - x) ** 2.4; // away from the lens at once
         slotAt(f, B);
         out[0] = mix(A[0], B[0], w);
         out[2] = mix(A[2], B[2], w) + 0.75 * Math.sin(Math.PI * x) * (SLOTS[f.slot].z > 0 ? 1 : 0.8);
@@ -133,6 +165,7 @@ export function createCubes(narrow) {
         out[4] = spin * (1 - x) ** 1.5;
         const s = t - f.end;
         if (s > 0) {
+          out[5] = SLOTS[f.slot].turn;
           out[3] = landed(s);
           out[1] += jump(t - T.done, SLOTS[f.slot].y);
         }

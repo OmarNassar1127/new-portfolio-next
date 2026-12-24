@@ -1,6 +1,7 @@
 // The signature of the set: every film ends with its own number, built from the things the visitor just watched. The
 // number stands on the floor in the middle, five by eight cells per sign and two cells deep. The rest of the picture sinks
 // into the paper, the last piece hangs for a moment and falls alone, and when it lands the number jumps once, feet first.
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {clamp, easeInOut, rng, smooth} from './util.js';
 
 export const CUBE = 0.215, CELL = 0.225; // a cube, and the room it takes
@@ -24,7 +25,8 @@ const SIGNS = {
 };
 
 /**
- * The places of the pieces, from the floor up: {x, y, z} in cells, x around the middle, y from 0. "90" two deep is
+ * The places of the pieces, from the floor up: {x, y, z, tone, turn}, x around the middle, y from 0, all
+ * three in cells; tone (-1 to 1) and turn (radians) are the small differences between real pieces. "90" two deep is
  * exactly 90 places. deep = 1 or 2. The list also has .width, in world units.
  */
 export function numberCells(text, {deep = 2, seed = 9} = {}) {
@@ -32,7 +34,7 @@ export function numberCells(text, {deep = 2, seed = 9} = {}) {
   let left = 0;
   for (const sign of text) {
     const rows = SIGNS[sign];
-    rows.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') for (let z = 0; z < deep; z++) out.push({x: left + i, y: 7 - j, z: z - (deep - 1) / 2, k: R()}); }));
+    rows.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') for (let z = 0; z < deep; z++) out.push({x: left + i, y: 7 - j, z: z - (deep - 1) / 2, k: R(), tone: R() * 2 - 1, turn: (R() - 0.5) * 0.045}); }));
     left += rows[0].length + 1;
   }
   for (const c of out) c.x -= (left - 2) / 2;
@@ -44,6 +46,10 @@ export function numberCells(text, {deep = 2, seed = 9} = {}) {
   return out;
 }
 
+/** The shape of a piece: a glazed block with a fine edge that catches the light. */
+export const pieceShape = (size = CUBE) => new RoundedBoxGeometry(size, size, size, 3, size * 0.085);
+/** The colour of a piece with its own small difference. */
+export const tint = (color, tone) => color.multiplyScalar(1 + 0.075 * tone);
 /** The size of a piece s seconds after it landed: it swells a little and settles. */
 export const landed = (s) => (s > 0 ? 1 + 0.32 * Math.exp(-8 * s) * Math.cos(20 * s) : 1);
 /** How far a piece in row y is off the floor, s seconds after the last one landed. */

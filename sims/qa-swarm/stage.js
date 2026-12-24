@@ -2,10 +2,12 @@
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {CUBE} from '../shared-cards/number.js';
+import {SOFTBOX} from '../shared-cards/light.js';
+import {pieceShape, tint} from '../shared-cards/number.js';
 import {createStudio} from '../shared-cards/studio.js';
 import {COLS, ROWS, drawAtlas, drawSharp} from './app.js';
 import {EYEBEADS} from './cubes.js';
+import {createLens} from './lens.js';
 import {BEADS, PHONES, TOTAL} from './model.js';
 import {BEAD_R, PHONE} from './swarm.js';
 
@@ -23,8 +25,8 @@ export function createStage(canvas, {dark, coarse}) {
   // the back: a plate with two lenses, for whoever turns the theatre round
   const plate = new THREE.ExtrudeGeometry(rounded(0.2, 0.2, 0.055), {depth: 0.012, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.006, bevelSegments: 2, curveSegments: 8});
   plate.translate(0.12, PHONE.h - 0.14, -PHONE.d / 2 - 0.014);
-  const lens = (x, y) => { const g = new THREE.CylinderGeometry(0.036, 0.036, 0.02, 20).toNonIndexed(); g.rotateX(Math.PI / 2); g.translate(x, y, -PHONE.d / 2 - 0.022); return g; };
-  const bodyGeo = mergeGeometries([slab, plate, lens(0.075, PHONE.h - 0.095), lens(0.165, PHONE.h - 0.185)]);
+  const camera = (x, y) => { const g = new THREE.CylinderGeometry(0.036, 0.036, 0.02, 20).toNonIndexed(); g.rotateX(Math.PI / 2); g.translate(x, y, -PHONE.d / 2 - 0.022); return g; };
+  const bodyGeo = mergeGeometries([slab, plate, camera(0.075, PHONE.h - 0.095), camera(0.165, PHONE.h - 0.185)]);
   const bodies = many(bodyGeo, mats.metal, PHONES);
 
   // ── the screens: one draw call; each phone knows which two screens it slides between, its tap and its agent ──────
@@ -45,15 +47,17 @@ export function createStage(canvas, {dark, coarse}) {
       void main(){ vUv = position.xy / vec2(${PHONE.sw}, ${PHONE.sh}) + .5; vA = iA; vB = iB; vC = iC; vD = iD; vId = gl_InstanceID;
         vec4 w = iM * vec4(position, 1.); vFloor = w.xz; vec4 m = viewMatrix * w; vFog = -m.z; vN = normalize(mat3(iM) * vec3(0., 0., 1.)); vE = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * m; }`,
     fragmentShader: `uniform sampler2D atlas, pairA, pairB; uniform int close; uniform vec3 fogC; uniform vec2 fogR; uniform float dim; uniform vec4 clearAir; varying vec2 vFloor; varying vec2 vUv; varying vec4 vA, vB, vC; varying vec2 vD; varying float vFog; varying vec3 vN, vE; flat varying int vId;
+      ${SOFTBOX}
       const vec2 SZ = vec2(${PHONE.sw}, ${PHONE.sh}); const vec3 HOT = vec3(.949, .329, .102);
-      vec3 cell(float c, float side, vec2 uv, vec2 dx, vec2 dy){ uv = clamp(uv, .003, .997);
+      vec3 cell(float c, float side, vec2 uv, vec2 dx, vec2 dy){ vec2 m = clamp(.75 * (abs(dx) + abs(dy)), .003, .04); uv = clamp(uv, m, 1. - m); // far away the screens next to it in the atlas must not leak in
+       
         if (vId == close) return side < .5 ? textureGrad(pairA, uv, dx, dy).rgb : textureGrad(pairB, uv, dx, dy).rgb;
         vec2 s = 1. / vec2(${COLS}., ${ROWS}.); return textureGrad(atlas, (vec2(mod(c, ${COLS}.), ${ROWS - 1}. - floor(c / ${COLS}.)) + uv) * s, dx * s, dy * s).rgb; }
-      void main(){ vec2 uv = clamp(vUv, 0., 1.), dx = dFdx(uv), dy = dFdy(uv);
+      void main(){ vec2 uv = clamp(vUv, 0., 1.), dx = dFdx(vUv), dy = dFdy(vUv);
         // glass gives a little under the finger
         vec2 q = (uv - vB.xy) * SZ; float d = length(q), age = vB.z, push = exp(-age * 7.) * vB.w;
         uv += q / SZ * push * .16 * exp(-d * d / .012);
-        float p = vA.z, e = 1. - p; vec3 col = uv.x > e || p > .999 ? cell(vA.y, 1., vec2(uv.x - e, uv.y), dx, dy) : cell(vA.x, 0., vec2(uv.x + p * .35, uv.y), dx, dy) * (1. - .35 * p);
+        float p = vA.z, e = 1. - p; vec3 col = uv.x > e || p > .98 ? cell(vA.y, 1., vec2(uv.x - e, uv.y), dx, dy) : cell(vA.x, 0., vec2(uv.x + p * .35, uv.y), dx, dy) * (1. - .35 * p);
         if (p > 0. && p < 1.) col *= 1. - .3 * smoothstep(.09, 0., e - uv.x) * step(uv.x, e);
         // the ring of a tap
         float r = .05 + age * .62; col = mix(col, HOT, vB.w * smoothstep(.02, .0, abs(d - r)) * max(0., 1. - age * 2.6) * .85);
@@ -64,7 +68,7 @@ export function createStage(canvas, {dark, coarse}) {
         // on: the picture opens from the first tap. off: dark glass
         float on = smoothstep(0., .12, vD.x * 1.25 - d); col = mix(vec3(.055, .055, .052), col * dim, on);
         col = mix(col, HOT, max(vD.y, 0.));
-        float f = pow(1. - max(dot(normalize(vN), normalize(vE)), 0.), 3.); col += f * .22;
+        vec3 N = normalize(vN), E = normalize(vE); float f = pow(1. - max(dot(N, E), 0.), 3.); col += f * .2 + softbox(reflect(-E, N)) * (.10 + .5 * f);
         col = mix(col, fogC, max(smoothstep(fogR.x, fogR.y, vFog), clearAir.z * smoothstep(clearAir.w, clearAir.w + 1.9, distance(vFloor, clearAir.xy)))); gl_FragColor = vec4(col, 1.); }`,
   });
   const screens = new THREE.Mesh(screenGeo, screenMat);
@@ -74,13 +78,12 @@ export function createStage(canvas, {dark, coarse}) {
   // ── balls, eyes, cubes ──────────────────────────────────────────────────────────────────────────────────────────
   const beads = studio.balls(BEADS, BEAD_R, mats.hot), near = studio.balls(18, BEAD_R, mats.hot, true); // the agent in close-up is rounder
   const checker = studio.balls(EYEBEADS, BEAD_R);
-  const core = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.MeshStandardMaterial({color: '#0c0c0b', roughness: 1})); // no light leaks through the checker
+  const core = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), studio.misty(new THREE.MeshStandardMaterial({color: '#0c0c0b', roughness: 1}))); // no light leaks through the checker
   core.castShadow = true;
   scene.add(core);
-  const inkMat = studio.misty(new THREE.MeshStandardMaterial({color: '#0f0f0e', roughness: 0.2})), whiteMat = studio.misty(new THREE.MeshStandardMaterial({color: '#fbfbf8', roughness: 0.35, emissive: '#fff', emissiveIntensity: 0.3}));
-  const inks = many(new THREE.SphereGeometry(1, 16, 12), inkMat, PHONES * 2 + 4, {cast: false, take: false});
-  const whites = many(new THREE.SphereGeometry(1, 16, 12), whiteMat, PHONES * 2 + 4, {cast: false, take: false});
-  const cubes = many(new RoundedBoxGeometry(CUBE, CUBE, CUBE, 2, 0.028), mats.piece, TOTAL.flagged);
+  const eyes = many(new THREE.SphereGeometry(1, 20, 14), studio.misty(new THREE.MeshPhysicalMaterial({color: '#0f0f0e', roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.15})), PHONES * 2 + 2, {cast: false, take: false});
+  const lens = createLens(studio);
+  const cubes = many(pieceShape(), mats.piece, TOTAL.flagged);
   cubes.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(TOTAL.flagged * 3), 3);
 
   // a warm glow round each agent, drawn as soft discs that always face the camera
@@ -111,7 +114,7 @@ export function createStage(canvas, {dark, coarse}) {
   const e4 = new THREE.Euler(0, 0, 0, 'YXZ');
 
   return {
-    ...studio, studio, core, inks, whites, halos: haloAt,
+    ...studio, studio, core, lens, halos: haloAt,
     setPhone(i, p) {
       e4.set(-p.lean, p.yaw, 0);
       m4.compose(v3.set(p.x, p.y, p.z), q4.setFromEuler(e4), s3.set(1, 1, 1));
@@ -146,15 +149,15 @@ export function createStage(canvas, {dark, coarse}) {
       if (o[6]) q4.multiply(q5.setFromAxisAngle(X, o[6]));
       cubes.setMatrixAt(i, m4.compose(v3.set(o[0], o[1], o[2]), q4, s3.setScalar(o[3])));
       const k = Math.min(2, Math.floor(o[7]));
-      col.copy(tones[k]).lerp(tones[k + 1], o[7] - k).toArray(cubes.instanceColor.array, i * 3);
+      tint(col.copy(tones[k]).lerp(tones[k + 1], o[7] - k), f.tone).toArray(cubes.instanceColor.array, i * 3);
     },
-    setEye(mesh, i, x, y, z, sx, sy, sz, yaw, lean) {
+    setEye(i, x, y, z, s, high, yaw, lean) {
       e4.set(-lean, yaw, 0);
-      mesh.setMatrixAt(i, m4.compose(v3.set(x, y, z), q4.setFromEuler(e4), s3.set(sx, sy, sz)));
+      eyes.setMatrixAt(i, m4.compose(v3.set(x, y, z), q4.setFromEuler(e4), s3.set(s, high, s)));
     },
     mist(near, far) { studio.mist(near, far); screenMat.uniforms.fogR.value.set(near, far); },
     draw() {
-      for (const m of [columns, bodies, inks, whites, cubes]) m.instanceMatrix.needsUpdate = true;
+      for (const m of [columns, bodies, eyes, cubes]) m.instanceMatrix.needsUpdate = true;
       cubes.instanceColor.needsUpdate = places.needsUpdate = haloAt.needsUpdate = true;
       for (const k in data) data[k].needsUpdate = true;
       studio.draw();
