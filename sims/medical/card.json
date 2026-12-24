@@ -1,14 +1,20 @@
 {
   "title": "AI that turns a storm of paper into one medical file",
-  "text": "A maker of medical devices must hand in a thick file before a product may be sold. This system finds the right pages and drafts that file. People check it and sign.",
+  "text": "A medical device may only be sold with a thick technical file. This AI finds the right pages and drafts that file. A person checks it and signs.",
   "numbers": [
-    {"value": "1 week", "label": "for one file", "hot": true},
-    {"value": "3 months", "label": "before"},
-    {"value": "0", "label": "pages leave the building"}
+    {
+      "value": "1 week",
+      "label": "per file, was about 3 months",
+      "hot": true
+    },
+    {
+      "value": "0",
+      "label": "pages leave the building"
+    }
   ],
-  "note": "Both times are the client's own estimate. It runs on the client's own computers. The scanner and the text on the pages are made up.",
+  "note": "For the files behind FDA, CE and ISO approval. Both times are the client's own estimate. It runs on the client's own computers. The scanner and its pages are made up.",
   "button": "Stop the storm",
   "back": "Close the file",
-  "hint": "Drag through the paper.",
-  "alt": "An animation."
+  "hint": "Drag to blow through the paper.",
+  "alt": "An animation. Hundreds of loose pages and scan films whirl round a small body scanner inside a closed glass room. The storm stops in the air. A frame of orange light rises and reads every page. The wrong ones fall to the floor, the right ones wind down into one pile. A person signs the last page, two plates knock the pile straight, and the edges of the pages together read: 1 WEEK."
 }

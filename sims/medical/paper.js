@@ -33,20 +33,22 @@ export function createPaper(studio, n, {coarse, number, scan, keep, sign, signed
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${BEND}`)
       .replace('#include <beginnormal_vertex>', 'vec3 bentAt, objectNormal; bend(position, bentAt, objectNormal); vPage = uv; vKind = iPage;')
       .replace('#include <begin_vertex>', 'vec3 transformed = bentAt;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvHigh = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).y;');
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvHigh = (modelMatrix * instanceMatrix * vec4(transformed, 1.)).y;')
+      // the lit side of a sheet is not always its front: look for shade from the side the sun is on
+      .replace('#include <shadowmap_vertex>', 'if (dot(inverseTransformDirection(transformedNormal, viewMatrix), vec3(-.475, .823, .311)) < 0.) transformedNormal = -transformedNormal;\n#include <shadowmap_vertex>');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         uniform sampler2D atlas, number, sign; uniform float scanY, glowThrough, keep, signed; uniform vec3 paperTone; varying vec2 vPage; varying vec4 vKind; varying float vHigh;
         const vec3 HOT = vec3(.888, .089, .010);
-        vec2 cell(float c, vec2 uv) { uv = clamp(uv, .004, .996); vec2 dx = dFdx(vPage), dy = dFdy(vPage), k = 1. / vec2(${COLS}., ${ROWS}.); return textureGrad(atlas, (vec2(mod(c, ${COLS}.), ${ROWS - 1}. - floor(c / ${COLS}.)) + uv) * k, dx * k, dy * k).rg; }`)
+        vec2 cell(float c, vec2 uv) { vec2 dx = dFdx(uv), dy = dFdy(uv); uv = clamp(uv, .004, .996); vec2 k = 1. / vec2(${COLS}., ${ROWS}.); return textureGrad(atlas, (vec2(mod(c, ${COLS}.), ${ROWS - 1}. - floor(c / ${COLS}.)) + uv) * k, dx * k, dy * k).rg; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         bool front = gl_FrontFacing, last = vKind.x > 30., film = vKind.x > ${FILM}. - .5 && !last;
-        vec2 ink = cell(front || film ? (last ? 15. : vKind.x) : vKind.y, vPage);
+        vec2 ink = front || film ? cell(last ? 15. : vKind.x, vPage) : cell(vKind.y, vec2(1. - vPage.x, vPage.y));
         if (last && front) { vec3 c = texture2D(sign, vPage).rgb; ink = vec2(max(c.r, smoothstep(.3, .6, c.g) * step(c.b, signed) * step(.001, signed)), 0.); }
         float read = 1. - smoothstep(-.012, .0, vHigh - scanY);
         if (film) { diffuseColor.rgb = mix(vec3(.012, .013, .016), vec3(.82, .85, .9), ink.r * ink.r); }
         else {
           if (!front && !last) ink.r = max(ink.r, .05 * cell(vKind.x, vPage).r);
-          float marked = ink.g * read * vKind.z * keep * (front ? 1. : 0.);
+          float marked = ink.g * read * vKind.z * keep;
           diffuseColor.rgb = paperTone * mix(vec3(1.), vec3(.02), ink.r * .93);
           diffuseColor.rgb = mix(diffuseColor.rgb, HOT * mix(1., .1, ink.r), marked);
           // its own line of the number, printed along the bottom edge
@@ -56,7 +58,7 @@ export function createPaper(studio, n, {coarse, number, scan, keep, sign, signed
         float laser = exp(-pow((vHigh - scanY) / .011, 2.)), near = exp(-pow((vHigh - scanY) / .09, 2.));`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif (film) roughnessFactor = .24;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        reflectedLight.directDiffuse *= 1.4; reflectedLight.indirectDiffuse *= .82;
+        reflectedLight.directDiffuse *= 1.45 * vec3(1.03, 1., .95); reflectedLight.indirectDiffuse *= .8 * vec3(.97, 1., 1.04); // warm sun, cool shade
         // light that comes through from the other side
         if (!film) reflectedLight.directDiffuse += directionalLights[0].color * max(0., -dot(normal, directionalLights[0].direction)) * BRDF_Lambert(diffuseColor.rgb) * glowThrough;`)
       .replace('#include <opaque_fragment>', `outgoingLight = 1. - exp(-1.6 * outgoingLight); // paper never burns out: the bends stay visible

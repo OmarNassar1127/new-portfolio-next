@@ -2,7 +2,7 @@
 // knocked straight you read the number.
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {COVER, H, LEAF, PILE, RIGHT, TABLE, W} from './model.js';
+import {COVER, H, RIGHT, TABLE, W} from './model.js';
 
 // block letters, drawn as strokes on a grid: x to the right, y down, the letter is 1 high
 const S = 0.21, GLYPH = {
@@ -58,15 +58,16 @@ export function createBook(studio, number) {
   const mesh = studio.many(geo, mat, RIGHT);
   studio.onLook((look) => tone.value.set(look.dark ? '#dedcd4' : '#fbfaf6'));
   const add = (g) => { const m = new THREE.Mesh(g, studio.mats.metal); m.castShadow = m.receiveShadow = true; studio.scene.add(m); return m; };
+  const front = add(new RoundedBoxGeometry(W + 0.05, COVER, H + 0.05, 3, 0.008));
   const back = add(new RoundedBoxGeometry(W + 0.05, COVER, H + 0.05, 3, 0.008).translate(0, TABLE + COVER / 2, 0));
 
   // two steel plates come up beside the pile and knock it straight
   const plate = new RoundedBoxGeometry(0.02, 0.3, 0.42, 3, 0.008).translate(0, 0.15, 0), knock = [-1, 1].map(() => add(plate));
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), one = new THREE.Vector3();
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), half = new THREE.Quaternion(0, 0, 1, 0), v = new THREE.Vector3(), one = new THREE.Vector3();
   return {
-    mesh, back, knock,
-    /** Leaf k at x, z, turned by a; there is only one when it has landed. */
-    leaf(k, x, y, z, a, thick) { mesh.setMatrixAt(k, m.compose(v.set(x, y - thick / 2, z), q.setFromAxisAngle(Y, a), one.set(thick > 0 ? 1 : 0, thick, thick > 0 ? 1 : 0))); },
+    mesh, back, front, knock,
+    /** Leaf k at x, z, turned by a; there is only one when it has landed. over: turned to the left. */
+    leaf(k, x, y, z, a, thick, over = false) { q.setFromAxisAngle(Y, a); if (over) q.multiply(half); mesh.setMatrixAt(k, m.compose(v.set(x, y - thick / 2, z), q, one.set(thick > 0 ? 1 : 0, thick, thick > 0 ? 1 : 0))); },
     done() { mesh.instanceMatrix.needsUpdate = true; },
     /** up: 0 sunk in the plinth, 1 beside the pile. gap: how far the plates stand from the paper. */
     plates(up, gap) { knock.forEach((p, i) => { p.visible = up > 0.01; p.position.set((i ? 1 : -1) * (W / 2 + 0.035 + 0.01 + gap), TABLE - 0.31 + 0.31 * up, 0); }); },

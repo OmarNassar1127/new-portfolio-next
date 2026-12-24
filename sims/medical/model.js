@@ -57,15 +57,16 @@ export function createSheets(narrow, coarse) {
     return o;
   }
   /** While you look at the scanner from close by, the wind keeps a clear way between it and you. */
-  function clearWay(t, o) {
+  function clearWay(p, t, o) {
     const s = t > T.open ? smooth(T.open + 0.8, T.open + 2, t) : 1 - smooth(T.slap + 0.6, T.peel + 0.9, t);
     if (s <= 0) return;
     const k = smooth(0.4, T.slap + 0.4, t > T.open ? t - T.loop : t), az = mix(0.34, 0.1, k), dx = sin(az), dz = cos(az), dy = 0.08;
     const x = o[0], y = o[1] - 1.26, z = o[2], along = x * dx + y * dy + z * dz;
     if (along < 0.05) return;
-    const ex = x - dx * along, ey = y - dy * along, ez = z - dz * along, r2 = ex * ex + ey * ey + ez * ez, r = Math.sqrt(r2) + 0.02;
-    const R = mix(0.66, 0.5, clamp(along / 1.8)) * s * smooth(0.05, 0.5, along), f = Math.sqrt(r2 + R * R) / r;
-    o[0] = clamp(dx * along + ex * f, -inX, inX); o[1] = clamp(1.26 + dy * along + ey * f, 0.3, room.y - 0.3); o[2] = clamp(dz * along + ez * f, -inZ, inZ);
+    // it goes over or under your line of sight, always on its own side
+    const aside = x * dz - z * dx, side = p.y > 1.3 ? 1 : -1, R = mix(0.62, 0.5, clamp(along / 1.8)) * s * smooth(0.05, 0.6, along);
+    const need = R - (aside * aside * 1.25) / (R + 0.05), is = side * (y - dy * along), more = need - is, soft = 0.5 * (more + Math.sqrt(more * more + 0.05 * R));
+    if (R > 0.001) o[1] += side * soft * min(1, R * 4);
   }
   const o = new Float32Array(11);
   // when the storm stops, nothing hangs between the scanner and the way the camera goes
@@ -80,7 +81,7 @@ export function createSheets(narrow, coarse) {
     } while (tries++ < 90 && (inTheWay() || sheets.some((q) => hypot(q.fx - p.fx, q.fy - p.fy, q.fz - p.fz) < (right ? 0.34 : 0.27))));
     p.i = i; p.right = right;
     p.cell = !right && R() < 0.3 ? FILM + Math.floor(R() * 5) : i % KINDS;
-    p.back = p.cell >= FILM ? p.cell : 15;
+    p.back = p.cell >= FILM ? p.cell : p.r3 < 0.55 ? (p.cell + 3) % KINDS : 15; // about half is printed on both sides
     p.read = readAt(p.fy, room);
     sheets.push(p);
   }
@@ -93,6 +94,8 @@ export function createSheets(narrow, coarse) {
     let x = clamp(p.fx + (p.r - 0.5) * 1.1, -inX, inX), z = clamp(p.fz + (p.r3 - 0.5) * 0.9, -inZ, inZ);
     const far = max(abs(x) / 0.74, abs(z) / 0.8); // not inside the plinth
     if (far < 1) { const k = 1 / max(far, 0.05); x = clamp(x * k, -inX, inX); z = clamp(z * k, -inZ, inZ); }
+    const cy = abs(cos(p.r2 * TAU)), sy = abs(sin(p.r2 * TAU)), ex = room.x - 0.05 - (cy * W + sy * H) / 2, ez = room.z - 0.05 - (sy * W + cy * H) / 2;
+    x = clamp(x, -ex, ex); z = clamp(z, -ez, ez);
     let y = 0.006;
     for (const q of fallen) if (hypot(q.x - x, q.z - z) < 0.62) y = max(y, q.y + 0.0045);
     p.rest = {x, y, z, yaw: p.r2 * TAU, curl: 0.15 + 0.5 * p.r};
@@ -116,7 +119,7 @@ export function createSheets(narrow, coarse) {
   const loose = (t) => 1 + 0.2 * (1 - spring(t - T.land, 9, 22)) - 0.04 * smooth(T.tap2, T.tap2 + 0.1, t) * (t < T.land ? 1 : 0);
   const leafY = (k, t) => PILE + (k + 1) * LEAF * loose(t);
 
-  const A = new Float32Array(11), B = new Float32Array(11), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
+  const A = new Float32Array(11), B = new Float32Array(11), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), q3 = new THREE.Quaternion(), C = new Float32Array(11);
   /** Mixes two poses. */
   function blend(a, b, k, out) {
     for (let j = 0; j < 3; j++) out[j] = mix(a[j], b[j], k);
@@ -127,7 +130,7 @@ export function createSheets(narrow, coarse) {
   }
   const lying = (p, t, out) => { // on the floor
     const {x, y, z, q, curl} = p.rest, puff = t - T.land - hypot(x, z) * 0.13, h = puff > 0 && puff < 0.9 ? sin((puff / 0.9) * PI) ** 2 * 0.1 * max(0, 1.5 - hypot(x, z) * 0.4) : 0; // the air from under the cover
-    out[0] = x * (1 + h * 0.5); out[1] = y + h * 0.8; out[2] = z * (1 + h * 0.5);
+    out[0] = x; out[1] = y + h * 0.8; out[2] = z;
     q.toArray(out, 3); out[7] = curl + h * 9; out[8] = p.dir * 2; out[9] = h * 0.12; out[10] = t * 14 + p.p1;
     return out;
   };
@@ -158,7 +161,7 @@ export function createSheets(narrow, coarse) {
   };
 
   // one sheet flies at the visitor and hits the glass: nothing gets out
-  const slapped = sheets[2], pane = {x: narrow ? 0.24 : 0.6, y: 1.36, z: room.z - 0.03};
+  const slapped = sheets[2], pane = {x: narrow ? 0.34 : 0.6, y: 1.36, z: room.z - 0.03};
   function slap(p, t, out) {
     const on = clamp((t - T.slap + 0.75) / 0.75), off = clamp((t - T.peel) / 0.95);
     if (on <= 0 || off >= 1) return out;
@@ -166,25 +169,40 @@ export function createSheets(narrow, coarse) {
     B.set([pane.x + 0.02 * sin(3 * s), pane.y - slide, pane.z]); q1.setFromAxisAngle(Z, -0.13 + 0.05 * Math.exp(-4 * max(0, s)) * cos(16 * s)).toArray(B, 3);
     B[7] = s < 0 ? 1.6 : 1.6 * Math.exp(-14 * s) + 0.16 * (1 + sin(8 * s)); B[8] = PI / 2; B[9] = 0.004 + 0.02 * smooth(0.6, 1.5, s); B[10] = t * 20;
     A.set(out);
+    if (off === 0) { storm(p, T.slap - 0.75, C); for (let j = 3; j < 7; j++) A[j] = C[j]; } // it stops tumbling and comes straight at you
     const k = on < 1 ? on ** 2.2 : 1 - smooth(0, 1, off);
     blend(A, B, k, out);
-    if (off > 0) { out[7] += 3.4 * sin(PI * off); out[2] = min(out[2], pane.z - 0.2 * sin(PI * min(1, off * 1.6))); }
+    if (off > 0) { storm(p, T.peel, C); q3.fromArray(C, 3).invert().premultiply(q2.fromArray(B, 3)).slerp(q1.identity(), 1 - k).multiply(q2.fromArray(A, 3)).toArray(out, 3); out[7] += 3.4 * sin(PI * off); out[2] = min(out[2], pane.z - 0.2 * sin(PI * min(1, off * 1.6))); }
     return out;
   }
 
+  const corner = new THREE.Vector3();
+  /** Pushes a sheet back until all of it is inside the glass. */
+  function inside(o) {
+    const k = o[7], b = (k * H) / 2, s = abs(k) < 0.01 ? H / 2 : sin(b) / k, c = abs(k) < 0.01 ? 0 : (1 - cos(b)) / k;
+    let x1 = 0, x2 = 0, y1 = 0, y2 = 0, z1 = 0, z2 = 0;
+    q1.fromArray(o, 3);
+    for (let i = 0; i < 4; i++) { corner.set(i & 1 ? W / 2 : -W / 2, i & 2 ? s : -s, c).applyQuaternion(q1); x1 = min(x1, corner.x); x2 = max(x2, corner.x); y1 = min(y1, corner.y); y2 = max(y2, corner.y); z1 = min(z1, corner.z); z2 = max(z2, corner.z); }
+    o[0] = clamp(o[0], -room.x + 0.03 - x1, room.x - 0.03 - x2); o[1] = clamp(o[1], 0.004 - y1, room.y - 0.05 - y2); o[2] = clamp(o[2], -room.z + 0.03 - z1, room.z - 0.03 - z2);
+    return o;
+  }
   /** Where sheet p is at t. Writes a pose. */
-  function pose(p, t, out) {
+  const pose = (p, t, out) => (inRoom(p, t) ? inside(where(p, t, out)) : where(p, t, out));
+  const inRoom = (p, t) => t < T.freeze || t > T.open || (p.right ? t < p.lies - 0.6 : t < p.let + p.fall);
+  function where(p, t, out) {
     if (t < T.freeze) {
       storm(p, t, out);
-      clearWay(t, out);
+      clearWay(p, t, out);
       return p === slapped ? slap(p, t, out) : out;
     }
     if (t > T.open) { // the wind takes everything up again, into the storm the loop starts with
       const from = p.right ? piled(p, T.open, A) : lying(p, T.open, A), wait = p.right ? 0.5 * (1 - p.leaf / RIGHT) : 0.12 + 0.5 * p.r;
       const u = clamp((t - T.open - wait) / 1.7), k = smooth(0, 1, u) * u ** 0.4;
       if (u <= 0) return p.right ? piled(p, t, out) : lying(p, t, out);
-      storm(p, t - T.loop, B); clearWay(t, B);
+      storm(p, T.open + wait - T.loop, C); q1.fromArray(C, 3).invert().premultiply(q2.fromArray(from, 3)); q3.copy(q1); // the turn between them at the start
+      storm(p, t - T.loop, B); clearWay(p, t, B);
       blend(from, B, k, out);
+      q3.slerp(q1.identity(), k).multiply(q2.fromArray(B, 3)).toArray(out, 3);
       out[1] += (p.right ? 0.95 : 0.3) * sin(PI * min(1, u * 1.15)) * (1 - u) * (p.right ? 1 : p.r2);
       out[7] = mix(out[7], 2.6 * (p.r2 < 0.5 ? -1 : 1), 4 * u * (1 - u));
       return out;
@@ -215,7 +233,7 @@ export function createSheets(narrow, coarse) {
     return out;
   }
   // the right sheets find each other: one long ribbon that winds down round the plinth and closes on the pile
-  const FLY = 2.1, JOIN = 0.42, TURNS = 2.3;
+  const FLY = 2.12, JOIN = 0.3, TURNS = 2.2;
   function ribbon(p, u, t, out) {
     const v = max(0, u), a = -TAU * TURNS * (1 - v) + TAU * 0.25, r = mix(narrow ? 1.12 : 1.32, 0.2, v ** 1.5), top = piledTop(t);
     out[0] = cos(a) * r; out[2] = sin(a) * r;
@@ -226,7 +244,6 @@ export function createSheets(narrow, coarse) {
     return out;
   }
   const piledTop = (t) => { let k = 0; while (k < RIGHT && order[k].lies < t) k++; return PILE + k * LEAF * 1.2; };
-  const C = new Float32Array(11);
   const tiny2 = new THREE.Vector3();
 
   /** The last sheet comes to the front, waits for the pen, and lies down on top. */
@@ -246,5 +263,5 @@ export function createSheets(narrow, coarse) {
     }
     return out;
   }
-  return {pane, sheets, N, room, pose, storm, crooked, loose, leafY, lastSheet, order, inX, inZ, desk};
+  return {pane, inside, sheets, N, room, pose, storm, crooked, loose, leafY, lastSheet, order, inX, inZ, desk};
 }

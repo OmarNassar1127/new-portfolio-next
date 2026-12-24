@@ -1,9 +1,8 @@
 // The product all this paper is about: a small body scanner, the thing with the ring you slide into. It stands on the
-// cover of its own file from the start.
+// cover of its own file from the start (the cover is in book.js).
 import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
-import {COVER, H, W} from './model.js';
 
 export function createScanner(studio) {
   const group = new THREE.Group(), {mats} = studio;
@@ -34,9 +33,7 @@ export function createScanner(studio) {
   add(new RoundedBoxGeometry(0.108, 0.018, 0.34, 3, 0.009).translate(0, 0.106, 0), shell, table);
   add(new RoundedBoxGeometry(0.088, 0.012, 0.31, 3, 0.006).translate(0, 0.119, 0.004), dark, table);
   add(new RoundedBoxGeometry(0.066, 0.016, 0.05, 3, 0.007).translate(0, 0.131, -0.125), shell, table);
-  // the cover of the file, under its feet
-  const cover = add(new RoundedBoxGeometry(W + 0.05, COVER, H + 0.05, 3, 0.008).translate(0, -COVER / 2, 0), mats.metal);
   studio.scene.add(group);
   studio.onLook((look) => { shell.color.set(look.dark ? '#cfcdc6' : '#efeee9'); });
-  return {group, cover, ring, /** x from 0 (out) to 1 (in) */ slide(x) { table.position.z = 0.165 - 0.2 * x; }};
+  return {group, /** x from 0 (out) to 1 (in) */ slide(x) { table.position.z = 0.165 - 0.2 * x; }};
 }

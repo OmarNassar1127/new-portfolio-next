@@ -8,17 +8,18 @@ import {TABLE} from './model.js';
 
 const HITS = 8;
 export function createRoom(studio, room) {
-  const {scene, mats, clear} = studio, {x: X, z: Z, y: TOP} = room;
+  const {scene, clear} = studio, {x: X, z: Z, y: TOP} = room;
   const bar = (w, h, d, x, y, z, r = 0.008) => { const g = new RoundedBoxGeometry(w, h, d, 2, r); g.translate(x, y, z); return g; };
   const add = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; scene.add(m); return m; };
+  const steelMat = studio.misty(new THREE.MeshStandardMaterial({roughness: 0.3, metalness: 0.8}));
   const P = 0.05, parts = [];
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(bar(P, TOP, P, sx * X, TOP / 2, sz * Z));
   for (const y of [P / 2, TOP - P / 2]) for (const s of [-1, 1]) parts.push(bar(X * 2, P, P, 0, y, s * Z), bar(P, P, Z * 2, s * X, y, 0));
-  add(mergeGeometries(parts), mats.metal);
+  add(mergeGeometries(parts), steelMat);
 
   // the reading frame: a flat steel ring just inside the glass, with a thin line of light on its inner side
   const f = 0.045, ix = X - 0.055, iz = Z - 0.055, frame = new THREE.Group();
-  const steel = new THREE.Mesh(mergeGeometries([-1, 1].flatMap((s) => [bar(ix * 2, 0.03, f, 0, 0, s * (iz - f / 2), 0.01), bar(f, 0.03, iz * 2, s * (ix - f / 2), 0, 0, 0.01)])), mats.metal);
+  const steel = new THREE.Mesh(mergeGeometries([-1, 1].flatMap((s) => [bar(ix * 2, 0.03, f, 0, 0, s * (iz - f / 2), 0.01), bar(f, 0.03, iz * 2, s * (ix - f / 2), 0, 0, 0.01)])), steelMat);
   steel.castShadow = steel.receiveShadow = true;
   const line = new THREE.Mesh(mergeGeometries([-1, 1].flatMap((s) => [bar(ix * 2, 0.01, f + 0.012, 0, 0, s * (iz - f / 2), 0.003), bar(f + 0.012, 0.01, iz * 2, s * (ix - f / 2), 0, 0, 0.003)])), new THREE.MeshBasicMaterial({color: '#ff5a1c', toneMapped: false, fog: false, transparent: true}));
   const light = new THREE.Mesh(new THREE.PlaneGeometry((ix - f) * 2, (iz - f) * 2).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: {power: {value: 0}, rim: {value: new THREE.Vector2(ix - f, iz - f)}},
@@ -53,7 +54,7 @@ export function createRoom(studio, room) {
   stone.customProgramCacheKey = () => 'stone';
   add(plinth, stone).position.y = TABLE;
 
-  studio.onLook((look) => { stone.color.set(look.dark ? '#2b2b28' : '#c6c4bd'); uniforms.paper.value.set(look.paper); uniforms.smoke.value = look.dark ? 0.035 : 0.1; uniforms.shine.value = look.dark ? 0.55 : 1; line.material.color.set(look.dark ? '#ff6a2c' : '#ff4d0c'); });
+  studio.onLook((look) => { steelMat.color.set(look.dark ? '#77766f' : '#1a1a18'); stone.color.set(look.dark ? '#2b2b28' : '#c6c4bd'); uniforms.paper.value.set(look.paper); uniforms.smoke.value = look.dark ? 0.035 : 0.1; uniforms.shine.value = look.dark ? 0.55 : 1; line.material.color.set(look.dark ? '#ff6a2c' : '#ff4d0c'); });
   let turnHit = 0;
   return {
     /** y: how high the frame hangs; power: how bright it reads (0 to 1). gone: how far the ending has closed. */
