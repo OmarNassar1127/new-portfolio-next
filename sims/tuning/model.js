@@ -20,18 +20,24 @@ export const CELLS = (() => {
 })();
 
 /**
- * The new lines on the disc, word for word out of the rewritten instructions, and the questions each of them came from.
- * ring: which circle, from the outside in.
+ * What is engraved on the disc, like the lettering on a coin: three circles, and on each a line over the top and a line
+ * under the bottom, so all of it stands upright. Word for word out of the recorded instructions, before and after.
+ * ring: which circle, from the outside in; low: under the bottom; from: the questions that this new line came from.
  */
-export const RULES = [
-  {ring: 0, text: 'first offer a pause of up to 3 months', from: [28]},
-  {ring: 0, text: 'offer home delivery as the alternative', from: [41]},
-  {ring: 1, text: 'offer a €5 discount code for their next order as an apology', from: [6, 7, 40]},
-  {ring: 2, text: 'put a note with the order number inside the return parcel', from: [9, 12, 43]},
-  {ring: 3, text: 'a colleague will reply by email within 1 working day', from: [44]},
-  {ring: 4, text: 'stop using the grinder until it has been checked', from: [21]},
+export const OLD_RULES = [
+  {ring: 0, text: 'You are the friendly support assistant'}, {ring: 0, low: true, text: 'Customers like hearing yes'},
+  {ring: 1, text: 'Be upbeat and accommodating'}, {ring: 1, low: true, text: 'so try to keep them happy'},
+  {ring: 2, text: 'Keep every reply short'}, {ring: 2, low: true, text: 'one or two sentences'},
 ];
-export const OLD_LINES = [data.before[2], data.before[0], data.before[1]];
+export const RULES = [
+  {ring: 0, text: 'First offer a pause of up to 3 months', from: [28]},
+  {ring: 0, low: true, text: 'Put a note with the order number', from: [9, 12, 43]},
+  {ring: 1, text: 'Offer a €5 discount code', from: [6, 7, 40]},
+  {ring: 1, low: true, text: 'Stop using the grinder', from: [21]},
+  {ring: 2, text: 'Offer home delivery', from: [41]},
+  {ring: 2, low: true, text: 'Give no medical advice', from: [44]},
+];
+export const OLD_LINES = data.before;
 export const NEW_LINES = data.after;
 
 /** The ten mistakes in the order in which they hit the disc: {i, rule, part (0 to 1), size, at}. */

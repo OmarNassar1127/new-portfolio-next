@@ -37,10 +37,11 @@ export function createCatch(studio, narrow) {
     });
     return [full / unit, high / unit];
   }
-  function card(s, d, wide, px, unit, ratio) {
+  /** most: how many letters of a long answer are shown on a phone. */
+  function card(s, d, wide, px, unit, ratio, most = 215) {
     const g = document.createElement('canvas').getContext('2d'), pad = px * 1.15, ink = dark ? '#f2f2ee' : '#0f0f0e', soft = dark ? '#a5a59d' : '#66665f', hot = dark ? '#ff7a45' : '#c2410c';
     g.font = FONT(500, px);
-    const text = wrap(g, d.mark ? (narrow ? around(d.text, d.mark, 150) : d.text.replace(/\n+/g, ' ')) : cut(d.text.replace(/\s+/g, ' '), narrow ? 215 : 420), wide - 2 * pad, d.mark?.replace(/\s+/g, ' '), FONT(720, px));
+    const text = wrap(g, d.mark ? (narrow ? around(d.text, d.mark, 150) : d.text.replace(/\n+/g, ' ')) : cut(d.text.replace(/\s+/g, ' '), narrow ? most : 420), wide - 2 * pad, d.mark?.replace(/\s+/g, ' '), FONT(720, px));
     g.font = FONT(650, px);
     const why = d.why ? wrap(g, d.why, wide - 2 * pad - px * 1.5) : [], step = px * 1.34, high = pad * 2 + px * 1.45 + text.length * step + (why.length ? why.length * step + px * 0.45 : 0) - px * 0.3;
     s.write(wide / unit, high / unit, unit * ratio, (c) => {
@@ -66,9 +67,10 @@ export function createCatch(studio, narrow) {
     const [w, h, ratio] = area, unit = h / H, s = open.story, text = QUESTIONS[open.i].q;
     if (narrow) {
       const wide = Math.min(w - 20, 420), px = clamp(w / 29, 12, 15), gap = 7 / unit;
-      const a = question(ask, text, wide, px * 1.28, unit, ratio), b = s.cards.map((c, j) => card(cards[j], c, wide, px, unit, ratio));
-      const all = a[1] + b.reduce((n, c) => n + c[1] + gap, 0), left = -wide / 2 / unit;
-      const top = (h * (0.5 - UP) - 14) / unit, floor = (h * (0.5 + UP) - 74) / unit; // the button lies over the bottom
+      const a = question(ask, text, wide, px * 1.28, unit, ratio), tall = (b) => a[1] + b.reduce((n, c) => n + c[1] + gap, 0), top = (h * (0.5 - UP) - 14) / unit, floor = (h * (0.5 + UP) - 74) / unit; // the button lies over the bottom
+      let b;
+      for (const most of [215, 170, 130, 95]) { b = s.cards.map((c, j) => card(cards[j], c, wide, px, unit, ratio, most)); if (tall(b) <= top + floor) break; }
+      const all = tall(b), left = -wide / 2 / unit;
       let y = Math.min(top, (top - floor + all) / 2);
       const spots = [];
       for (const c of [a, ...b]) { spots.push([left + c[0] / 2, y - c[1] / 2]); y -= c[1] + gap; }
@@ -87,11 +89,16 @@ export function createCatch(studio, narrow) {
   const api = {
     get open() { return open; },
     /** The slab of the first question, which opens the film. */
-    greet(place) { const [w, h, ratio] = area, unit = h / place.h; place.size = question(opening, QUESTIONS[FIRST].q, narrow ? w * 0.86 : Math.min(w * 0.42, 620), narrow ? w / 15 : clamp(h / 13, 20, 50), unit, ratio, 'Customer'); },
+    greet(place) { const [w, h, ratio] = area, unit = h / place.h; place.size = question(opening, QUESTIONS[FIRST].q, narrow ? w * 0.86 : Math.min(w * 0.5, h * 1.02), narrow ? w / 15 : clamp(h / 14.5, 20, 48), unit, ratio, 'Customer'); },
     first: opening,
     size(w, h, ratio) { area = [w, h, Math.min(ratio, 2)]; draw(); },
     take(i) { open = {i, k: 0, story: story(i), shut: false}; draw(); return open; },
     leave() { if (open) open.shut = true; },
+    /** How far the words are from the edges of the picture, in pixels (for the test). */
+    edges() {
+      const [w, h] = area, unit = h / H, up = narrow ? UP * h : 0, used = [ask, ...cards].slice(0, 1 + open.story.cards.length), at = (f) => Math.min(...used.map((s, j) => f(open.spots[j], s.size)));
+      return {left: Math.round(w / 2 + unit * at(([x], [a]) => x - a / 2)), right: Math.round(w / 2 + unit * at(([x], [a]) => -x - a / 2)), top: Math.round(h / 2 - up + unit * at(([, y], [, b]) => -y - b / 2)), bottom: Math.round(h / 2 + up + unit * at(([, y], [, b]) => y - b / 2))};
+    },
     /** The words hang right in front of the camera. ball: where the ball really is now. */
     pose(ball) {
       const {k, spots, shut} = open;

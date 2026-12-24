@@ -2,18 +2,18 @@
 // of its own block, bounces, and rolls out on the floor; when the balls fly back, the volley simply runs backwards.
 import * as THREE from 'three';
 import {T} from './film.js';
-import {BALL, LET_GO, MOUTH, RING, ROW, STEP, seat} from './machine.js';
+import {BALL, LET_GO, MOUTH, RING, ROW, STEP, cageAt, seat} from './machine.js';
 import {FLIGHT, HITS, LOB, N, VOLLEYS, turned} from './model.js';
 import {clamp, dent, easeInOut, mix, rng, smooth} from '../shared-cards/util.js';
 
 const G = 10, LOB_G = 1.2, RUN = 0.1, NECKLACE = 1.62; // gravity, the gravity of the last ball, which flies in slow motion, the seconds from the cage to the mouth, and the circle where fifty balls just touch
-const BACK = [null, {from: T.back2, to: T.back2 + 0.95}, {from: T.back3, to: T.back3 + 0.95}];
+const WIND = 1.15, BACK = [null, {from: T.back2, to: T.back2 + WIND}, {from: T.back3, to: T.back3 + WIND}]; // seconds in which the balls fly back
 export const TURN2 = 100; // the wheel stands two whole turns further after the rebuild
 
 /** Which volley the film is in, and its own time in it: while the balls fly back that time runs backwards. */
 export function volleyAt(t) {
   const run = t < T.open ? 0 : t < BACK[1].to ? 1 : 2, b = BACK[run], v = VOLLEYS[run];
-  if (b && t > b.from) { const end = Math.max(...v.shots.map((s) => s.land)) + (run === 2 ? 1.3 : 0.05); return {run, t: mix(end, v.fire - 0.02, easeInOut(clamp((t - b.from) / (b.to - b.from))) )}; }
+  if (b && t > b.from) { const end = Math.min(b.from, Math.max(...v.shots.map((s) => s.land)) + (run === 2 ? 9 : 0.6)); return {run, t: mix(end, v.fire - 0.02, smooth(b.from, b.to, t))}; }
   return {run, t};
 }
 
@@ -83,9 +83,9 @@ export function createBalls(wall, frameAt, narrow) {
 
   // ── apart: the balls hang round the machine like a necklace with ten gaps, which the mistakes fill after they hit the disc
   const hitOf = new Map(HITS.map((h) => [h.i, h]));
-  const wide = (t) => easeInOut((t - T.open - 0.7) / 1.3) * (1 - easeInOut((t - T.close - 0.05) / 1.05));
   function orbit(i, t, m, out) {
-    const k = wide(t), a = seatAngle(i, t), r = mix(RING, NECKLACE, k), z = mix(i % 2 ? -ROW : ROW, 0.42, k);
+    // at the end the necklace slides off the ring, closes round the cage and rides in with it
+    const a = seatAngle(i, t), r = mix(NECKLACE, RING, easeInOut((t - T.close) / 0.46)), z = mix(0.42, cageAt(t, narrow) + (i % 2 ? -ROW : ROW), easeInOut((t - T.close + 0.3) / 0.34));
     const p = world(m, [r * Math.cos(a), r * Math.sin(a), z]);
     out[0] = p[0]; out[1] = p[1]; out[2] = p[2];
   }
@@ -93,15 +93,15 @@ export function createBalls(wall, frameAt, narrow) {
   const A = [0, 0, 0], B = [0, 0, 0];
   const arc = (a, b, k, high, out) => { for (let j = 0; j < 3; j++) out[j] = mix(a[j], b[j], k) + (j === 1 ? high * 4 * k * (1 - k) : 0); };
   function apart(i, t, m, spot, out) {
-    inVolley(0, i, T.open, 0, m, A);
-    const h = hitOf.get(i);
+    const h = hitOf.get(i), leave = h ? h.at - 0.55 : T.open + 0.25 + 0.5 * (i / N);
+    inVolley(0, i, Math.min(t, leave), 0, m, A); // a ball that still rolls, rolls on
     if (h) {
-      const jump = 0.55, go = h.at - jump;
+      const jump = 0.55, go = leave;
       if (t < go) { out[0] = A[0]; out[1] = A[1] + 0.02 * Math.max(0, dent(t - go + 0.3, 3, 20)); out[2] = A[2]; return; }
       if (t < h.at) { const k = (t - go) / jump; spot(h, h.at, B); arc(A, B, k ** 1.25, 0.35, out); return; }
-      const k = clamp((t - h.at) / 0.95); spot(h, h.at, A); orbit(i, t, m, B); arc(A, B, easeInOut(k), 0.9, out); return;
+      const k = clamp((t - h.at) / 0.8); spot(h, h.at, A); orbit(i, t, m, B); arc(A, B, easeInOut(k), 0.9, out); return;
     }
-    const go = T.open + 0.25 + 0.5 * (i / N), k = clamp((t - go) / 1.15);
+    const k = clamp((t - leave) / 1.15);
     orbit(i, t, m, B); arc(A, B, easeInOut(k), 0.5, out);
   }
   return {

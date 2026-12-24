@@ -1,10 +1,10 @@
 {
   "title": "A support agent that rewrites its own instructions",
-  "text": "It answers 50 customer questions and gets 40 right. A coach, also AI, reads the ten mistakes and writes better instructions. No human helps.",
+  "text": "It gets 40 of 50 customer questions right. A coach, also AI, reads the ten mistakes and rewrites the instructions. No human helps, and then it gets all 50. Tested once more it gets 47, because one perfect run can be luck.",
   "numbers": [
     {"key": "first", "value": 40, "label": "right of 50"},
     {"key": "after", "value": 50, "label": "after rewrite", "hot": true},
-    {"key": "again", "value": 47, "label": "once more"}
+    {"key": "again", "value": 47, "label": "same test again"}
   ],
   "note": "One real test on 16 December 2026, with questions to a made-up coffee shop. Every ball is one question. A ball that misses is an answer that a second AI marked as wrong. On 10 extra questions that the coach never saw, the score went from 7 to 10.",
   "button": "Fire all 50",

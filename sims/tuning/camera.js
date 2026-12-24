@@ -23,8 +23,8 @@ export const cameraKeys = (rig, wallZ, ask, narrow) => {
     [T.still + 0.3, 0.1, 1.12, wallZ + 0.7, side - 0.04, 0.17, end.w * 1.07, end.h * 1.07],
     [T.open + 1.55, ...rig.FLOAT.p, narrow ? 0.1 : 0.02, 0.08, narrow ? 4.0 : 7.6, narrow ? 5.6 : 3.75],
     [T.hit - 0.45, ...read, rig.READ.yaw, 0.1, narrow ? 1.98 : 4.6, narrow ? 2.75 : 2.3],
-    [T.hits + 0.8, ...read, rig.READ.yaw - 0.05, 0.1, narrow ? 1.94 : 4.4, narrow ? 2.65 : 2.2],
-    [T.close + 0.45, ...rig.FLOAT.p, narrow ? 0.2 : 0.16, 0.09, narrow ? 4.0 : 7.0, narrow ? 5.0 : 3.5],
+    [T.close - 0.2, ...read, rig.READ.yaw - 0.05, 0.1, narrow ? 1.94 : 4.4, narrow ? 2.65 : 2.2],
+    [T.close + 0.6, ...rig.FLOAT.p, narrow ? 0.2 : 0.16, 0.09, narrow ? 4.0 : 7.0, narrow ? 5.0 : 3.5],
     [T.shut + 0.1, ...all, az, up, ...far],
     [T.fire2 + 2.2, ...all, az - 0.1, up, far[0] * 0.96, far[1] * 0.96],
     [T.last + 0.1, narrow ? -0.1 : -0.6, narrow ? 1.5 : 1.85, narrow ? 0.7 : 0.1, az - 0.08, narrow ? 0.3 : 0.12, far[0] * 0.92, far[1] * 0.92], // with the last ball

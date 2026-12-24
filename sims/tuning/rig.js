@@ -6,7 +6,7 @@ import {AXLE} from './machine.js';
 import {CELLS, N} from './model.js';
 import {volleyAt, wheelAt, TURN2} from './balls.js';
 import {CELL} from './wall.js';
-import {clamp, dent, easeInOut, mix, smooth} from '../shared-cards/util.js';
+import {clamp, dent, easeInOut, easeOut, mix, smooth} from '../shared-cards/util.js';
 
 export function createRig(narrow, wallZ) {
   const C = narrow ? [-0.6, AXLE, 2.9] : [-2.35, AXLE, 2.05];
@@ -36,7 +36,7 @@ export function createRig(narrow, wallZ) {
   }
   // the disc comes forward to be read
   const READ = narrow ? {p: [0, 1.72, 3.6], yaw: 0.05, tip: -0.1} : {p: [0, 1.5, 3.7], yaw: 0.12, tip: -0.1};
-  const reading = (t) => easeInOut((t - T.hit + 1.5) / 1.15) * (1 - easeInOut((t - T.close + 0.45) / 1.0));
+  const reading = (t) => easeInOut((t - T.hit + 1.5) / 1.15) * (1 - easeInOut((t - T.close + 0.2) / 0.95));
   const a = new THREE.Vector3(), b = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), m1 = new THREE.Matrix4(), spin = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1), s = new THREE.Vector3();
   /** The disc in the world, when its place in the machine at t is `own` (a matrix in the frame of the machine). hits: knocks since each mistake. */
   function discAt(t, own, hits, m = new THREE.Matrix4()) {
@@ -46,7 +46,7 @@ export function createRig(narrow, wallZ) {
     m1.decompose(a, qa, s);
     let knock = 0;
     for (const h of hits) knock += dent(t - h, 9, 16);
-    qb.setFromEuler(e.set(READ.tip - 0.05 * knock, READ.yaw, 0)).multiply(spin.setFromAxisAngle(Z, -0.3 * (t - T.hits - 0.6)));
+    qb.setFromEuler(e.set(READ.tip - 0.05 * knock, READ.yaw, 0)).multiply(spin.setFromAxisAngle(Z, 1.6 * (1 - easeOut((t - T.hit + 1.5) / 1.6)) - 0.05 * Math.sin((t - T.hit) * 0.9)));
     b.set(READ.p[0], READ.p[1], READ.p[2] - 0.07 * knock);
     const high = 4 * k * (1 - k);
     a.lerp(b, k); a.y += 0.25 * high;

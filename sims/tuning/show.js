@@ -19,8 +19,8 @@ import {createView} from '../shared-cards/view.js';
 const CAPTIONS = [
   [T.home + 0.5, 'A customer asks an online coffee shop something.'],
   [T.back3, ''],
-  [T.fire3 + 2.9, '47 this time. One lucky run proves nothing.'],
-  [T.back2, 'The same instructions, once more.'],
+  [T.fire3 + 2.9, '47 this time. One perfect run can be luck.'],
+  [T.back2, 'The same test once more, to be sure.'],
   [T.land, '50 of 50.'],
   [T.fire2 - 0.2, 'The same questions, with the new instructions.'],
   [T.close + 0.2, ''],
@@ -39,14 +39,14 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
   const studio = createStudio(canvas, {dark, coarse}), rig = createRig(narrow, WALL), disc = createDisc(studio, coarse), machine = createMachine(studio, disc, narrow), wall = createWall(studio, WALL);
   const balls = createBalls(wall, rig.frameAt, narrow), beads = studio.balls(N, BALL, studio.mats.hot, true), at = new Float32Array(N * 4), caught = createCatch(studio, narrow);
   const ask = opening(rig, narrow), view = createView(studio, {loop: T.loop, keys: cameraKeys(rig, WALL, ask, narrow)});
-  const own = new THREE.Matrix4(), frame = new THREE.Matrix4(), plate = new THREE.Matrix4(), inv = new THREE.Matrix4(), there = new THREE.Matrix4(), v = new THREE.Vector3(), hitTimes = HITS.map((h) => h.at), d = machine.parts.disc;
+  const own = new THREE.Matrix4(), frame = new THREE.Matrix4(), plate = new THREE.Matrix4(), inv = new THREE.Matrix4(), there = new THREE.Matrix4(), v = new THREE.Vector3(), hitTimes = HITS.map((h) => h.at), d = machine.disc;
   const mouse = {x: 0, y: 0, on: false}, swell = new Float32Array(N), p = [0, 0, 0];
   let t = 0, aspect = 1, wind = null, idle = 0;
 
-  const ownDisc = (time) => own.makeRotationZ(-wheelAt(time) * STEP).setPosition(0, 0, d.out * machine.openAt(d, time) * (narrow ? 0.86 : 1));
+  const ownDisc = (time) => own.makeRotationZ(-wheelAt(time) * STEP).setPosition(0, 0, machine.discAt(time));
   const spot = (h, time, out) => { rig.discAt(time, ownDisc(time), hitTimes, there); v.fromArray(disc.spot(h)).applyMatrix4(there); out[0] = v.x; out[1] = v.y; out[2] = v.z; };
 
-  const chips = createChips(studio, machine.bright, spot);
+  const chips = createChips(studio, machine.plain, spot);
   /** Every shot kicks the machine a little. */
   const kick = (now) => VOLLEYS[now.run].shots.reduce((s, x) => s + (now.t > x.at ? dent(now.t - x.at, 16, 45) : 0), 0) * 0.011;
 
@@ -72,7 +72,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     studio.mist(mix(dist + 2.4, caught.reach + 0.1, k), mix(dist + 15, caught.reach + 0.1 + (dist - caught.reach) * 1.65, k)); // the world fades behind the words
     const apart = rig.loose(t); // while the machine is apart the rest steps back
     studio.alone(0.96 * apart * (1 - k), narrow ? 1.9 : 2.6, rig.FLOAT.p[0], rig.FLOAT.p[2] + 0.9);
-    const wide = smooth(1.7, 3.0, cam[6]);
+    const wide = Math.max(apart, smooth(1.7, 3.0, cam[6]));
     studio.light(mix(cam[0], mix(narrow ? -0.4 : -0.7, 0, apart), wide), 1.0, mix(cam[2], mix(0.5, 1.4, apart), wide), mix(2.4, narrow ? 4.0 : 4.6, wide));
   }
 
@@ -84,7 +84,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     machine.stand.rotation.y = rig.home + rig.pan(t);
     if (whole) machine.root.position.x -= kick(now);
     machine.pose(t, turn);
-    rig.discAt(t, ownDisc(t), hitTimes, plate).premultiply(inv.copy(frame).invert()).decompose(d.g.position, d.g.quaternion, d.g.scale);
+    rig.discAt(t, ownDisc(t), hitTimes, plate).premultiply(inv.copy(frame).invert()).decompose(d.position, d.quaternion, d.scale);
     disc.pose(t);
     chips(t);
     for (let i = 0; i < N; i++) { balls.at(i, t, frame, spot, p); const j = i * 4; at[j] = p[0]; at[j + 1] = p[1]; at[j + 2] = p[2]; at[j + 3] = 1 + 0.16 * swell[i]; }
@@ -162,7 +162,7 @@ export function createShow({canvas, dark = false, coarse = false, narrow = false
     get counts() { return countsAt(t); },
     get caption() { const o = caught.open; return o && !o.shut ? (narrow ? '' : o.story.say) : wind ? '' : CAPTIONS.find(([s]) => t >= s)[1]; },
     get inside() { return !!caught.open && !caught.open.shut; },
-    press: fire, tap, leave, take,
+    press: fire, tap, leave, take, edges: () => caught.edges(),
     over: (x, y) => !!caught.open || ballAt(x, y, 0.02) >= 0,
     grab() { view.grab(); idle = 0; }, drag(dx, dy, dt) { view.drag(dx, dy, dt); idle = 0; }, release: view.release,
     hover(x, y, on) { mouse.x = x; mouse.y = y; mouse.on = on; },
