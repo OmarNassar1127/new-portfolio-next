@@ -46,7 +46,7 @@ export const personal: Personal = {
     nl: "Ik bouw AI die levert.",
   },
   email: "omarnassar1127@gmail.com",
-  cv: "/cv/Omar-Nassar-CV.pdf",
+  cv: "/cv/Omar-Nassar-CV.pdf?v=6ee615d1",
   location: "Amsterdam, Netherlands",
   github: "https://github.com/OmarNassar1127",
   linkedin: "https://www.linkedin.com/in/omar-nassar-ai/",
