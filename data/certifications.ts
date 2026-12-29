@@ -17,6 +17,18 @@ export interface Certification {
 
 export const certificationsData: Certification[] = [
   {
+    id: 10,
+    title: "Introduction to Evals",
+    issuer: "Anthropic",
+    date: "Dec 2026",
+    credentialUrl: "https://academy.claude.com/verify/f8243d264df1f125383f7389ce39ddd0",
+    category: "AI/ML",
+    logo: "anthropic",
+    logoPath: "/images/anthropicresearch_logo.jpeg",
+    skills: ["Test Sets", "LLM-as-Judge", "Evals in CI"],
+    color: "from-orange-500 to-orange-600",
+  },
+  {
     id: 7,
     title: "Model Context Protocol: Advanced Topics",
     issuer: "Anthropic",
