@@ -18,7 +18,7 @@ export interface Certification {
 export const certificationsData: Certification[] = [
   {
     id: 10,
-    title: "Introduction to Evals",
+    title: "Evals",
     issuer: "Anthropic",
     date: "Dec 2026",
     credentialUrl: "https://academy.claude.com/verify/f8243d264df1f125383f7389ce39ddd0",
