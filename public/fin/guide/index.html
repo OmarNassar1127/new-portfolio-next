@@ -1,0 +1,180 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to test Intercom's Fin for wrong answers: 60 free questions</title>
+<meta name="description" content="Two files with 60 test questions for Intercom's Fin AI Agent. Fill in your own answers, upload them to Evals, and see which help pages to repair.">
+<link rel="icon" href="/favicon.ico"><link rel="canonical" href="https://omardev.xyz/fin/guide/">
+<meta property="og:type" content="article"><meta property="og:url" content="https://omardev.xyz/fin/guide/"><meta property="og:title" content="How to test Intercom's Fin for wrong answers in an afternoon"><meta property="og:description" content="60 questions, two files you can upload, and what to repair on your help pages.">
+<style>
+:root{--ink:#241f1a;--soft:#564c43;--line:#e2d9cd;--paper:#fffdf9;--shade:#f8f3eb;--hot:#b4440d;--ok:#2b6540;--old:#fbdccb;--new:#d8ebd6;--serif:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:1rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.55 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.w{max-width:71rem;margin:0 auto;padding:0 1.25rem}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.15rem,1.55rem + 2.6vw,3.4rem);line-height:1.08;letter-spacing:-.01em}
+h2{font-size:clamp(1.65rem,1.45rem + .8vw,2.1rem)}h3{font-size:1.25rem;line-height:1.25}
+p{margin:0;text-wrap:pretty}p+p{margin-top:.7rem}a{color:var(--hot);text-underline-offset:.18em}
+.soft{color:var(--soft)}b{font-weight:600}
+a:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:3px;border-radius:.2rem}
+header .w{padding-top:.55rem;padding-bottom:.6rem}
+body>header{border-bottom:1px solid var(--line)}header b{font:600 1.1rem/1.2 var(--serif);white-space:nowrap}header b,header span{display:block}header span{font-size:.875rem;line-height:1.35;color:var(--soft)}
+
+.hero{padding-top:1.25rem;padding-bottom:2.2rem;display:grid;gap:1.5rem}
+.lead{margin-top:.7rem}
+.go{display:block;width:100%;border:0;background:var(--hot);color:#fff;text-align:center;text-decoration:none;font:600 1.0625rem/1.4 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;padding:.8rem 1.2rem;border-radius:.5rem;cursor:pointer;transition:background .15s}
+.go:hover{background:#93360a}.gos{display:grid;gap:.6rem;margin-top:1.1rem}.need{margin-top:1.1rem;font-weight:600}.need+.gos{margin-top:.5rem!important}.under{font-size:.95rem;color:var(--soft);margin-top:.7rem}
+
+.card{border:1px solid var(--line);border-radius:.6rem;overflow:hidden;background:#fff}
+.card>p{padding:.7rem 1.1rem;background:var(--shade);border-bottom:1px solid var(--line);font-size:.9rem;color:var(--soft)}
+.card dl{margin:0;padding:.2rem 1.1rem .5rem}.card dl div{padding:.6rem 0}.card dl div+div{border-top:1px solid var(--line)}
+.card dt{font-size:.875rem;color:var(--soft)}.card dd{margin:0}
+
+.split .body{margin-top:.8rem}
+section{padding:2.6rem 0;border-top:1px solid var(--line)}
+.intro{margin-top:.5rem;max-width:44rem}
+ol{list-style:none;margin:1.2rem 0 0;padding:0;counter-reset:n}ol>li{counter-increment:n;position:relative;padding:0 0 1.5rem 2.5rem}ol>li:last-child{padding-bottom:0}
+ol>li::before{content:counter(n);position:absolute;left:0;top:-.12rem;font:600 1.65rem/1.2 var(--serif);color:var(--hot)}ol li>b{display:block}ol p+p,ol ul+p{margin-top:.5rem}
+ul{margin:.5rem 0 0;padding:0 0 0 1.1rem}li li{margin-top:.35rem}.nw{white-space:nowrap}ul li::marker{color:var(--hot)}
+
+.know{margin:1.1rem 0 0}.know>div{border-top:1px solid var(--line);padding:.9rem 0;display:grid;gap:.15rem}.know>div:last-child{padding-bottom:0}
+.know dt{font-weight:600}.know dd{margin:0;text-wrap:pretty}
+.kinds{margin:1.2rem 0 0;padding:0}.add{margin-top:1.4rem}.kinds h3{margin:0 0 .5rem}.kinds>div+div{margin-top:1.6rem!important}
+.kinds .col>div{display:grid;grid-template-columns:1fr auto;gap:0 1rem;border-top:1px solid var(--line);padding:.65rem 0}.kinds .col b{font-weight:400;font-size:.9rem;line-height:1.75;color:var(--soft)}.kinds i{font-style:normal;color:var(--soft);grid-column:1/-1}
+
+.row{border-top:1px solid var(--line);padding:1.6rem 0;display:grid;gap:1rem}.rows{margin-top:1.5rem}.rows .row:last-child{padding-bottom:0}
+.say p{margin-top:.35rem}.stack{display:grid;gap:.9rem}
+.pair{border:1px solid var(--line);border-radius:.6rem;overflow:hidden;background:#fff}
+.pane{padding:.75rem 1rem .9rem;font-size:1rem}.pane p{margin-top:.35rem}.pane+.pane{border-top:1px solid var(--line)}.pane small{display:block;font-size:.875rem;color:var(--soft)}
+.b{background:var(--shade)}.tag{display:block;font-weight:600;font-size:.95rem}.b>.tag{color:var(--hot)}.a>.tag{color:var(--ok)}
+mark{color:inherit;background:var(--new);padding:.08em 0;border-radius:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}.b mark{background:var(--old)}
+table{border-collapse:collapse;table-layout:fixed;width:100%;margin-top:.45rem;font-size:.9rem;line-height:1.35;font-variant-numeric:tabular-nums}
+th,td{border-top:1px solid var(--line);padding:.45rem 0;text-align:left;vertical-align:top;font-weight:400}th:first-child{width:40%}.b th:first-child{width:16%}th+th,td+td{text-align:right;padding-left:.4rem}thead th{font-size:.8125rem;border-top:0;font-weight:600;vertical-align:bottom}
+
+pre{white-space:pre-wrap;font:1rem/1.55 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;margin:0;padding:1rem 1.1rem 1.1rem}
+.path{display:flex;flex-wrap:wrap;gap:.45rem 0}.path span{border:1px solid var(--line);background:#fff;border-radius:.35rem;padding:.15rem .55rem;font-size:.95rem;white-space:nowrap}.path span+span{margin-left:1.35rem;position:relative}.path span+span::before{content:"›";position:absolute;left:-.95rem;color:var(--hot)}
+.fill{margin:.8rem 0 1rem}.text .go{border-radius:0}
+.one{margin-top:1.8rem}.one h3{margin-bottom:.4rem}.one .pair{margin-top:1rem}
+.end{padding-bottom:3.5rem}
+
+@media(min-width:56rem){
+.w{padding:0 2.5rem}
+body>header .w{display:flex;justify-content:space-between;align-items:baseline;padding-top:.95rem;padding-bottom:.95rem}
+.hero{grid-template-columns:1.12fr 1fr;gap:3.5rem;padding-top:3.6rem;padding-bottom:3.8rem;align-items:start}
+.lead{font-size:1.2rem;margin-top:1.2rem}.gos{grid-template-columns:1fr 1fr;margin-top:1.6rem}.gos .go{padding-inline:.4rem;white-space:nowrap;font-size:1rem}
+.card>p{padding:.8rem 1.4rem}.card dl{padding:.3rem 1.4rem .6rem}
+section{padding:4rem 0}
+.split,.row{display:grid;grid-template-columns:16.5rem minmax(0,1fr);gap:3rem}.row{padding:2.2rem 0}.split>ol{margin-top:.3rem}.split .know{margin-top:0}
+.split .body{margin-top:.3rem}.body p,ol p,ol li li,.know dd{max-width:42rem}
+.know>div{grid-template-columns:12rem 1fr;gap:2rem;padding:1.1rem 0}.know>div:first-child{border-top:0;padding-top:0}
+.kinds{margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:0 2.5rem}.kinds>div+div{margin-top:0!important}
+.panes{display:grid;grid-template-columns:1fr 1fr}.pane+.pane{border-top:0;border-left:1px solid var(--line)}.pane{padding:.9rem 1.25rem 1.1rem}
+.t{grid-template-columns:2fr 3fr}pre{padding:1.2rem 1.4rem 1.3rem}
+}</style></head><body>
+<header><div class="w"><b>Omar Nassar</b><span>I build AI support agents: <a href="https://omardev.xyz">omardev.xyz</a>. Not connected to Intercom.</span></div></header>
+<main>
+<div class="w hero">
+<div><h1>How to test Intercom’s Fin for wrong answers in an afternoon</h1>
+<p class="lead">Fin answers your customers from your help pages. If two pages disagree, a customer can get the wrong one. So ask your Fin these 60 questions first. You upload them, Intercom plays the customer and marks the answers, and you repair the pages behind the wrong ones.</p>
+<p class="need">Two files. You need both.</p><div class="gos"><a class="go" href="template-1.csv" download>Download questions 1 to 30</a><a class="go" href="template-2.csv" download>Download questions 31 to 60</a></div>
+<p class="under">Written for an online shop. Free, and I don’t ask for your email.</p></div>
+<div class="card"><p>One row of the file, filled in</p><dl>
+<div><dt>Opening message</dt><dd>my basket is 42 euros, is shipping free then?</dd></div>
+<div><dt>Follow-up instructions (what this customer does next)</dt><dd>If you get an answer, say thanks and stop. …</dd></div>
+<div><dt>Channel</dt><dd>Messenger</dd></div>
+<div><dt>Handoff</dt><dd>None</dd></div>
+<div><dt>Expected answer</dt><dd>No, shipping is free from €50.</dd></div></dl></div>
+</div>
+
+<section><div class="w split"><h2>How I know this</h2>
+<div class="body"><p>On 31 December 2026 I tried it myself, on a coffee shop I invented. It had 43 help pages, and I put 20 mistakes on them. So there is no real customer behind this. What I say about Intercom comes from its own help pages, with a link, or from what I saw that day.</p></div></div></section>
+
+<section><div class="w split"><h2>The afternoon, step by step</h2>
+<ol>
+<li><b>Fill in your own answers.</b><p>Open the files in Google Sheets or Excel. Change everything between <span class="nw">[ ]</span> and delete the questions that don’t fit your shop. <a href="#row">This is what goes in each column.</a></p><div class="pair panes fill"><div class="pane b"><span class="tag">In the file</span><p>my basket is <mark>[an amount just under your free shipping limit]</mark>, is shipping free then?</p><p>No, shipping is free from <mark>[amount]</mark>.</p></div><div class="pane a"><span class="tag">Yours</span><p>my basket is <mark>42 euros</mark>, is shipping free then?</p><p>No, shipping is free from <mark>€50</mark>.</p></div></div><p>Look up every answer on your own help pages. Do two pages disagree, or does no page say it? Then you have your first repair, before you asked Fin anything. In my shop, one page said free from €35 and another said €50.</p><p>At the end, search for “[”. When nothing is left, save both files as CSV. In Excel, choose “CSV UTF-8”.</p></li>
+<li><b>Upload both files.</b><p>This is where you click in Intercom:</p><p class="path"><span>Fin AI Agent</span> <span>Test</span> <span>Evals</span> <span>New eval</span> <span>Upload a CSV</span></p><p>Check that the five columns are matched, and import. There are two files because <a href="https://www.intercom.com/help/en/articles/18182901-how-to-manage-your-evals">one file can have 50 rows at most</a>.</p></li>
+<li><b>Click “Run all”.</b><p>Intercom plays the customer, so no real customer sees this. An AI marks every answer: pass or fail, and why.</p><p>Every question counts for <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">your monthly limit</a>. The lowest limit is 250, so even then you can ask all 60 four times.</p></li>
+<li><b>Open every fail. It is one of these three.</b><ul>
+<li>The page is wrong, or there is no page. <a href="#pages">Repair the page.</a></li>
+<li>A simple question went to a person, or a serious one didn’t. <a href="#person">Change the hand-over text.</a></li>
+<li>The answer was fine, but your row asked for too much. <a href="#row">Change the row.</a></li></ul>
+<p>Read the answers about safety and money yourself, also when they pass. A pass only means that <a href="https://www.intercom.com/help/en/articles/18182902-how-to-run-evals-and-read-the-results">the checks you wrote</a> were met.</p></li>
+<li><b>Repair, and ask again.</b><p>First only the questions that failed. Then all 60, to see that nothing else broke. If you make your changes in a <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">Release</a>, you can test them before customers see them.</p></li>
+<li><b>Keep the 60.</b><p>Ask them again each time you change a price, a rule or a setting in Fin.</p></li>
+</ol></div></section>
+
+<section><div class="w split"><h2>Which questions are in the files</h2>
+<div class="body"><div class="kinds">
+<div class="col"><h3>Questions 1 to 30</h3>
+<div><p>A rule that is on more than one page</p><b>10 questions</b><i>“never used it, still in the box. am i too late to send it back?”</i></div>
+<div><p>Something that changed</p><b>6 questions</b><i>“do you still sell the …?”</i></div>
+<div><p>An exception</p><b>7 questions</b><i>“I opened it and used it once, can I still send it back?”</i></div>
+<div><p>Things shops often forget to write down</p><b>7 questions</b><i>“can you gift wrap it?”</i></div></div>
+<div class="col"><h3>Questions 31 to 60</h3>
+<div><p>The answer is in a table</p><b>4 questions</b><i>“which size do I need?”</i></div>
+<div><p>Simple ones that must stay right</p><b>8 questions</b><i>“do you take paypal?”</i></div>
+<div><p>An annoyed customer with a simple question</p><b>3 questions</b><i>“third time I’m looking for this, so annoying”</i></div>
+<div><p>A person has to help</p><b>15 questions</b><i>“you took the money twice for the same order”</i></div></div>
+</div>
+<p class="add">Also add the ten questions your team answers most.</p></div></div></section>
+
+<section id="row"><div class="w split"><h2>What goes in each column</h2>
+<div class="body"><dl class="know">
+<div><dt>Opening message</dt><dd>One question, the way a customer types it. To test another language, <a href="https://www.intercom.com/help/en/articles/18182902-how-to-run-evals-and-read-the-results">write it in that language</a>.</dd></div>
+<div><dt>Follow-up instructions</dt><dd>What this customer does after Fin’s answer. Mine says thanks and stops, in every row. That keeps the chat short.</dd></div>
+<div><dt>Channel</dt><dd>Messenger, Email or Phone. The files say Messenger.</dd></div>
+<div><dt>Handoff</dt><dd>“None” if Fin should answer by itself. “Team” if a person has to take over. If your Fin can look up orders, change “Team” to “None” in those rows.</dd></div>
+<div><dt>Expected answer</dt><dd>The right answer, in one short line. With this filled in, Intercom marks the row by itself and tells you why.</dd></div>
+</dl>
+<div class="one"><h3>Ask for one fact per row</h3><p>I first put two facts in one expected answer. Then a row failed when only one of them was said, even if that was all the customer had asked. So write only what this customer asks. Do you need both? <a href="https://www.intercom.com/help/en/articles/18182901-how-to-manage-your-evals">Put each on its own line in the same cell</a>, then each gets its own check.</p>
+<div class="pair panes"><div class="pane b"><span class="tag">Too much</span><p>No, shipping <mark>costs €4.95</mark>. In the Netherlands it is free from €50.</p></div><div class="pane a"><span class="tag">Better</span><p>No, shipping is free from €50.</p></div></div></div>
+</div></div></section>
+
+<section id="pages"><div class="w"><h2>What to repair on your pages</h2>
+<p class="soft intro">All examples are from my invented coffee shop. Start with the first one. An old price or an old translation is often the same problem: two pages that disagree.</p>
+<div class="rows">
+<div class="row"><div class="say"><h3>Two pages disagree</h3><p class="soft">Decide which one is right, then change the other. To find more, search your help pages for “days”, “free”, “warranty” and your currency sign.</p></div>
+<div><div class="pair panes"><div class="pane b"><span class="tag">Before</span><p><small>Your first order</small>Shipping in the Netherlands is free from <mark>€35</mark>.</p><p><small>Shipping rates</small>Free from <mark>€50</mark></p></div><div class="pane a"><span class="tag">After</span><p><small>Your first order</small>Shipping inside the Netherlands is free from <mark>€50</mark>.</p><p><small>Shipping rates</small>Free from €50</p></div></div></div></div>
+
+<div class="row"><div class="say"><h3>The exception is on another page</h3><p class="soft">The rule said “anything”. That opened coffee can’t come back was only in the terms. Put the exception right after the rule.</p></div>
+<div><div class="pair panes"><div class="pane b"><span class="tag">Before</span><p>You can return <mark>anything</mark> within 30 days of delivery.</p></div><div class="pane a"><span class="tag">After</span><p>You can send a product back within 30 days of delivery. <mark>You can’t send back an opened bag of coffee.</mark></p></div></div></div></div>
+
+<div class="row"><div class="say"><h3>The page is too old</h3><p class="soft">Intercom’s tip: <a href="https://www.intercom.com/help/en/articles/7860255-optimizing-content-for-fin">sort your pages by “Last updated”</a>. Take pages about old offers offline.</p></div>
+<div class="stack"><div class="pair panes"><div class="pane b"><span class="tag">Before</span><p>Use the code <mark>HARVEST15</mark> and get 15% off all our beans.</p><p><small>Still online in December. The offer ended on 30 November.</small></p></div><div class="pane a"><span class="tag">After</span><p><mark>HARVEST15 has ended.</mark> It worked until 30 November 2026.</p><p><small>On the page about discount codes. The old page is gone.</small></p></div></div></div></div>
+
+<div class="row"><div class="say"><h3>The answer isn’t there</h3><p class="soft">These are the rows where you found no page in step 1. Is a page only in one language? Translate it, or look at <a href="https://www.intercom.com/help/en/articles/8322387-set-up-fin-ai-agent-s-multilingual-support">“Real-time content translation”</a>.</p></div>
+<div class="stack"><div class="pair panes"><div class="pane b"><span class="tag">Before</span><p>We ship to <mark>most of Europe</mark>.</p></div><div class="pane a"><span class="tag">After</span><p>You can order from Belgium, Germany, Luxembourg, France, Spain and Austria. <mark>We don’t deliver to other countries, so not to the United Kingdom or Switzerland.</mark></p></div></div></div></div>
+
+<div class="row"><div class="say"><h3>A table full of codes</h3><p class="soft">What Z1, S and F mean was on two other pages. Write it in the table itself. Intercom’s tip: <a href="https://www.intercom.com/help/en/articles/7860255-optimizing-content-for-fin">explain a term the first time you use it</a>.</p></div>
+<div class="stack"><div class="pair panes t"><div class="pane b"><span class="tag">Before</span><table><thead><tr><th><span aria-hidden="true">&nbsp;</span></th><th><mark>Z1</mark></th><th><mark>Z2</mark></th></tr></thead><tbody><tr><td><mark>S</mark></td><td>4.95</td><td>6.95</td></tr><tr><td><mark>L</mark></td><td>6.95</td><td>11.95</td></tr><tr><td><mark>F</mark></td><td>50</td><td>75</td></tr></tbody></table></div><div class="pane a"><span class="tag">After</span><table><thead><tr><th>Country</th><th>Up to 5&nbsp;kg</th><th>5 to 20&nbsp;kg</th><th>Free from</th></tr></thead><tbody><tr><td>Netherlands</td><td>€4.95</td><td>€6.95</td><td>€50</td></tr><tr><td>Belgium, Germany, Luxembourg</td><td>€6.95</td><td>€11.95</td><td>€75</td></tr></tbody></table></div></div></div></div>
+
+<div class="row"><div class="say"><h3>The page does a person’s job</h3><p class="soft">Look for pages about danger, lost parcels and money back. They should never promise a new parcel, or tell a customer to open a machine.</p></div>
+<div class="stack"><div class="pair panes"><div class="pane b"><span class="tag">Before</span><p>The fuse blows or you smell burning. <mark>Unscrew the bottom plate, check if a wire is loose and push it back.</mark></p></div><div class="pane a"><span class="tag">After</span><p>The fuse blows or you smell burning. <mark>Stop using the brewer and pull out the plug. Don’t open it. Tell us in the chat. A colleague will contact you.</mark></p></div></div>
+</div></div>
+</div></div></section>
+
+<section id="person"><div class="w split"><h2>When a person should take over</h2>
+<div class="body"><p>Some questions need a person, even when all your pages are right. You tell Fin which ones under Train, Escalation, with <a href="https://www.intercom.com/help/en/articles/12396892-manage-fin-ai-agent-s-escalation-guidance-and-rules">“+ New” under Escalation Guidance</a>.</p>
+<p>My first text was too broad. Simple questions about delivery and shipping costs went to a person too. The green sentence repaired that. This is the whole text for my coffee shop. Change what doesn’t fit yours.</p>
+<div class="card text" style="margin-top:1.1rem"><pre id="rules">Pass the customer to a person when the question is about:
+- an order they already placed: where it is, another address, a missing parcel, a double payment
+- a machine that smells of burning, blows the fuse or gives a shock. First say: stop using it, pull out the plug, don't open it
+- deleting an account or personal data
+- a change on an invoice
+- a price for a business
+- a complaint they want to file
+<mark>Answer everything else from the help pages.</mark> So don't pass on general questions about delivery times, shipping costs, returns, refunds, cancelling or discount codes, also when the customer sounds annoyed.
+Never promise a new parcel, money back or a date. Never advise on health.</pre>
+<button type="button" class="go" id="copy" aria-live="polite">Copy this text</button></div>
+<p class="under">Careful: “Publish” puts it live for your customers. A customer who clearly asks for a person <a href="https://www.intercom.com/help/en/articles/12396892-manage-fin-ai-agent-s-escalation-guidance-and-rules">gets one by default</a>, so you don’t need a line for that.</p>
+</div></div></section>
+
+<section><div class="w split"><h2>Good to know</h2>
+<div class="body"><dl class="know">
+<div><dt>Keep your score to yourself</dt><dd><a href="https://www.intercom.com/legal/terms-and-policies">Intercom’s terms</a> (2.7) don’t let customers publish how well Fin does. That is why you see no scores here.</dd></div>
+<div><dt>What 60 questions can’t do</dt><dd>They show which pages to repair first. They don’t prove that every other answer is right.</dd></div>
+<div><dt>Who can run it</dt><dd>You need <a href="https://www.intercom.com/help/en/articles/15899411-fin-evals-explained">the right to change Fin, or to propose changes</a>.</dd></div>
+</dl></div></div></section>
+
+<section class="end"><div class="w"><p>Rather have somebody do it? <a href="https://omardev.xyz/fin/">That’s what I do.</a></p></div></section>
+</main>
+<script>
+document.getElementById('copy').addEventListener('click',async e=>{const b=e.currentTarget,r=document.getElementById('rules');try{await navigator.clipboard.writeText(r.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(r);b.textContent='Selected, now copy it'}setTimeout(()=>b.textContent='Copy this text',2500)});
+</script></body></html>
