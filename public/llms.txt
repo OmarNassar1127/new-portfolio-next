@@ -131,3 +131,7 @@ Website: https://virelio.nl | https://virelio.nl
 - Dutch (native)
 - Spanish (native)
 - English (fluent)
+
+## Help with Intercom's Fin
+- [Fixed-price test and repair of the help pages behind Fin's wrong answers](https://omardev.xyz/fin/)
+- [Free guide: 60 test questions for Fin and how to use them](https://omardev.xyz/fin/guide/)
