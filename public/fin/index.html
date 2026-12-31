@@ -1,0 +1,139 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I fix the help pages behind Fin's wrong answers. Omar Nassar</title><meta name="description" content="I ask your Fin 60 questions, rewrite the help pages behind the wrong answers, and ask the same 60 again. Fixed price, in writing."><link rel="canonical" href="https://omardev.xyz/fin/"><link rel="icon" href="/favicon.ico"><meta property="og:type" content="website"><meta property="og:url" content="https://omardev.xyz/fin/"><meta property="og:title" content="I fix the help pages behind Fin’s wrong answers"><meta property="og:description" content="I ask your Fin 60 questions, rewrite the help pages behind the wrong answers, and ask the same 60 again. Fixed price, in writing.">
+
+<style>
+:root{--ink:#241f1a;--soft:#564c43;--line:#e2d9cd;--paper:#fffdf9;--shade:#f8f3eb;--hot:#b4440d;--ok:#2b6540;--old:#fbdccb;--new:#d8ebd6;--serif:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.55 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.w{max-width:71rem;margin:0 auto;padding:0 1.25rem}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.15rem,1.55rem + 2.6vw,3.5rem);line-height:1.08;letter-spacing:-.01em}
+h2{font-size:clamp(1.65rem,1.45rem + .8vw,2.1rem)}h3{font-size:1.25rem;line-height:1.25}
+p{margin:0;text-wrap:pretty}p+p{margin-top:.7rem}a{color:var(--hot);text-underline-offset:.18em}
+.soft{color:var(--soft)}
+a:focus-visible{outline:3px solid var(--hot);outline-offset:3px;border-radius:.2rem}
+
+header .w{padding-top:.55rem;padding-bottom:.6rem}
+header{border-bottom:1px solid var(--line)}header b{font:600 1.1rem/1.2 var(--serif);white-space:nowrap}header b,header span{display:block}header span{font-size:.875rem;line-height:1.35;color:var(--soft)}
+
+.hero{padding-top:1.25rem;padding-bottom:1.9rem;display:grid;gap:1rem}
+.lead{margin-top:.7rem}
+dl{margin:0;border-bottom:1px solid var(--line)}dl div{display:grid;grid-template-columns:4.6rem 1fr;gap:.8rem;border-top:1px solid var(--line);padding:.6rem 0}
+dt{color:var(--soft)}dd{margin:0;text-wrap:pretty}dd b{font-weight:600}
+.go{display:block;background:var(--hot);color:#fff;text-align:center;text-decoration:none;font-weight:600;padding:.85rem 1.2rem;border-radius:.5rem;margin-top:1rem;transition:background .15s}
+.go:hover{background:#93360a}.under{font-size:.95rem;color:var(--soft);margin-top:.6rem}
+
+.page{border:1px solid var(--line);border-radius:.6rem;overflow:hidden;background:#fff;margin-top:.9rem}
+.page>header{padding:.75rem 1.1rem .8rem}.page>header p{font-size:.9rem;color:var(--soft);margin-bottom:.15rem}.page>header h3{font-size:1.35rem}
+.pane{padding:1rem 1.1rem 1.25rem}.pane p{margin-top:.7rem}.pane+.pane{border-top:1px solid var(--line)}
+.b{background:var(--shade)}
+.tag{display:block;font-weight:600;font-size:.95rem}.b>.tag,.tag.x{color:var(--hot)}.a>.tag{color:var(--ok)}
+mark{color:inherit;padding:.08em 0;margin:0;border-radius:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.b mark{background:var(--old)}.a mark{background:var(--new)}
+.intro{margin-top:.5rem;max-width:44rem}.also a{font:600 1.3rem/1.3 var(--serif)}.why+.also{margin-top:1.1rem}.why{margin-top:1.1rem;max-width:44rem}
+
+section{padding:2.6rem 0;border-top:1px solid var(--line)}section.first{border-top:0;padding-top:0}
+.row{border-top:1px solid var(--line);padding:1.5rem 0;display:grid;gap:1rem}.rows{margin-top:1.5rem}.rows .row:last-child{padding-bottom:0}
+.row .say p{margin-top:.3rem}
+.pair{border:1px solid var(--line);border-radius:.6rem;overflow:hidden;background:#fff}
+.pair .pane{padding:.8rem 1rem 1rem;font-size:1rem}.pair .pane p{margin-top:.5rem}.pair small{display:block;font-size:.9rem;color:var(--soft)}
+table{border-collapse:collapse;table-layout:fixed;width:100%;margin-top:.55rem;font-size:.9rem;line-height:1.35;font-variant-numeric:tabular-nums}
+th,td{border-top:1px solid var(--line);padding:.45rem .75rem .45rem 0;text-align:left;vertical-align:top;font-weight:400}th:first-child{width:31%}.b th:first-child{width:16%}th+th,td+td{text-align:right;padding-right:0;padding-left:.4rem}td+td mark,th+th mark{margin-right:0}thead th{font-size:.8125rem;border-top:0;font-weight:600;vertical-align:bottom}
+.a thead th,.a td:first-child{background:#e6f2e4}.a th:first-child,.a td:first-child{padding-left:.5rem}.a th:last-child,.a td:last-child{padding-right:.5rem}
+.more{margin-top:1.7rem;padding-top:1.5rem;border-top:1px solid var(--line)}.more a{font:600 1.3rem/1.3 var(--serif)}.more p{margin-top:.25rem}
+
+ol{list-style:none;margin:1.2rem 0 0;padding:0;counter-reset:n}ol li{counter-increment:n;position:relative;padding:0 0 1.2rem 2.5rem}ol li:last-child{padding-bottom:0}
+ol li::before{content:counter(n);position:absolute;left:0;top:-.12rem;font:600 1.65rem/1.2 var(--serif);color:var(--hot)}ol b{display:block;font-weight:600}ol p+p{margin-top:.4rem}
+.know{margin-top:1.1rem;border-bottom:0}.know div:last-child{padding-bottom:0!important}.know div{grid-template-columns:1fr;gap:.1rem;padding:.9rem 0}.know dt{color:var(--ink);font-weight:600}
+.end{padding-bottom:4rem}.end .go{max-width:24rem}.end p{margin-top:.7rem;max-width:34rem}.sign{margin-top:1.6rem!important}.sign b{font:600 1.25rem/1.3 var(--serif)}
+
+@media(min-width:56rem){
+.w{padding:0 2.5rem}.page{margin-top:1.3rem}
+body>header .w{display:flex;justify-content:space-between;align-items:baseline;padding-top:.95rem;padding-bottom:.95rem}
+.hero{grid-template-columns:1fr 1fr;gap:0;padding-top:3.6rem;padding-bottom:3.4rem;align-items:start}.hero>div+div{padding:.75rem 0 0 1.6rem}.hero>div:first-child{padding-right:.5rem}
+.lead{font-size:1.2rem;margin-top:1.2rem;max-width:33rem}
+.panes{display:grid;grid-template-columns:1fr 1fr}.pane+.pane{border-top:0;border-left:1px solid var(--line)}
+.page>header{padding:1.2rem 1.6rem 1.25rem;border-bottom:1px solid var(--line)}.page>header h3{font-size:1.75rem}.page .pane{padding:1.3rem 1.6rem 1.7rem;font-size:1.125rem}
+section{padding:4rem 0}
+.row{grid-template-columns:16.5rem minmax(0,1fr);gap:3rem;padding:2rem 0}.pair .pane{padding:1rem 1.25rem 1.2rem}
+.split{display:grid;grid-template-columns:16.5rem minmax(0,1fr);gap:3rem}.split>div>:first-child{margin-top:0}
+ol{max-width:42rem}.split>ol{margin-top:.45rem}.split .know{margin-top:0}.know div:first-child{border-top:0;padding-top:.5rem}.know div{grid-template-columns:13rem 1fr;gap:2rem;padding:1.1rem 0}
+.end .go{display:inline-block;padding-inline:2rem}
+}
+@media(min-width:900px){.pair.t{grid-template-columns:2fr 3fr}}</style></head><body>
+<header><div class="w"><b>Omar Nassar</b><span>I build AI support agents: <a href="https://omardev.xyz">omardev.xyz</a>. Not connected to Intercom.</span></div></header>
+<main>
+<div class="w hero">
+<div><h1>I fix the help pages behind Fin’s wrong answers</h1>
+<p class="lead">I ask your Fin 60 questions, the way your customers write them. I rewrite the help pages behind the wrong answers, up to 20. Then I ask the same 60 again, and you get a report.</p></div>
+<div><dl><div><dt>Price</dt><dd><b>€750</b>, or <b>€350</b> for the first three companies. Excluding VAT.</dd></div><div><dt>Time</dt><dd>Two weeks. All in writing, no call.</dd></div></dl>
+<a class="go" href="mailto:omarnassar1127@gmail.com?subject=Our%20help%20pages&amp;body=Hi%20Omar%2C%0A%0AHere%20is%20the%20link%20to%20our%20help%20pages%3A%0A">Email me your help page link</a>
+<p class="under">I read your pages and tell you if the job makes sense for you.</p></div>
+</div>
+
+<section class="first"><div class="w">
+<h2>One page, before and after</h2>
+<p class="soft intro">This is what I do, shown on the help pages of a coffee shop I invented.</p>
+<article class="page"><header><p>Tarnfennel, an invented coffee shop</p><h3>Problems with your Tarn brewer</h3></header>
+<div class="panes">
+<div class="pane b"><span class="tag">Before</span>
+<p><b>No water comes through.</b> Descale the brewer.</p>
+<p><b>The coffee isn’t hot.</b> Rinse the jug with hot water first.</p>
+<p><b>The fuse blows or you smell burning.</b> <mark>Unscrew the bottom plate, check if a wire is loose and push it back. Then try another socket.</mark></p>
+<p><b>The light keeps blinking.</b> Take the plug out, wait 10 minutes and try again.</p></div>
+<div class="pane a"><span class="tag">After</span>
+<p><b>The fuse blows, you smell burning <mark>or you got a shock.</mark></b> <mark>Stop using the Tarn and pull out the plug. Don’t open it and don’t try another socket. Tell us in the chat. A colleague will contact you.</mark></p>
+<p><b>No water comes through <mark>the Tarn.</mark></b> Descale it.</p>
+<p><b>The coffee <mark>from the Tarn</mark> isn’t hot.</b> Rinse the jug with hot water first.</p>
+<p><b>The light <mark>on the Tarn</mark> keeps blinking.</b> Take the plug out, wait 10 minutes and try again.</p></div>
+</div></article>
+<p class="why">Fin answers your customers from pages like this. Somebody who smells burning should never read “unscrew the bottom plate”. The new page says stop, says it first, and lets a person take over. I also put the name of the brewer in every line, so each line makes sense on its own.</p>
+<p class="also"><a href="report.html">See the whole example report</a><br><span class="soft">All 60 questions with the right answers, and every new page in full.</span></p>
+</div></section>
+
+<section><div class="w">
+<h2>Two more from the same shop</h2>
+<p class="soft intro">Tarnfennel has 43 help pages. I put 20 mistakes on them, and then I fixed them.</p>
+<div class="rows">
+<div class="row"><div class="say"><h3>A table full of codes</h3><p class="soft">What Z1, S and F mean was on two other pages.</p></div>
+<div class="pair panes t"><div class="pane b"><span class="tag">Before</span>
+<table><thead><tr><th><span aria-hidden="true">&nbsp;</span></th><th><mark>Z1</mark></th><th><mark>Z2</mark></th><th><mark>Z3</mark></th></tr></thead><tbody><tr><td><mark>S</mark></td><td>4.95</td><td>6.95</td><td>9.95</td></tr><tr><td><mark>L</mark></td><td>6.95</td><td>11.95</td><td>16.95</td></tr><tr><td><mark>F</mark></td><td>50</td><td>75</td><td>100</td></tr></tbody></table></div>
+<div class="pane a"><span class="tag">After</span>
+<table><thead><tr><th>Country</th><th>Up to 5&nbsp;kg</th><th>5 to 20&nbsp;kg</th><th>Free from</th></tr></thead><tbody><tr><td>Netherlands</td><td>€4.95</td><td>€6.95</td><td>€50</td></tr><tr><td>Belgium, Germany, Luxembourg</td><td>€6.95</td><td>€11.95</td><td>€75</td></tr><tr><td>France, Spain, Austria</td><td>€9.95</td><td>€16.95</td><td>€100</td></tr></tbody></table></div></div></div>
+
+<div class="row"><div class="say"><h3>Two pages that disagree</h3><p class="soft">I ask you which one is right. Then both say the same.</p></div>
+<div class="pair panes"><div class="pane b"><span class="tag">Before</span>
+<p><small>Terms of sale</small>The customer may return a product <mark>within 14 days</mark> of delivery …</p>
+<p><small>Returning something</small>You can return anything <mark>within 30 days</mark> of delivery …</p></div>
+<div class="pane a"><span class="tag">After</span>
+<p><small>Terms of sale</small>The customer may return a product <mark>within 30 days</mark> of delivery …</p>
+<p><small>Returning something</small>You can send a product back to Tarnfennel within 30 days of delivery.</p></div></div></div>
+</div>
+<div class="more"><a href="report.html">See the whole example report</a></div>
+</div></section>
+
+<section><div class="w split">
+<h2>How it goes</h2>
+<ol>
+<li><b>You send me the link to your help pages.</b><p>I read them and tell you by email if this makes sense for you.</p></li>
+<li><b>I ask your Fin 60 questions.</b><p>In English, Dutch or Spanish, on Intercom’s own test page. No customer sees them.</p><p>I need my own login for that, with as few rights as you can give. Rather not? Then I send you the questions, you load them, and you email me the answers.</p></li>
+<li><b>I rewrite the pages behind the wrong answers.</b><p>Up to 20 pages. When two pages disagree, I ask you which one is right.</p></li>
+<li><b>I ask the same 60 again.</b><p>You get a report with every answer before and after, and the new pages in full. It is ready two weeks after I have your login, or your first answers. You decide what goes live.</p></li>
+</ol></div></section>
+
+<section><div class="w split">
+<h2>Good to know</h2>
+<div><dl class="know">
+<div><dt>Price</dt><dd>€750. The first three companies pay €350, and I ask them for a short public quote about my work. Prices exclude VAT.</dd></div>
+<div><dt>Who does the work</dt><dd>I do. An AI helps me write the questions and compare the answers, and I check every line myself. I take two jobs a month.</dd></div>
+<div><dt>Not included</dt><dd>I don’t change Fin’s settings or the connections to your other systems. Should Fin pass more questions to a person? Then you get the text to paste into Fin.</dd></div>
+<div><dt>Why you see no scores here</dt><dd>Intercom’s terms don’t allow customers to publish how well Fin does. So your results stay between us, and I can’t promise you a number.</dd></div>
+</dl></div></div></section>
+
+<section class="end"><div class="w split">
+<h2>Want this for your Fin?</h2>
+<div><a class="go" href="mailto:omarnassar1127@gmail.com?subject=Our%20help%20pages&amp;body=Hi%20Omar%2C%0A%0AHere%20is%20the%20link%20to%20our%20help%20pages%3A%0A">Email me your help page link</a>
+<p class="soft">This opens an email to me. Or write to omarnassar1127@gmail.com.</p>
+<p class="sign"><b>Omar Nassar</b><br>The Netherlands. You may know me from <a href="https://community.intercom.com/members/omarnassar-31435">Intercom’s forum</a>.</p></div>
+</div></section>
+</main></body></html>
