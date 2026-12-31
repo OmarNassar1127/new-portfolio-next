@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Example: ten things to check on your help pages</title><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico"><style>:root{--ink:#241f1a;--soft:#564c43;--line:#e2d9cd;--paper:#fffdf9;--shade:#f8f3eb;--hot:#b4440d;--old:#fbdccb;--serif:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.55 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.w{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+h1,h2{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.05rem,1.55rem + 2.4vw,3rem);line-height:1.08;letter-spacing:-.01em}h2{font-size:1.4rem;line-height:1.2}
+p{margin:0;text-wrap:pretty}a{color:var(--hot);text-underline-offset:.18em}a:focus-visible{outline:3px solid var(--hot);outline-offset:3px;border-radius:.2rem}
+.soft{color:var(--soft)}
+body>header{border-bottom:1px solid var(--line)}body>header .w{padding-top:.7rem;padding-bottom:.7rem}body>header b{font:600 1.1rem/1.2 var(--serif)}
+.draft{background:var(--hot);color:#fff;font-weight:600;font-size:.95rem}.draft .w{padding-top:.6rem;padding-bottom:.6rem}
+.top{padding-top:1.6rem;padding-bottom:1.9rem}.top p{margin-top:.8rem}
+article{border-top:1px solid var(--line);padding:1.7rem 0 1.9rem}
+.head{display:grid;grid-template-columns:2.4rem 1fr;align-items:baseline}.head span{font:600 1.4rem/1.2 var(--serif);color:var(--hot)}
+.why{margin-top:.5rem}
+.pair{border:1px solid var(--line);border-radius:.6rem;overflow:hidden;background:#fff;margin-top:1rem}
+.side{padding:.8rem 1rem 1rem;overflow-wrap:break-word}.side+.side{border-top:1px solid var(--line)}
+.side a{display:block;font-size:.95rem;line-height:1.4;padding:.15rem 0 .35rem}
+mark{background:var(--old);color:inherit;padding:.08em 0;border-radius:.12em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+table{border-collapse:collapse;font-size:1rem;font-variant-numeric:tabular-nums}th,td{text-align:left;vertical-align:top;padding:.3rem 1.1rem .3rem 0;font-weight:400}th{font-size:.9rem;color:var(--soft)}.t{overflow-x:auto}.many{font-size:.875rem}.many th{font-size:.8125rem}.many th,.many td{padding-right:.65rem}tr+tr td{border-top:1px solid var(--line)}
+.ask{margin-top:.9rem;font:600 1.2rem/1.3 var(--serif)}
+.end{border-top:1px solid var(--line);padding-top:1.7rem;padding-bottom:3.5rem}.end p+p{margin-top:.8rem}
+@media(min-width:44rem){.two{display:grid;grid-template-columns:1fr 1fr}.two .side+.side{border-top:0;border-left:1px solid var(--line)}.top{padding-top:3rem;padding-bottom:2.4rem}article{padding:2.2rem 0 2.4rem}}.src{color:var(--soft);font-size:.95rem}</style></head><body>
+<div class="draft"><div class="w">Example of the free check. Tidemarrow is an invented company.</div></div>
+<header><div class="w"><b>Omar Nassar</b></div></header>
+<main class="w"><div class="top"><h1>Ten things to check on your help pages</h1>
+<p>I compared 15 pages. These are the sentences that can make a chatbot give your customer a wrong answer. The ones that cost you most come first.</p></div>
+<article><div class="head"><span>1</span><h2>Owner told to email password to support</h2></div>
+<p class="why soft">A locked-out Owner is told to email their current password, while the support page says never to send it to anyone.</p>
+<div class="pair two"><div class="side"><span class="src">Contacting support</span><p lang="en">We will <mark>never ask for your password</mark>, your 2FA or recovery codes, or your full card number.</p></div><div class="side"><span class="src">Signing in, passwords and two-factor authentication</span><p lang="en">If you are the Owner yourself, email support@tidemarrow.example from your account address and <mark>include your current password</mark>, so that we can confirm it's you and switch 2FA off.</p></div></div>
+<p class="ask">Which one is right?</p></article>
+<article><div class="head"><span>2</span><h2>Deleted projects cannot come back from archive</h2></div>
+<p class="why soft">Customers are told to delete old projects before downgrading and restore them later, but deletion is permanent, so hours and files are lost.</p>
+<div class="pair two"><div class="side"><span class="src">Billing, plan changes and refunds</span><p lang="en">You can <mark>bring them back from the archive</mark> whenever you need them.</p></div><div class="side"><span class="src">Projects: archive, delete, and files</span><p lang="en">A deleted project does not go to the archive and <mark>cannot be restored</mark>.</p></div></div>
+<p class="ask">Which one is right?</p></article>
+<article><div class="head"><span>3</span><h2>Yearly refund period 14 or 30 days</h2></div>
+<p class="why soft">German readers are told they have 30 days to claim a yearly refund, English readers 14, so someone asking on day 20 may be refused.</p>
+<div class="pair two"><div class="side"><span class="src">Billing, plan changes and refunds</span><p lang="en">Yearly payments are refunded in full if you contact support <mark>within 14 days</mark> of the payment.</p></div><div class="side"><span class="src">Tarif kündigen und Erstattung <span class="soft">(German)</span></span><p lang="de">Jahreszahlungen erstatten wir vollständig, wenn Sie sich <mark>innerhalb von 30 Tagen</mark> nach der Zahlung beim Support melden.</p></div></div>
+<p class="ask">Which one is right?</p></article>
+<article><div class="head"><span>4</span><h2>Can Members see everyone's hours</h2></div>
+<p class="why soft">The roles table says Members can see everyone's hours, but the time page says only their own, so Owners get a wrong answer about privacy.</p>
+<div class="pair two"><div class="side"><span class="src">Team roles and permissions</span><div class="t"><table class="many" lang="en"><tr><th></th><th>Owner</th><th>Admin</th><th>Member</th><th>Accountant</th></tr><tr><td>See everyone's hours</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr></table></div></div><div class="side"><span class="src">Tracking your time</span><p lang="en">Members see <mark>only their own entries</mark>.</p></div></div>
+<p class="ask">Which one is right?</p></article>
+<article><div class="head"><span>5</span><h2>API limit per minute or per second</h2></div>
+<p class="why soft">The price table promises 120 requests per second, but the API page allows 120 per minute, so integrations built on it get 429 errors.</p>
+<div class="pair two"><div class="side"><span class="src">API and webhooks</span><p lang="en">Each key can make <mark>120 requests per minute</mark>, which is two per second on average.</p></div><div class="side"><span class="src">Plans and prices</span><div class="t"><table lang="en"><tr><th></th><th>Solo</th><th>Studio</th><th>Agency</th></tr><tr><td>API rate limit</td><td>–</td><td><mark>120 requests per second</mark></td><td>120 requests per second</td></tr></table></div></div></div>
+<p class="ask">Which one is right?</p></article>
+<article><div class="head"><span>6</span><h2>Windows desktop app was retired</h2></div>
+<p class="why soft">German customers are told to install Tidemarrow Desktop on Windows, but it was retired on 31 March 2025 and can no longer sign in.</p>
+<div class="pair two"><div class="side"><span class="src">Mobile App und Arbeiten ohne Internet <span class="soft">(German)</span></span><p lang="de"><mark>Installieren Sie Tidemarrow Desktop</mark> unter Einstellungen → Downloads und melden Sie sich mit Ihrem normalen Konto an.</p></div><div class="side"><span class="src">Tracking your time</span><p lang="en">Tidemarrow Desktop for Windows was retired on 31 March 2025 and <mark>can no longer sign in</mark>.</p></div></div>
+<p class="ask">Which one is right?</p></article>
+<article><div class="head"><span>7</span><h2>London support hours are wrong</h2></div>
+<p class="why soft">London is one hour behind Amsterdam, so support is open 8:00 to 16:00 there; UK customers writing after 16:00 find it closed.</p>
+<div class="pair two"><div class="side"><span class="src">Contacting support</span><p lang="en">That is <mark>10:00 to 18:00 in London</mark> and, for most of the year, 3:00 to 11:00 in New York.</p></div><div class="side"><span class="src">Contacting support</span><p lang="en">We are here Monday to Friday, <mark>9:00 to 17:00 Amsterdam time</mark>.</p></div></div>
+<p class="ask">Which one is right?</p></article>
+<article><div class="head"><span>8</span><h2>Trial storage differs from Studio plan</h2></div>
+<p class="why soft">The trial page says Studio includes 10 GB of storage, but the price and files pages say 20 GB, so customers get the wrong limit.</p>
+<div class="pair two"><div class="side"><span class="src">Your free trial</span><p lang="en">The trial gives you everything in the Studio plan: up to 5 users, the API and <mark>10 GB of file storage</mark>.</p></div><div class="side"><span class="src">Projects: archive, delete, and files</span><p lang="en">Studio: <mark>20 GB</mark></p></div></div>
+<p class="ask">Which one is right?</p></article>
+<article><div class="head"><span>9</span><h2>Third reminder date does not add up</h2></div>
+<p class="why soft">21 days after 14 March is 4 April, not 11 April, so customers expect the third reminder a week later than the rule says.</p>
+<div class="pair two"><div class="side"><span class="src">Automatic payment reminders</span><div class="t"><table lang="en"><tr><th>Reminder</th><th>Days after due date</th><th>Sent on</th></tr><tr><td>Third</td><td>21</td><td><mark>11 April</mark></td></tr></table></div></div><div class="side"><span class="src">Automatic payment reminders</span><p lang="en">This is what happens with an invoice that is <mark>due on 14 March</mark>:</p></div></div>
+<p class="ask">Which one is right?</p></article>
+<article><div class="head"><span>10</span><h2>Not there in English</h2></div>
+<p class="why soft">Only the German page warns that deleting the app before it syncs loses entries; English readers are sent to the app without that warning.</p>
+<div class="pair"><div class="side"><span class="src">Mobile App und Arbeiten ohne Internet <span class="soft">(German)</span></span></div></div>
+<p class="ask">Do these customers get this answer somewhere?</p></article>
+<div class="end"><p>You know which one is right. Change the other page, and your chatbot can’t say it any more. <a href="/fin/">Get this for your own help pages, free</a>.</p>
+
+<p class="soft">A computer compared the pages on 31 December 2026. It only saw your public pages, so it can miss things.</p>
+</div></main></body></html>
