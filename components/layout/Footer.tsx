@@ -54,6 +54,11 @@ export default function Footer() {
                 {t('All projects', 'Alle projecten')}
               </Link>
             </li>
+            <li>
+              <a href="/fin/guide/" className={linkClass}>
+                {t('Fin test questions', 'Testvragen voor Fin')}
+              </a>
+            </li>
           </ul>
         </nav>
 
